@@ -1,0 +1,611 @@
+@import 'tailwindcss';
+
+@source '../**/*.{ts,tsx}';
+@source '../../../chat/src/**/*.{ts,tsx}';
+@source '../../../../apps/web/src/**/*.{ts,tsx}';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.002 260);
+  --foreground: oklch(0.18 0.01 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 260);
+  --popover: oklch(0.99 0.002 260);
+  --popover-foreground: oklch(0.18 0.01 260);
+  --primary: oklch(0.22 0.01 260);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.004 260);
+  --secondary-foreground: oklch(0.22 0.01 260);
+  --muted: oklch(0.96 0.004 260);
+  --muted-foreground: oklch(0.5 0.01 260);
+  --accent: oklch(0.95 0.006 260);
+  --accent-foreground: oklch(0.22 0.01 260);
+  --destructive: #e0262b;
+  --border: oklch(0.9 0.006 260);
+  --input: oklch(0.9 0.006 260);
+  --ring: oklch(0.62 0.02 260);
+  --accent-blue: #0088ff;
+  --glass-tint: rgba(255, 255, 255, 0.62);
+  --glass-tint-deep: rgba(255, 255, 255, 0.22);
+  --glass-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 10px 30px rgba(15, 23, 42, 0.12);
+  --r-outer: 22px;
+  --pad: 8px;
+  --ease-spring: cubic-bezier(0.2, 1.12, 0.32, 1);
+  --ease-out: cubic-bezier(0.25, 0.8, 0.25, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --background: oklch(0.16 0.012 260);
+  --foreground: oklch(0.96 0.004 260);
+  --card: oklch(0.21 0.012 260);
+  --card-foreground: oklch(0.96 0.004 260);
+  --popover: oklch(0.22 0.014 260);
+  --popover-foreground: oklch(0.96 0.004 260);
+  --primary: oklch(0.95 0.004 260);
+  --primary-foreground: oklch(0.18 0.01 260);
+  --secondary: oklch(0.27 0.012 260);
+  --secondary-foreground: oklch(0.96 0.004 260);
+  --muted: oklch(0.27 0.012 260);
+  --muted-foreground: oklch(0.74 0.01 260);
+  --accent: oklch(0.28 0.014 260);
+  --accent-foreground: oklch(0.96 0.004 260);
+  --destructive: #ff4245;
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.62 0.02 260);
+  --accent-blue: #0091ff;
+  --glass-tint: rgba(32, 34, 48, 0.62);
+  --glass-tint-deep: rgba(16, 18, 28, 0.4);
+  --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    margin: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+/* Component styles stay below utilities, so a className on the element always wins. */
+@layer components {
+  /* ---------- Glass material ---------- */
+
+  .glass-surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--r-outer);
+    box-shadow: var(--glass-shadow);
+    color: var(--foreground);
+  }
+  /* Layers sit under the surface's own children, which render directly so flex and height pass through. */
+  .glass-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .glass-tint {
+    background: linear-gradient(180deg, var(--glass-tint), var(--glass-tint-deep));
+  }
+  .glass-specular {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .glass-specular-dark {
+    display: none;
+  }
+  .dark .glass-specular-light {
+    display: none;
+  }
+  .dark .glass-specular-dark {
+    display: block;
+  }
+  .glass-refract {
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out);
+  }
+  .glass-refract[data-on] {
+    opacity: 1;
+  }
+  @starting-style {
+    .glass-refract[data-on] {
+      opacity: 0;
+    }
+  }
+
+  .glass-surface[data-pressable] {
+    transition: transform 420ms var(--ease-spring);
+  }
+  .glass-surface[data-pressable][data-pressed='true'] {
+    transform: scale(0.97);
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .glass-surface[data-pressable]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+    background: radial-gradient(
+      140px circle at var(--px, 50%) var(--py, 20%),
+      rgba(255, 255, 255, 0.5),
+      transparent 62%
+    );
+  }
+  .glass-surface[data-pressable][data-pressed='true']::after {
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+
+  .glass-surface-solid,
+  [data-glass='solid'] .glass-surface {
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .glass-surface-solid .glass-backdrop,
+  .glass-surface-solid .glass-refract,
+  .glass-surface-solid .glass-specular,
+  [data-glass='solid'] .glass-backdrop,
+  [data-glass='solid'] .glass-refract,
+  [data-glass='solid'] .glass-specular {
+    display: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-surface {
+      background: var(--background);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    .glass-backdrop,
+    .glass-refract,
+    .glass-specular {
+      display: none;
+    }
+    .glass-tint {
+      opacity: 1 !important;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .glass-surface {
+      background: var(--background);
+      box-shadow: 0 0 0 2px CanvasText;
+    }
+    .glass-backdrop,
+    .glass-refract {
+      display: none;
+    }
+  }
+
+  /* ---------- Popups ----------
+   * backdrop-filter stops seeing the page under any ancestor with opacity < 1, so a popup
+   * never fades as a whole: the outer element only scales, and each glass layer fades itself.
+   * Base UI popups use data-starting-style / data-ending-style; the rest use .glass-pop-in.
+   */
+
+  .glass-pop {
+    transform-origin: var(--transform-origin, center);
+    transition: transform 380ms var(--ease-spring);
+  }
+  .glass-pop[data-starting-style],
+  .glass-pop[data-ending-style] {
+    transform: scale(0.88);
+  }
+  .glass-pop[data-ending-style] {
+    transition: transform 160ms var(--ease-out);
+  }
+  .glass-pop .glass-surface {
+    transition: box-shadow 220ms var(--ease-out);
+  }
+  .glass-pop .glass-surface > * {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .glass-pop[data-starting-style] .glass-surface,
+  .glass-pop[data-ending-style] .glass-surface {
+    box-shadow: none;
+  }
+  .glass-pop[data-starting-style] .glass-surface > *,
+  .glass-pop[data-ending-style] .glass-surface > * {
+    opacity: 0 !important;
+  }
+  .glass-pop[data-ending-style] .glass-surface > * {
+    transition-duration: 140ms;
+  }
+
+  .sheet-pop {
+    transition: transform 420ms var(--ease-spring);
+  }
+  .sheet-pop[data-starting-style],
+  .sheet-pop[data-ending-style] {
+    transform: translateY(28px) scale(0.98);
+  }
+  .sheet-pop[data-side='left'][data-starting-style],
+  .sheet-pop[data-side='left'][data-ending-style] {
+    transform: translateX(-28px) scale(0.98);
+  }
+  .sheet-pop[data-ending-style] {
+    transition: transform 180ms var(--ease-out);
+  }
+  .sheet-pop .glass-surface,
+  .sheet-pop .sheet-solid {
+    transition: box-shadow 240ms var(--ease-out), opacity 240ms var(--ease-out);
+  }
+  .sheet-pop .glass-surface > * {
+    transition: opacity 220ms var(--ease-out);
+  }
+  .sheet-pop[data-starting-style] .glass-surface,
+  .sheet-pop[data-ending-style] .glass-surface {
+    box-shadow: none;
+  }
+  .sheet-pop[data-starting-style] .glass-surface > *,
+  .sheet-pop[data-ending-style] .glass-surface > *,
+  .sheet-pop[data-starting-style] .sheet-solid,
+  .sheet-pop[data-ending-style] .sheet-solid {
+    opacity: 0 !important;
+  }
+  .sheet-pop[data-ending-style] .glass-surface > *,
+  .sheet-pop[data-ending-style] .sheet-solid {
+    transition-duration: 160ms;
+  }
+
+  .fade-backdrop {
+    transition: opacity 240ms var(--ease-out);
+  }
+  .fade-backdrop[data-starting-style],
+  .fade-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+
+  .glass-pop-in {
+    transform-origin: var(--pop-origin, center);
+    animation: glass-pop-scale 380ms var(--ease-spring);
+  }
+  .glass-pop-in .glass-surface > * {
+    animation: glass-fade-in 200ms var(--ease-out);
+  }
+  .glass-pop-in[data-closing] {
+    animation: glass-pop-out 160ms var(--ease-out) forwards;
+    pointer-events: none;
+  }
+  .glass-pop-in[data-closing] .glass-surface > * {
+    animation: glass-fade-out 140ms var(--ease-out) forwards;
+  }
+  @keyframes glass-pop-scale {
+    from {
+      transform: scale(0.88);
+    }
+  }
+  @keyframes glass-pop-out {
+    to {
+      transform: scale(0.9);
+    }
+  }
+  @keyframes glass-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes glass-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Navigation ----------
+   * A push slides the page a little and lifts a veil of the canvas off it. The veil fades,
+   * not the page, so glass on the incoming page keeps its blur through the transition.
+   */
+  .chat-canvas {
+    background-color: var(--background);
+  }
+  .nav-page {
+    position: relative;
+    height: 100%;
+    background: inherit;
+  }
+  .nav-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background: inherit;
+    opacity: 0;
+  }
+  .nav-forward .nav-page {
+    animation: nav-in-forward 360ms var(--ease-out);
+  }
+  .nav-back .nav-page {
+    animation: nav-in-back 360ms var(--ease-out);
+  }
+  .nav-forward .nav-page::after,
+  .nav-back .nav-page::after {
+    animation: nav-veil 260ms var(--ease-out);
+  }
+  .nav-initial .nav-page,
+  .nav-initial .nav-page::after {
+    animation: none;
+  }
+  @keyframes nav-in-forward {
+    from {
+      transform: translateX(28px);
+    }
+  }
+  @keyframes nav-in-back {
+    from {
+      transform: translateX(-28px);
+    }
+  }
+  @keyframes nav-veil {
+    from {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-surface[data-pressable][data-pressed='true'] {
+      transform: none;
+    }
+    .glass-pop,
+    .glass-pop[data-starting-style],
+    .glass-pop[data-ending-style],
+    .sheet-pop,
+    .sheet-pop[data-starting-style],
+    .sheet-pop[data-ending-style] {
+      transform: none;
+      transition: none;
+    }
+    .glass-pop-in,
+    .glass-pop-in[data-closing],
+    .nav-forward .nav-page,
+    .nav-back .nav-page {
+      animation: none;
+    }
+  }
+
+  /* ---------- Scroll edge ---------- */
+
+  .scroll-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    height: 36px;
+    pointer-events: none;
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+  /* The solid part sits under the controls; only the last ~24px fades, so text never reads through a title. */
+  .scroll-edge-top {
+    top: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--background) 86%, transparent),
+      color-mix(in srgb, var(--background) 70%, transparent) calc(100% - 24px),
+      transparent
+    );
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  }
+  .scroll-edge-bottom {
+    bottom: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--background) 80%, transparent),
+      color-mix(in srgb, var(--background) 62%, transparent) calc(100% - 32px),
+      transparent
+    );
+    mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  }
+
+  [data-bg='sky'] .chat-canvas {
+    background-image: linear-gradient(180deg, #d7ecff 0%, #f4f7fb 42%, #e7eef8 100%);
+  }
+  [data-bg='aurora'] .chat-canvas {
+    background-image: linear-gradient(160deg, #d9f6ef 0%, #e7e4ff 48%, #f7f4ee 100%);
+  }
+  [data-bg='dusk'] .chat-canvas {
+    background-image: linear-gradient(180deg, #ffd9c7 0%, #f6e7f2 46%, #e7eefc 100%);
+  }
+  .dark[data-bg='sky'] .chat-canvas,
+  .dark [data-bg='sky'] .chat-canvas {
+    background-image: linear-gradient(180deg, #1a2a40 0%, #12151c 100%);
+  }
+  .dark[data-bg='aurora'] .chat-canvas,
+  .dark [data-bg='aurora'] .chat-canvas {
+    background-image: linear-gradient(160deg, #16332e 0%, #241c38 50%, #14161c 100%);
+  }
+  .dark[data-bg='dusk'] .chat-canvas,
+  .dark [data-bg='dusk'] .chat-canvas {
+    background-image: linear-gradient(180deg, #3a241c 0%, #241824 48%, #14161c 100%);
+  }
+
+  /* ---------- Markdown ----------
+   * Tailwind's preflight strips heading sizes and list markers; replies need them back.
+   */
+
+  .markdown {
+    font-size: 16px;
+    line-height: 1.7;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  .markdown > :first-child {
+    margin-top: 0;
+  }
+  .markdown > :last-child {
+    margin-bottom: 0;
+  }
+  .markdown p,
+  .markdown ul,
+  .markdown ol,
+  .markdown pre,
+  .markdown blockquote,
+  .markdown table {
+    margin: 0.65em 0;
+  }
+  .markdown h1,
+  .markdown h2,
+  .markdown h3,
+  .markdown h4,
+  .markdown h5,
+  .markdown h6 {
+    margin: 1.1em 0 0.5em;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .markdown h1 {
+    font-size: 1.45em;
+  }
+  .markdown h2 {
+    font-size: 1.28em;
+  }
+  .markdown h3 {
+    font-size: 1.12em;
+  }
+  .markdown h4,
+  .markdown h5,
+  .markdown h6 {
+    font-size: 1em;
+  }
+  .markdown strong {
+    font-weight: 650;
+  }
+  .markdown ul,
+  .markdown ol {
+    padding-left: 1.4em;
+  }
+  .markdown ul {
+    list-style: disc;
+  }
+  .markdown ol {
+    list-style: decimal;
+  }
+  .markdown ul ul {
+    list-style: circle;
+  }
+  .markdown li {
+    margin: 0.25em 0;
+  }
+  .markdown li > ul,
+  .markdown li > ol {
+    margin: 0.2em 0;
+  }
+  .markdown li::marker {
+    color: var(--muted-foreground);
+  }
+  .markdown hr {
+    margin: 1.4em 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .markdown img {
+    max-width: 100%;
+    border-radius: 12px;
+  }
+  .markdown a {
+    color: var(--accent-blue);
+  }
+  .markdown a:hover {
+    text-decoration: underline;
+  }
+  .markdown code {
+    font-size: 0.86em;
+    padding: 0.12em 0.36em;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+  .markdown pre {
+    overflow: auto;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  }
+  .markdown pre code {
+    background: transparent;
+    padding: 0;
+  }
+  .markdown table {
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .markdown th,
+  .markdown td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .markdown th {
+    font-weight: 600;
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+  .markdown blockquote {
+    margin-left: 0;
+    padding-left: 0.9em;
+    border-left: 3px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  [data-sonner-toast] {
+    background: color-mix(in srgb, var(--glass-tint) 88%, transparent) !important;
+    color: var(--foreground) !important;
+    border: 1px solid color-mix(in srgb, white 45%, transparent) !important;
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-radius: 16px !important;
+  }
+  .dark [data-sonner-toast] {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+}

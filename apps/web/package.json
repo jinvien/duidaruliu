@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@ddrl/chat": "workspace:*",
-    "@radix-ui/react-slot": "^1.1.2",
+    "@ddrl/ui": "workspace:*",
     "@tailwindcss/vite": "^4.0.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -35,7 +35,6 @@
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
     "fake-indexeddb": "^6.2.5",
-    "less": "^4.2.0",
     "tsx": "4.20.6",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.24.1",

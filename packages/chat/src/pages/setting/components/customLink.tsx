@@ -1,101 +1,67 @@
 import { storageGet, storageSet } from '../../../host';
-import { useState, useEffect } from 'react';
-import { App as AntdApp, Button, Form, Input, Space, Divider } from 'antd';
+import { useEffect } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { Button, Field, Input, notify } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
-import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
+type LinkItem = { title: string; url: string };
+type FormValues = { links: LinkItem[] };
 
 const CustomLink: React.FC = () => {
-  const { message: antdMessage } = AntdApp.useApp();
   const { t } = useTranslation();
-  const [form] = Form.useForm();
-
-  const [links] = useState([]);
-
-  const fetchCustomLink = async () => {
-    const { customLinks } = await storageGet('sync', 'customLinks');
-    form.setFieldsValue({ links: customLinks });
-  };
+  const form = useForm<FormValues>({ defaultValues: { links: [] } });
+  const links = useFieldArray({ control: form.control, name: 'links' });
 
   useEffect(() => {
-    fetchCustomLink();
-  }, []);
-
-  const onFinish = async (values: any) => {
-    await storageSet('sync', {
-      customLinks: values.links,
-    });
-    antdMessage.success(t('formAction.saveSuccess'));
-  };
-
-  const onReset = () => {
-    form.setFieldsValue([]);
-  };
+    void (async () => {
+      const { customLinks } = await storageGet('sync', 'customLinks');
+      form.reset({ links: Array.isArray(customLinks) ? customLinks : [] });
+    })();
+  }, [form]);
 
   return (
-    <section>
-      <Form
-        form={form}
-        name="link-setting"
-        onFinish={onFinish}
-        layout="vertical"
-        initialValues={{ links }}
-      >
-        <Divider titlePlacement="left">{t('customLinkSetting.linkSetting')}</Divider>
-        <p>{t('customLinkSetting.usedForQuickOpen')}</p>
-        <Form.List name="links">
-          {(fields, { add, remove }) => (
-            <>
-              {fields.map(({ key, name, ...restField }, index) => (
-                <Form.Item key={key} label={`${t('customLinkSetting.link')} ${index + 1}`}>
-                  <Space.Compact style={{ width: '100%' }}>
-                    <Form.Item
-                      {...restField}
-                      name={[name, 'title']}
-                      noStyle
-                      rules={[{ required: true, message: t('customLinkSetting.inputTitle') }]}
-                    >
-                      <Input
-                        placeholder={t('customLinkSetting.inputTitlePlaceholder')}
-                        style={{ width: 240 }}
-                      />
-                    </Form.Item>
-                    <Form.Item
-                      {...restField}
-                      name={[name, 'url']}
-                      noStyle
-                      rules={[
-                        { required: true, message: t('customLinkSetting.inputWebSite') },
-                        { type: 'url', message: t('customLinkSetting.inputWebSitePlaceholder') },
-                      ]}
-                    >
-                      <Input placeholder={t('customLinkSetting.linkAddress')} />
-                    </Form.Item>
-                    <Button onClick={() => remove(name)} icon={<MinusOutlined />} />
-                  </Space.Compact>
-                </Form.Item>
-              ))}
-              <Form.Item>
-                <Button onClick={() => add()} block icon={<PlusOutlined />}>
-                  {t('customLinkSetting.addLink')}
-                </Button>
-              </Form.Item>
-            </>
-          )}
-        </Form.List>
-
-        <Form.Item style={{ textAlign: 'right' }}>
-          <Space>
-            <Button type="primary" htmlType="submit">
-              {t('formAction.save')}
-            </Button>
-            <Button htmlType="button" onClick={onReset}>
-              {t('formAction.clear')}
-            </Button>
-          </Space>
-        </Form.Item>
-      </Form>
-    </section>
+    <form
+      className="space-y-3"
+      onSubmit={form.handleSubmit(async (values) => {
+        await storageSet('sync', { customLinks: values.links });
+        notify.success(t('formAction.saveSuccess'));
+      })}
+    >
+      <p className="text-sm text-muted-foreground">{t('customLinkSetting.usedForQuickOpen')}</p>
+      {links.fields.map((field, index) => (
+        <div key={field.id} className="flex items-start gap-2">
+          <Field label={`${t('customLinkSetting.link')} ${index + 1}`} error={form.formState.errors.links?.[index]?.title?.message}>
+            <Input
+              placeholder={t('customLinkSetting.inputTitlePlaceholder')}
+              {...form.register(`links.${index}.title`, { required: t('customLinkSetting.inputTitle') })}
+            />
+          </Field>
+          <Field error={form.formState.errors.links?.[index]?.url?.message}>
+            <Input
+              placeholder={t('customLinkSetting.linkAddress')}
+              {...form.register(`links.${index}.url`, {
+                required: t('customLinkSetting.inputWebSite'),
+                pattern: { value: /^https?:\/\/.+/i, message: t('customLinkSetting.inputWebSitePlaceholder') },
+              })}
+            />
+          </Field>
+          <Button type="button" variant="ghost" size="icon" className="mt-6" aria-label={t('formAction.delete')} onClick={() => links.remove(index)}>
+            −
+          </Button>
+        </div>
+      ))}
+      <Button type="button" variant="secondary" className="w-full" onClick={() => links.append({ title: '', url: '' })}>
+        {t('customLinkSetting.addLink')}
+      </Button>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="secondary" onClick={() => form.reset({ links: [] })}>
+          {t('formAction.clear')}
+        </Button>
+        <Button type="submit" variant="prominent">
+          {t('formAction.save')}
+        </Button>
+      </div>
+    </form>
   );
 };
 

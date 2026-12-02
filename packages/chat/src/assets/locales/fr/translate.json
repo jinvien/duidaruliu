@@ -92,7 +92,15 @@
       "configureModel": "Ajouter un modèle personnalisé",
       "ollamaSettings": "Paramètres Ollama",
       "refreshModels": "Actualiser"
-    }
+    },
+    "more": "Plus",
+    "scrollToBottom": "Aller en bas",
+    "exportThis": "Exporter cette conversation",
+    "attachMenu": "Ajouter",
+    "deleteConversation": "Supprimer",
+    "renameConversation": "Renommer",
+    "send": "Envoyer",
+    "noHistory": "Aucune conversation pour le moment"
   },
   "links": {
     "shortCut": "Liens rapides"
@@ -212,5 +220,24 @@
     "hoursAgo_other": "il y a {{count}} heures",
     "daysAgo_one": "il y a {{count}} jour",
     "daysAgo_other": "il y a {{count}} jours"
+  },
+  "appearance": {
+    "theme": "Apparence",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "glass": "Verre",
+    "glassClear": "Clair",
+    "glassRegular": "Standard",
+    "glassSolid": "Opaque",
+    "background": "Fond",
+    "bgNone": "Aucun",
+    "bgSky": "Ciel",
+    "bgAurora": "Aurore",
+    "bgDusk": "Crépuscule",
+    "general": "Général",
+    "language": "Langue",
+    "models": "Modèles",
+    "extensions": "Extensions"
   }
 }

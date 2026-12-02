@@ -92,7 +92,15 @@
       "configureModel": "Añadir modelo personalizado",
       "ollamaSettings": "Configuración de Ollama",
       "refreshModels": "Actualizar"
-    }
+    },
+    "more": "Más",
+    "scrollToBottom": "Ir al final",
+    "exportThis": "Exportar este chat",
+    "attachMenu": "Añadir",
+    "deleteConversation": "Eliminar chat",
+    "renameConversation": "Renombrar",
+    "send": "Enviar",
+    "noHistory": "Aún no hay conversaciones"
   },
   "links": {
     "shortCut": "Enlaces rápidos"
@@ -212,5 +220,24 @@
     "hoursAgo_other": "hace {{count}} horas",
     "daysAgo_one": "hace {{count}} día",
     "daysAgo_other": "hace {{count}} días"
+  },
+  "appearance": {
+    "theme": "Apariencia",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "glass": "Vidrio",
+    "glassClear": "Claro",
+    "glassRegular": "Estándar",
+    "glassSolid": "Sólido",
+    "background": "Fondo",
+    "bgNone": "Ninguno",
+    "bgSky": "Cielo",
+    "bgAurora": "Aurora",
+    "bgDusk": "Atardecer",
+    "general": "General",
+    "language": "Idioma",
+    "models": "Modelos",
+    "extensions": "Extensiones"
   }
 }

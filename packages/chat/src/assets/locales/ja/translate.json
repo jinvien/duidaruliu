@@ -92,7 +92,15 @@
       "configureModel": "カスタムモデルを設定",
       "ollamaSettings": "Ollama 設定",
       "refreshModels": "更新"
-    }
+    },
+    "more": "その他",
+    "scrollToBottom": "一番下へ",
+    "exportThis": "この会話を書き出す",
+    "attachMenu": "追加",
+    "deleteConversation": "会話を削除",
+    "renameConversation": "名前を変更",
+    "send": "送信",
+    "noHistory": "まだ会話はありません"
   },
   "links": {
     "shortCut": "クイックリンク"
@@ -209,5 +217,24 @@
     "minutesAgo": "{{count}}分前",
     "hoursAgo": "{{count}}時間前",
     "daysAgo": "{{count}}日前"
+  },
+  "appearance": {
+    "theme": "外観",
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク",
+    "glass": "ガラス",
+    "glassClear": "クリア",
+    "glassRegular": "標準",
+    "glassSolid": "塗り",
+    "background": "背景",
+    "bgNone": "なし",
+    "bgSky": "空",
+    "bgAurora": "オーロラ",
+    "bgDusk": "夕暮れ",
+    "general": "一般",
+    "language": "言語",
+    "models": "モデル",
+    "extensions": "拡張"
   }
 }

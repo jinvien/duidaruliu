@@ -14,17 +14,6 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  css: {
-    preprocessorOptions: {
-      less: {
-        // 全局变量、混入等配置
-        modifyVars: {
-          'primary-color': '#1890ff', // 示例：自定义 Ant Design 主题色
-        },
-        javascriptEnabled: true, // 允许 Less JavaScript 代码（某些库需要）
-      },
-    },
-  },
   build: {
     outDir: path.resolve(__dirname, './dist'),
     rollupOptions: {

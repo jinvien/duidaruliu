@@ -1,6 +1,6 @@
 export { default as ChatRoot } from './shell/ChatRoot';
 export { default as store } from './store';
-export { appModeFromLocation, SHELL_MODE_EVENT } from './shell/types';
+export { appModeFromLocation, OPEN_SETTINGS_EVENT, SHELL_MODE_EVENT } from './shell/types';
 export { mcpPageOwnsRuntime } from './mcp/page';
 export {
   MCP_RUNTIME_PUSH,

@@ -19,15 +19,15 @@
     "compile": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@ant-design/icons": "6.3.4",
-    "@ant-design/x": "^2.10.0",
+    "@ddrl/ui": "workspace:*",
     "@earendil-works/pi-agent-core": "1.6.0",
     "@earendil-works/pi-ai": "1.6.0",
     "@earendil-works/pi-mcp": "1.6.0",
     "@mozilla/readability": "^0.6.0",
     "@reduxjs/toolkit": "^2.6.0",
-    "antd": "^6.7.1",
     "dayjs": "^1.11.13",
+    "lucide-react": "^0.544.0",
+    "react-hook-form": "^7.63.0",
     "i18next": "^24.2.3",
     "react-i18next": "^15.4.1",
     "react-markdown": "^9.0.3",

@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pnpm
+        run: npm install -g pnpm
+      - name: Install dependencies
+        run: pnpm install
+      - name: Typecheck chat
+        run: pnpm --filter @ddrl/chat compile
+      - name: Test chat
+        run: pnpm --filter @ddrl/chat test
+      - name: Typecheck web
+        run: pnpm --filter web exec tsc -b --pretty false
+      - name: Typecheck extension
+        run: pnpm --filter @ddrl/chrome compile

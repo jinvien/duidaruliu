@@ -92,7 +92,15 @@
       "configureModel": "Добавить свою модель",
       "ollamaSettings": "Настройки Ollama",
       "refreshModels": "Обновить"
-    }
+    },
+    "more": "Ещё",
+    "scrollToBottom": "Вниз",
+    "exportThis": "Экспорт этого чата",
+    "attachMenu": "Добавить",
+    "deleteConversation": "Удалить чат",
+    "renameConversation": "Переименовать",
+    "send": "Отправить",
+    "noHistory": "Пока нет разговоров"
   },
   "links": {
     "shortCut": "Быстрые ссылки"
@@ -219,5 +227,24 @@
     "daysAgo_few": "{{count}} дня назад",
     "daysAgo_many": "{{count}} дней назад",
     "daysAgo_other": "{{count}} дней назад"
+  },
+  "appearance": {
+    "theme": "Оформление",
+    "system": "Система",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "glass": "Стекло",
+    "glassClear": "Прозрачное",
+    "glassRegular": "Обычное",
+    "glassSolid": "Сплошное",
+    "background": "Фон",
+    "bgNone": "Нет",
+    "bgSky": "Небо",
+    "bgAurora": "Сияние",
+    "bgDusk": "Закат",
+    "general": "Общие",
+    "language": "Язык",
+    "models": "Модели",
+    "extensions": "Расширения"
   }
 }

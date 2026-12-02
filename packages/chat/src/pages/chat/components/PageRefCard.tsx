@@ -1,13 +1,11 @@
 import { FC, useMemo, useState } from 'react';
-import { Button, Flex, Modal, Tag, Typography } from 'antd';
-import { CloseOutlined, EyeOutlined, GlobalOutlined } from '@ant-design/icons';
+import { Badge, Button, Sheet } from '@ddrl/ui';
+import { Eye, Globe, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
 import { estimateTokens } from '../../../page/tokens';
-
-import Styles from '../index.module.less';
 
 import type { PageRef } from '../../../page/types';
 
@@ -24,7 +22,6 @@ export function hostnameOf(url: string): string {
 type Props = {
   page: PageRef;
   chips: PageChip[];
-  /** 当前模型的上下文窗口，未知时不提示。 */
   contextLimit: number | null;
   disabled?: boolean;
   onRemove: () => void;
@@ -38,81 +35,45 @@ const PageRefCard: FC<Props> = ({ page, chips, contextLimit, disabled, onRemove,
   const overflow = contextLimit != null && tokens > contextLimit;
 
   return (
-    <Flex vertical gap="small" className={Styles.pageCard}>
-      <Flex align="flex-start" gap="small">
-        <GlobalOutlined className={Styles.pageCardIcon} />
-        <Flex vertical flex={1} className={Styles.pageCardMain}>
-          <Typography.Link
-            href={page.url}
-            target="_blank"
-            rel="noreferrer"
-            className={Styles.pageCardTitle}
-          >
+    <div className="rounded-2xl bg-foreground/5 p-3 text-sm">
+      <div className="flex items-start gap-2">
+        <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1">
+          <a href={page.url} target="_blank" rel="noreferrer" className="block truncate font-medium">
             {page.title}
-          </Typography.Link>
-          <Typography.Text type="secondary" className={Styles.pageCardMeta}>
-            {hostnameOf(page.url)}
-          </Typography.Text>
+          </a>
+          <div className="text-xs text-muted-foreground">{hostnameOf(page.url)}</div>
           {page.description ? (
-            <Typography.Paragraph type="secondary" className={Styles.pageCardDesc}>
-              {page.description}
-            </Typography.Paragraph>
+            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{page.description}</p>
           ) : null}
-        </Flex>
-        <Button
-          type="text"
-          size="small"
-          aria-label={t('chat.page.preview')}
-          icon={<EyeOutlined />}
-          onClick={() => setPreviewOpen(true)}
-        />
-        <Button
-          type="text"
-          size="small"
-          aria-label={t('chat.page.remove')}
-          icon={<CloseOutlined />}
-          onClick={onRemove}
-        />
-      </Flex>
-
-      <Flex wrap gap="small" align="center">
-        <Tag color={overflow ? 'warning' : undefined} variant="filled" style={{ marginInlineEnd: 0 }}>
-          {t('chat.page.tokens', { count: tokens })}
-        </Tag>
-        {page.truncated ? <Tag color="warning">{t('chat.page.truncated')}</Tag> : null}
+        </div>
+        <Button variant="ghost" size="icon" className="size-8" aria-label={t('chat.page.preview')} onClick={() => setPreviewOpen(true)}>
+          <Eye className="size-4" />
+        </Button>
+        <Button variant="ghost" size="icon" className="size-8" aria-label={t('chat.page.remove')} onClick={onRemove}>
+          <X className="size-4" />
+        </Button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Badge variant={overflow ? 'warning' : 'default'}>{t('chat.page.tokens', { count: tokens })}</Badge>
+        {page.truncated ? <Badge variant="warning">{t('chat.page.truncated')}</Badge> : null}
         {overflow ? (
-          <Typography.Text type="warning" className={Styles.pageCardMeta}>
+          <span className="text-xs text-amber-700 dark:text-amber-300">
             {t('chat.page.overContext', { limit: contextLimit })}
-          </Typography.Text>
+          </span>
         ) : null}
-      </Flex>
-
+      </div>
       {chips.length ? (
-        <Flex wrap gap="small">
+        <div className="mt-2 flex flex-wrap gap-2">
           {chips.map((chip) => (
-            <Button
-              key={chip.key}
-              size="small"
-              shape="round"
-              disabled={disabled}
-              onClick={() => onChip(chip.text)}
-            >
+            <Button key={chip.key} size="sm" variant="secondary" disabled={disabled} onClick={() => onChip(chip.text)}>
               {chip.label}
             </Button>
           ))}
-        </Flex>
+        </div>
       ) : null}
-
-      <Modal
-        open={previewOpen}
-        title={t('chat.page.previewTitle')}
-        footer={null}
-        width="90%"
-        onCancel={() => setPreviewOpen(false)}
-        destroyOnHidden
-      >
-        <div className={Styles.pagePreview}>
-          {/* 页面正文是不可信内容：不启用 rehype-raw，图片只显示替代文字，避免预览时向外发请求。 */}
+      <Sheet open={previewOpen} onOpenChange={setPreviewOpen} title={t('chat.page.previewTitle')} side="full">
+        <div className="markdown text-sm">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -127,8 +88,8 @@ const PageRefCard: FC<Props> = ({ page, chips, contextLimit, disabled, onRemove,
             {page.content}
           </ReactMarkdown>
         </div>
-      </Modal>
-    </Flex>
+      </Sheet>
+    </div>
   );
 };
 

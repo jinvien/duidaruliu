@@ -1,26 +1,22 @@
-import React, { useEffect, useRef } from 'react';
-import { Layout } from 'antd';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { ScrollEdge } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
-// import components
 import HeaderSection from './components/Header';
 import ChatContent from './components/ChatContent';
 import HistoryPanel from './components/HistoryPanel';
 import ChatSender from './components/ChatSender';
 import ModelStatusCard from './components/ModelStatusCard';
 
-// import hooks
 import { useChat } from '../../hooks/useChat';
 import { useOllamaTags } from '../../hooks/useOllama';
 import { useAppDispatch, useAppSelector } from '../../hooks/useStore';
 
-// import store
 import { setIsViewHistoryMode, setIsShowHistoryPanel } from '../../store/historySlice';
 import { replaceConversationForTranslate } from './translateConversation';
 import { loadPageRef } from '../../store/pageSlice';
 import { setOllamaModelParams } from '../../store/ollamaSlice';
 
-// import constants
 import { getChatHost } from '../../host';
 import { SELECTION_COMMANDS } from '../../constants/command';
 import { selectSelectedModelLabel } from '../../models/selection';
@@ -31,39 +27,33 @@ import {
 } from '../../models/readiness';
 import { PROMPTS } from '../../constants/prompt';
 
-// import styles
-import Styles from './index.module.less';
-
 import { useChatLayout, useMinWidth } from '../../shell/layout';
-import type { SetAppMode } from '../../shell/types';
 import type { Message } from '../../store/chatSlice';
 
-const ChatPage: React.FC<{ setAppMode: SetAppMode }> = ({ setAppMode }) => {
-  // hooks
+const ChatPage: React.FC = () => {
   const { sendMessage } = useChat();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
   const { ollamaModelParams, ollamaUrl } = useAppSelector((state) => state.ollama);
-  // 统一在聊天页顶层拉取 Ollama 模型列表，即使下方输入区因未就绪收起也能持续同步。
   const { ollamaTags } = useOllamaTags(ollamaUrl);
   const modelLabel = useAppSelector(selectSelectedModelLabel);
   const readiness = useAppSelector(selectModelReadiness);
   const messagesCount = useAppSelector((state) => state.chat.messages.length);
   const hasPageState = useAppSelector(
-    (state) => Boolean(state.page.ref) || state.page.status !== 'idle'
+    (state) => Boolean(state.page.ref) || state.page.status !== 'idle',
   );
   const { isViewHistoryMode } = useAppSelector((state) => state.history);
   const layout = useChatLayout();
   const wide = useMinWidth(960);
   const dockHistory = layout === 'desktop' && wide;
   const openedDock = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const reading = layout === 'desktop' ? 'mx-auto w-full max-w-[760px]' : '';
 
-  // 初始化默认 Ollama 模型
   useEffect(() => {
-    if (!ollamaTags.length || ollamaModelParams?.model) {
-      return;
-    }
+    if (!ollamaTags.length || ollamaModelParams?.model) return;
     dispatch(setOllamaModelParams({ ...ollamaModelParams, model: ollamaTags[0].name }));
   }, [dispatch, ollamaTags, ollamaModelParams]);
 
@@ -74,9 +64,7 @@ const ChatPage: React.FC<{ setAppMode: SetAppMode }> = ({ setAppMode }) => {
   }, [dispatch, dockHistory]);
 
   const handleContextMenus = async (bgMessage: { type: string; text?: string }) => {
-    if (bgMessage.type !== SELECTION_COMMANDS.TRANSLATE_SELECTED) {
-      return;
-    }
+    if (bgMessage.type !== SELECTION_COMMANDS.TRANSLATE_SELECTED) return;
 
     const translatedModelConfig = {
       ...ollamaModelParams,
@@ -113,43 +101,57 @@ const ChatPage: React.FC<{ setAppMode: SetAppMode }> = ({ setAppMode }) => {
     return getChatHost().subscribeHostCommand?.(handleContextMenus);
   }, [ollamaModelParams, modelLabel]);
 
-  // 右键菜单等入口请求引用页面。订阅时宿主会补发还没处理的请求。
   useEffect(() => {
     return getChatHost().subscribePageRequest?.((request) => {
       void loadPageRef(dispatch, request.tabId);
     });
   }, [dispatch]);
 
-  // 空会话且完全没有可选模型时，把连接/配置引导统一收拢在内容区中央，不显示不可用的底部输入区。
   const showEmptySetup =
     messagesCount === 0 &&
     !hasPageState &&
     hasModelSetupIssue(readiness) &&
     hasNoSelectableModels(readiness);
 
+  // 输入区会随多行、附件、审批卡变高。消息区底部留白、底部模糊带和回到底部按钮都跟着它走。
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    const section = sectionRef.current;
+    if (!footer || !section) return;
+    const apply = () => section.style.setProperty('--composer-h', `${footer.offsetHeight}px`);
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [showEmptySetup]);
+
   return (
-    <main className={Styles.page}>
-      {dockHistory ? <HistoryPanel docked setAppMode={setAppMode} /> : null}
-      <Layout className={Styles.layout}>
+    <main className="relative flex h-full min-h-0">
+      {dockHistory ? <HistoryPanel docked /> : null}
+      <section ref={sectionRef} className="relative flex min-w-0 flex-1 flex-col">
         <HeaderSection />
-        <Layout.Content className={Styles.content}>
-          <div className={layout === 'desktop' ? Styles.reading : undefined} style={{ height: '100%' }}>
+        <div className="min-h-0 flex-1">
+          <div className={reading ? `${reading} h-full` : 'h-full'}>
             {showEmptySetup ? (
               <ModelStatusCard readiness={readiness} variant="empty" />
             ) : (
               <ChatContent />
             )}
           </div>
-        </Layout.Content>
+        </div>
         {showEmptySetup ? null : (
-          <footer className={Styles.footer}>
-            <div className={layout === 'desktop' ? Styles.reading : undefined}>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+            <div ref={footerRef} className={`pointer-events-auto px-3 pb-3 ${reading}`}>
               <ChatSender />
             </div>
-          </footer>
+          </div>
         )}
-      </Layout>
-      {dockHistory ? null : <HistoryPanel setAppMode={setAppMode} />}
+        <ScrollEdge edge="top" className="h-[72px]" />
+        {showEmptySetup ? null : (
+          <ScrollEdge edge="bottom" className="h-[calc(var(--composer-h,120px)+24px)]" />
+        )}
+      </section>
+      {dockHistory ? null : <HistoryPanel />}
     </main>
   );
 };

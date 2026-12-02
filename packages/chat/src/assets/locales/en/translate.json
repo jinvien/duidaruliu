@@ -112,7 +112,15 @@
       "configureModel": "Add custom model",
       "ollamaSettings": "Ollama settings",
       "refreshModels": "Refresh"
-    }
+    },
+    "more": "More",
+    "scrollToBottom": "Scroll to bottom",
+    "exportThis": "Export this chat",
+    "attachMenu": "Add",
+    "deleteConversation": "Delete chat",
+    "renameConversation": "Rename",
+    "send": "Send",
+    "noHistory": "No conversations yet"
   },
   "links": {
     "shortCut": "Quick links"
@@ -275,5 +283,24 @@
     "context": "Context window",
     "contextExtra": "Enter several values separated by Enter, such as 300K, 600K, 960K. Switch between them in the model picker. This is a client-side budget and is not sent to the model API",
     "contextPlaceholder": "e.g. 300K, 600K, 960K"
+  },
+  "appearance": {
+    "theme": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "glass": "Glass",
+    "glassClear": "Clear",
+    "glassRegular": "Regular",
+    "glassSolid": "Solid",
+    "background": "Background",
+    "bgNone": "None",
+    "bgSky": "Sky",
+    "bgAurora": "Aurora",
+    "bgDusk": "Dusk",
+    "general": "General",
+    "language": "Language",
+    "models": "Models",
+    "extensions": "Extensions"
   }
 }

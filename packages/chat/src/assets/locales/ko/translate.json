@@ -92,7 +92,15 @@
       "configureModel": "사용자 지정 모델 설정",
       "ollamaSettings": "Ollama 설정",
       "refreshModels": "새로고침"
-    }
+    },
+    "more": "더보기",
+    "scrollToBottom": "맨 아래로",
+    "exportThis": "이 대화 내보내기",
+    "attachMenu": "추가",
+    "deleteConversation": "대화 삭제",
+    "renameConversation": "이름 변경",
+    "send": "보내기",
+    "noHistory": "아직 대화가 없습니다"
   },
   "links": {
     "shortCut": "빠른 링크"
@@ -209,5 +217,24 @@
     "minutesAgo": "{{count}}분 전",
     "hoursAgo": "{{count}}시간 전",
     "daysAgo": "{{count}}일 전"
+  },
+  "appearance": {
+    "theme": "모양",
+    "system": "시스템",
+    "light": "라이트",
+    "dark": "다크",
+    "glass": "글래스",
+    "glassClear": "투명",
+    "glassRegular": "표준",
+    "glassSolid": "불투명",
+    "background": "배경",
+    "bgNone": "없음",
+    "bgSky": "하늘",
+    "bgAurora": "오로라",
+    "bgDusk": "노을",
+    "general": "일반",
+    "language": "언어",
+    "models": "모델",
+    "extensions": "확장"
   }
 }

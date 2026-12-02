@@ -1,60 +1,37 @@
-import { storageGet, storageSet } from '../../../host';
 import React, { useEffect, useState } from 'react';
-import { App as AntdApp, Drawer, Upload, Button, Flex, Tooltip, Divider, Tag } from 'antd';
-import { Conversations as ConversationsPanel } from '@ant-design/x';
-import {
-  DownloadOutlined,
-  MoonOutlined,
-  SettingOutlined,
-  SunOutlined,
-  TranslationOutlined,
-  UploadOutlined,
-} from '@ant-design/icons';
+import { Button, ConfirmDialog, GlassSurface, Input, Menu, MenuItem, Sheet, notify } from '@ddrl/ui';
+import { Ellipsis, Settings } from 'lucide-react';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import Links from './Links';
-
-// store
 import { loadAgentTranscript, settleAgent } from '../../../agent/runtime';
 import { useAppSelector, useAppDispatch } from '../../../hooks/useStore';
 import store from '../../../store';
 import {
+  initializeConversations,
+  saveConversations,
   setIsShowHistoryPanel,
   setIsViewHistoryMode,
   storeCurrentMessages,
-  initializeConversations,
+  type Conversation,
 } from '../../../store/historySlice';
 import { setOllamaModelParams } from '../../../store/ollamaSlice';
 import { setActiveCustomModel } from '../../../store/customModelSlice';
 import { selectCustomModels } from '../../../models/selection';
 import { setMessages } from '../../../store/chatSlice';
-import { toggleTheme } from '../../../store/appSlice';
-
-// utils
 import { getTimeGroup, classifyHistoryListTime } from '../../../utils/date';
-import { exportJsonArrayToFile, uploadHistoryMessages } from '../../../utils/filesHelper';
+import { exportJsonArrayToFile } from '../../../utils/filesHelper';
 import { contentWithPromptTag } from '../../../utils/promptHelper';
-import { getChatHost } from '../../../host';
 import { answerModelName, lastAnswerModel } from '../../../utils/chatView';
+import { useShellNav } from '../../../shell/ChatRoot';
 
-// import styles
-import Styles from '../index.module.less';
-
-// types
-import type { GetProp } from 'antd';
-import type { ConversationsProps } from '@ant-design/x';
-import type { SetAppMode } from '../../../shell/types';
 import type { Message } from '../../../store/chatSlice';
 
-const HistoryPanel: React.FC<{ setAppMode: SetAppMode; docked?: boolean }> = ({
-  setAppMode,
-  docked = false,
-}) => {
-  const { message: antdMessage } = AntdApp.useApp();
+const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
   const dispatch = useAppDispatch();
   const { t, i18n } = useTranslation();
-
+  const { push } = useShellNav();
   const DATE_GROUP_MAP = {
     today: i18n.t('utils.today'),
     lastDay: i18n.t('utils.lastDay'),
@@ -62,64 +39,49 @@ const HistoryPanel: React.FC<{ setAppMode: SetAppMode; docked?: boolean }> = ({
     last30Day: i18n.t('utils.last30Day'),
     earlier: i18n.t('utils.earlier'),
   };
-
-  const { isShowHistoryPanel, conversations, isViewHistoryMode } = useAppSelector(
-    (state) => state.history
-  );
+  const { isShowHistoryPanel, conversations, isViewHistoryMode } = useAppSelector((state) => state.history);
   const { ollamaModelParams, listedModels } = useAppSelector((state) => state.ollama);
   const customModels = useAppSelector(selectCustomModels);
-  const { isDarkMode, lang } = useAppSelector((state) => state.app);
-
   const [listOpenedAt, setListOpenedAt] = useState(() => Date.now());
   const [historyPanelWasOpen, setHistoryPanelWasOpen] = useState(isShowHistoryPanel);
+  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+
   if (isShowHistoryPanel !== historyPanelWasOpen) {
     setHistoryPanelWasOpen(isShowHistoryPanel);
     if (isShowHistoryPanel) setListOpenedAt(Date.now());
   }
 
   useEffect(() => {
-    if (!isShowHistoryPanel) {
-      return;
-    }
+    if (!isShowHistoryPanel) return;
     dispatch(initializeConversations());
-  }, [isShowHistoryPanel]);
+  }, [isShowHistoryPanel, dispatch]);
 
   const onHistoryItemChange = async (key: number) => {
     const conversation = conversations?.[key];
     if (!conversation) return;
-
     const viewingHistory = isViewHistoryMode;
-    // 点历史时再读当前消息。订阅整段消息的话，每个流式片段都会重画历史列表。
     const currentMessages = store.getState().chat.messages;
     await settleAgent();
-
     if (!viewingHistory) {
       dispatch(storeCurrentMessages(currentMessages));
       dispatch(setIsViewHistoryMode(true));
     }
-
     const restoredModel = answerModelName(conversation.lastModel);
     if (restoredModel) {
-      // 历史里只记了模型名。Ollama 里有同名模型时优先恢复它，否则看是不是自定义模型。
       const custom = listedModels.some((item) => item.name === restoredModel)
         ? undefined
         : customModels.find((item) => item.model === restoredModel);
-      if (custom) {
-        void dispatch(setActiveCustomModel(custom.id));
-      } else {
+      if (custom) void dispatch(setActiveCustomModel(custom.id));
+      else {
         dispatch(setOllamaModelParams({ ...ollamaModelParams, model: restoredModel }));
         void dispatch(setActiveCustomModel(null));
       }
     }
     dispatch(setMessages({ messages: conversation.messages }));
     loadAgentTranscript(conversation.messages);
-  };
-
-  const changeLanguage = async () => {
-    const newLang = lang === 'en' ? 'zh-CN' : 'en';
-
-    const { appSettings } = await storageGet('sync', 'appSettings');
-    storageSet('sync', { appSettings: { ...appSettings, lang: newLang } });
+    if (!docked) dispatch(setIsShowHistoryPanel(false));
   };
 
   const previewSource = (message?: Message) => {
@@ -150,180 +112,169 @@ const HistoryPanel: React.FC<{ setAppMode: SetAppMode; docked?: boolean }> = ({
     }
   };
 
-  const chatHistoryItems: GetProp<ConversationsProps, 'items'> = conversations?.map(
-    ({ messages: conversationMessages, lastUpdatedAt, lastModel }, i) => {
-      const [firstMessage, secondMessage] = conversationMessages;
-      const role = firstMessage?.role;
-      const originalContent = firstMessage?.content ?? '';
-      let displayedContent: string | React.ReactNode = originalContent;
+  const groups = new Map<string, { index: number; conversation: Conversation }[]>();
+  conversations?.forEach((conversation, index) => {
+    const key = DATE_GROUP_MAP[getTimeGroup(conversation.lastUpdatedAt) as keyof typeof DATE_GROUP_MAP] || t('utils.earlier');
+    const list = groups.get(key) ?? [];
+    list.push({ index, conversation });
+    groups.set(key, list);
+  });
 
-      if (role === 'system') {
-        const systemContent = previewSource(secondMessage);
-        displayedContent = contentWithPromptTag(originalContent, systemContent);
-      } else {
-        displayedContent = previewSource(firstMessage);
-      }
-
-      const questionText =
-        role === 'system' ? previewSource(secondMessage) : previewSource(firstMessage);
-      const modelName = lastAnswerModel(conversationMessages, lastModel);
-      const timeText = formatHistoryListTime(lastUpdatedAt);
-      const groupKey = getTimeGroup(lastUpdatedAt);
-      const label = (
-        <span className={Styles.historyLabel}>
-          <span className={Styles.historyLabelTitle}>{displayedContent}</span>
-          {modelName || timeText ? (
-            <span className={Styles.historyLabelMeta}>
-              {modelName ? (
-                <Tag
-                  bordered={false}
-                  className={Styles.historyModelTag}
-                  style={{
-                    marginInlineEnd: 0,
-                    color: 'var(--ant-color-text-description)',
-                    background: 'var(--ant-color-fill-quaternary)',
-                  }}
-                >
-                  {modelName}
-                </Tag>
-              ) : null}
-              {timeText ? <span className={Styles.historyLabelTime}>{timeText}</span> : null}
-            </span>
-          ) : null}
-        </span>
-      );
-
-      return {
-        key: i.toString(),
-        label: questionText ? (
-          <Tooltip
-            title={questionText}
-            placement="right"
-            color="var(--ant-color-bg-elevated)"
-            styles={{
-              container: {
-                color: 'var(--ant-color-text-description)',
-                fontSize: 'var(--ant-font-size)',
-                lineHeight: 'var(--ant-line-height)',
-                maxWidth: 240,
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-              },
-            }}
-          >
-            {label}
-          </Tooltip>
-        ) : (
-          label
-        ),
-        disabled: false,
-        group: DATE_GROUP_MAP[groupKey as keyof typeof DATE_GROUP_MAP] || t('utils.earlier'),
-      };
-    }
-  );
+  const commitRename = () => {
+    if (renaming == null) return;
+    const next = conversations.map((item, index) =>
+      index === renaming ? { ...item, title: renameValue.trim() || undefined } : item,
+    );
+    void dispatch(saveConversations(next));
+    setRenaming(null);
+  };
 
   const panel = (
-    <>
-      <Flex vertical style={{ flex: 1, minHeight: 0 }}>
-        {conversations && (
-          <ConversationsPanel
-            items={chatHistoryItems}
-            onActiveChange={(key) => onHistoryItemChange(Number(key))}
-            groupable
-            style={{ flex: 1, overflow: 'auto' }}
-          />
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-1">
+        {conversations?.length ? null : (
+          <div className="px-3 py-10 text-center text-sm text-muted-foreground">{t('chat.noHistory')}</div>
         )}
-      </Flex>
-      <section>
-        <Links setAppMode={setAppMode} />
-        <Divider style={{ margin: 0 }} />
-        <Flex
-          style={{ padding: 'var(--ant-padding-sm) var(--ant-padding-xxs)' }}
-          justify="space-between"
-        >
-          <div>
-            <Button
-              variant="text"
-              color="default"
-              aria-label={t('chat.openSettingPanel')}
-              icon={<SettingOutlined />}
-              onClick={() => getChatHost().openSettings()}
-            />
-            <Button
-              variant="text"
-              color="default"
-              aria-label={t('chat.toggleTheme')}
-              onClick={() => dispatch(toggleTheme())}
-              icon={isDarkMode ? <SunOutlined /> : <MoonOutlined />}
-            />
-            <Button
-              variant="text"
-              color="default"
-              aria-label={t('chat.toggleLang')}
-              icon={<TranslationOutlined />}
-              onClick={() => changeLanguage()}
-            />
-          </div>
-          <div>
-            <Upload
-              customRequest={({ file }: any) => {
-                uploadHistoryMessages({
-                  file,
-                  onSuccess: () => {
-                    antdMessage.success(t('chat.uploadSuccess'));
-                    dispatch(initializeConversations());
-                  },
-                  onError: () => antdMessage.error(t('chat.fileExtFailed')),
-                  onValidFailed: () => antdMessage.error(t('chat.chatHistoryFailed')),
-                });
-              }}
-              accept=".json"
-              showUploadList={false}
-            >
-              <Button
-                color="default"
-                variant="text"
-                aria-label={t('chat.uploadConversation')}
-                icon={<UploadOutlined />}
-              />
-            </Upload>
-            <Button
-              color="default"
-              variant="text"
-              aria-label={t('chat.exportConversation')}
-              icon={<DownloadOutlined />}
-              onClick={() => {
-                exportJsonArrayToFile(
-                  conversations,
-                  `ddrl_history_${dayjs().format('YYYY_MM_DD')}.json`
+        {[...groups.entries()].map(([label, items]) => (
+          <section key={label} className="mb-3">
+            <div className="px-2 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{label}</div>
+            <div className="overflow-hidden rounded-2xl bg-foreground/5">
+              {items.map(({ index, conversation }) => {
+                const [firstMessage, secondMessage] = conversation.messages;
+                const question =
+                  firstMessage?.role === 'system' ? previewSource(secondMessage) : previewSource(firstMessage);
+                const title =
+                  conversation.title ||
+                  (firstMessage?.role === 'system'
+                    ? contentWithPromptTag(firstMessage.content, question)
+                    : question);
+                const modelName = lastAnswerModel(conversation.messages, conversation.lastModel);
+                const timeText = formatHistoryListTime(conversation.lastUpdatedAt);
+                return (
+                  <div
+                    key={index}
+                    className="group flex items-center gap-1 border-b border-foreground/5 pr-1 pl-3 transition-colors duration-150 last:border-0 hover:bg-foreground/5"
+                  >
+                    {renaming === index ? (
+                      <Input
+                        autoFocus
+                        value={renameValue}
+                        className="my-1.5 h-8"
+                        onChange={(event) => setRenameValue(event.target.value)}
+                        onBlur={commitRename}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') commitRename();
+                          if (event.key === 'Escape') setRenaming(null);
+                        }}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className="min-w-0 flex-1 py-2.5 text-left outline-none"
+                        onClick={() => void onHistoryItemChange(index)}
+                      >
+                        <div className="truncate text-sm">{title}</div>
+                        <div className="mt-0.5 flex gap-2 text-xs text-muted-foreground">
+                          {modelName ? <span className="truncate">{modelName}</span> : null}
+                          {timeText ? <span className="shrink-0">{timeText}</span> : null}
+                        </div>
+                      </button>
+                    )}
+                    <Menu
+                      align="end"
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8 shrink-0 text-muted-foreground"
+                          aria-label={t('chat.more')}
+                        >
+                          <Ellipsis className="size-4" />
+                        </Button>
+                      }
+                    >
+                      <MenuItem
+                        onClick={() => {
+                          setRenaming(index);
+                          setRenameValue(conversation.title || question);
+                        }}
+                      >
+                        {t('chat.renameConversation')}
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          exportJsonArrayToFile(
+                            [conversation],
+                            `ddrl_chat_${dayjs(conversation.lastUpdatedAt).format('YYYY_MM_DD')}.json`,
+                          );
+                          notify.success(t('chat.exportSuccess'));
+                        }}
+                      >
+                        {t('chat.exportThis')}
+                      </MenuItem>
+                      <MenuItem onClick={() => setPendingDelete(index)}>{t('chat.deleteConversation')}</MenuItem>
+                    </Menu>
+                  </div>
                 );
-                antdMessage.success(t('chat.exportSuccess'));
-              }}
-            />
-          </div>
-        </Flex>
-      </section>
-    </>
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+      <Links />
+      <div className="flex items-center px-2 pt-1 pb-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => {
+            if (!docked) dispatch(setIsShowHistoryPanel(false));
+            push({ name: 'settings' });
+          }}
+        >
+          <Settings className="size-4" />
+          {t('chat.settingsTitle')}
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={pendingDelete != null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title={t('chat.deleteConversation')}
+        confirmLabel={t('formAction.delete')}
+        cancelLabel={t('customModel.cancel')}
+        destructive
+        onConfirm={() => {
+          if (pendingDelete == null) return;
+          void dispatch(saveConversations(conversations.filter((_, index) => index !== pendingDelete)));
+          setPendingDelete(null);
+        }}
+      />
+    </div>
   );
 
   if (docked) {
     if (!isShowHistoryPanel) return null;
-    return <aside className={Styles.historyDock}>{panel}</aside>;
+    return (
+      <aside className="w-[280px] shrink-0 p-2">
+        <GlassSurface radius={24} refraction="rest" variant="regular" pad={8} className="h-full">
+          {panel}
+        </GlassSurface>
+      </aside>
+    );
   }
 
   return (
-    <Drawer
-      placement="left"
+    <Sheet
+      side="left"
+      bare
+      label={t('chat.openSideMenu')}
       open={isShowHistoryPanel}
-      size={280}
-      closable={false}
-      onClose={() => {
-        dispatch(setIsShowHistoryPanel(false));
-      }}
-      styles={{ body: { display: 'flex', flexDirection: 'column', padding: 0 } }}
+      onOpenChange={(open) => dispatch(setIsShowHistoryPanel(open))}
     >
       {panel}
-    </Drawer>
+    </Sheet>
   );
 };
 

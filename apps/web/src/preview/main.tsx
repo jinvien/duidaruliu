@@ -2,10 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
   ChatRoot,
+  OPEN_SETTINGS_EVENT,
   installChatHost,
   setServiceFetch,
   store,
-  SHELL_MODE_EVENT,
 } from '@ddrl/chat';
 import { createWebServiceFetch } from '../dev/serviceFetch';
 import { createIndexedDbStorage } from './idbStorage';
@@ -22,12 +22,7 @@ installChatHost({
   storage: createIndexedDbStorage(),
   layout: 'desktop',
   openSettings(tab) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('appMode', 'setting');
-    if (tab) url.searchParams.set('tab', tab);
-    else url.searchParams.delete('tab');
-    window.history.pushState({}, '', url);
-    window.dispatchEvent(new Event(SHELL_MODE_EVENT));
+    window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab } }));
   },
 });
 

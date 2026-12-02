@@ -112,7 +112,15 @@
       "configureModel": "配置自定义模型",
       "ollamaSettings": "Ollama 设置",
       "refreshModels": "刷新"
-    }
+    },
+    "more": "更多",
+    "scrollToBottom": "回到底部",
+    "exportThis": "导出这段对话",
+    "attachMenu": "添加",
+    "deleteConversation": "删除对话",
+    "renameConversation": "重命名",
+    "send": "发送",
+    "noHistory": "还没有对话记录"
   },
   "links": {
     "shortCut": "快捷入口"
@@ -272,5 +280,24 @@
     "context": "上下文窗口",
     "contextExtra": "可填多个，回车分隔，如 300K、600K、960K。使用时在模型选择里切换。这是客户端预算，不会发给模型接口",
     "contextPlaceholder": "例如 300K、600K、960K"
+  },
+  "appearance": {
+    "theme": "外观",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "glass": "玻璃",
+    "glassClear": "透明",
+    "glassRegular": "标准",
+    "glassSolid": "着色",
+    "background": "背景",
+    "bgNone": "无",
+    "bgSky": "天空",
+    "bgAurora": "极光",
+    "bgDusk": "暮色",
+    "general": "通用",
+    "language": "语言",
+    "models": "模型",
+    "extensions": "扩展"
   }
 }
