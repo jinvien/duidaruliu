@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Collapsible, GlassSurface, notify, usePresence } from '@ddrl/ui';
-import { ArrowDown, Copy, FileText, MessageCircle, RefreshCw } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, FileText, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -43,11 +43,23 @@ const codeBlockStyle: React.CSSProperties = {
 const TAIL_PIN_THRESHOLD = 16;
 const OVERLAY_SCROLLBAR_WIDTH = 16;
 
-function isPinnedToBottom(element: HTMLElement) {
+function scrollEdges(element: HTMLElement) {
   const { scrollTop, scrollHeight, clientHeight } = element;
+  const span = Math.max(0, scrollHeight - clientHeight);
   const reversed = getComputedStyle(element).flexDirection === 'column-reverse';
-  const distance = reversed ? Math.abs(scrollTop) : scrollHeight - clientHeight - scrollTop;
-  return distance <= TAIL_PIN_THRESHOLD;
+  if (reversed) {
+    const fromBottom = Math.abs(scrollTop);
+    return { fromTop: span - fromBottom, fromBottom };
+  }
+  return { fromTop: scrollTop, fromBottom: span - scrollTop };
+}
+
+function isPinnedToBottom(element: HTMLElement) {
+  return scrollEdges(element).fromBottom <= TAIL_PIN_THRESHOLD;
+}
+
+function isPinnedToTop(element: HTMLElement) {
+  return scrollEdges(element).fromTop <= TAIL_PIN_THRESHOLD;
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -188,6 +200,8 @@ const ChatContent: React.FC = () => {
   const prevHeadRef = useRef<number | null>(null);
   const prevUserAtRef = useRef<number | null>(null);
   const [pinned, setPinned] = useState(true);
+  const [atTop, setAtTop] = useState(true);
+  const [atBottom, setAtBottom] = useState(true);
   const { sendMessage } = useChat();
 
   const messages = useAppSelector((state) => state.chat.messages);
@@ -197,15 +211,31 @@ const ChatContent: React.FC = () => {
   const { isDarkMode } = useAppSelector((state) => state.app);
   const prevStatusRef = useRef(responseStatus);
 
-  const scrollToTail = () => {
+  const runScroll = (apply: (box: HTMLDivElement) => void) => {
     const box = scrollerRef.current;
     if (!box) return;
     ignoreScrollRef.current += 1;
-    box.scrollTop = box.scrollHeight;
+    apply(box);
+    setAtTop(isPinnedToTop(box));
+    setAtBottom(isPinnedToBottom(box));
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         ignoreScrollRef.current = Math.max(0, ignoreScrollRef.current - 1);
       });
+    });
+  };
+
+  const scrollToTail = () => {
+    runScroll((box) => {
+      box.scrollTop = box.scrollHeight;
+    });
+  };
+
+  const scrollToHead = () => {
+    runScroll((box) => {
+      const reversed = getComputedStyle(box).flexDirection === 'column-reverse';
+      const span = Math.max(0, box.scrollHeight - box.clientHeight);
+      box.scrollTop = reversed ? -span : 0;
     });
   };
 
@@ -220,7 +250,11 @@ const ChatContent: React.FC = () => {
     prevUserAtRef.current = userAt;
     prevStatusRef.current = responseStatus;
 
-    if (messages.length === 0) return;
+    if (messages.length === 0) {
+      setAtTop(true);
+      setAtBottom(true);
+      return;
+    }
     const scheduledAt = performance.now();
     const jumpIfNeeded = () => {
       if (userHoldingRef.current || !followTailRef.current) return;
@@ -229,9 +263,18 @@ const ChatContent: React.FC = () => {
       scrollToTail();
     };
     jumpIfNeeded();
+    const box = scrollerRef.current;
+    if (box) {
+      setAtTop(isPinnedToTop(box));
+      setAtBottom(isPinnedToBottom(box));
+    }
     const frame = requestAnimationFrame(() => {
       if (userScrollAtRef.current > scheduledAt) return;
       jumpIfNeeded();
+      const nextBox = scrollerRef.current;
+      if (!nextBox) return;
+      setAtTop(isPinnedToTop(nextBox));
+      setAtBottom(isPinnedToBottom(nextBox));
     });
     return () => cancelAnimationFrame(frame);
   }, [messages, pendingTool, responseStatus]);
@@ -285,6 +328,8 @@ const ChatContent: React.FC = () => {
       });
     };
     const onScroll = () => {
+      setAtTop(isPinnedToTop(next));
+      setAtBottom(isPinnedToBottom(next));
       if (ignoreScrollRef.current > 0) return;
       noteUserScroll();
       if (userHoldingRef.current) {
@@ -349,7 +394,7 @@ const ChatContent: React.FC = () => {
   };
 
   const blocks = groupChatBlocks(messages, selectedModel);
-  const scrollButton = usePresence(!pinned && messages.length > 0);
+  const jumpButtons = usePresence(!atTop && !atBottom && messages.length > 0);
 
   return (
     <div className="relative h-full min-h-0">
@@ -470,11 +515,25 @@ const ChatContent: React.FC = () => {
           );
         })}
       </div>
-      {scrollButton.mounted ? (
+      {jumpButtons.mounted ? (
         <div
-          className="glass-pop-in absolute bottom-[calc(var(--composer-h,160px)+12px)] left-1/2 z-30 -translate-x-1/2"
-          data-closing={scrollButton.closing ? '' : undefined}
+          className="glass-pop-in absolute right-4 bottom-[calc(var(--composer-h,160px)+12px)] z-30 flex items-center gap-2"
+          data-closing={jumpButtons.closing ? '' : undefined}
         >
+          <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
+            <button
+              type="button"
+              className="flex size-full items-center justify-center rounded-full outline-none"
+              aria-label={t('chat.scrollToTop')}
+              onClick={() => {
+                followTailRef.current = false;
+                setPinned(false);
+                scrollToHead();
+              }}
+            >
+              <ArrowUp className="size-4" />
+            </button>
+          </GlassSurface>
           <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
             <button
               type="button"
@@ -506,22 +565,6 @@ function UserTurn({
 }) {
   return (
     <div className="my-3 flex flex-col items-end gap-1.5">
-      {page ? (
-        <a
-          href={page.url}
-          target="_blank"
-          rel="noreferrer"
-          className="flex max-w-[85%] min-w-0 items-center gap-2.5 rounded-2xl border border-foreground/8 bg-background py-2 pr-3.5 pl-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 hover:bg-foreground/4"
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/6 text-muted-foreground">
-            <FileText className="size-4" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-medium">{page.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">{hostnameOf(page.url)}</span>
-          </span>
-        </a>
-      ) : null}
       {images?.length ? (
         <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
           {images.map((image, index) => (
@@ -529,7 +572,25 @@ function UserTurn({
           ))}
         </div>
       ) : null}
-      {text ? (
+      {page ? (
+        <div className="flex w-fit max-w-[85%] min-w-0 flex-col rounded-[32px] bg-[var(--accent-blue)] p-1 text-base leading-relaxed text-white [corner-shape:squircle]">
+          <a
+            href={page.url}
+            target="_blank"
+            rel="noreferrer"
+            className="user-page-card flex w-full min-w-0 items-center gap-2.5 rounded-[28px] border py-1.5 pr-3.5 pl-2.5 text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 [corner-shape:squircle]"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/6 text-muted-foreground">
+              <FileText className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{page.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">{hostnameOf(page.url)}</span>
+            </span>
+          </a>
+          {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
+        </div>
+      ) : text ? (
         <div className="max-w-[85%] rounded-[18px] bg-[var(--accent-blue)] px-3.5 py-2 text-base leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>

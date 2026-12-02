@@ -95,6 +95,7 @@
     },
     "more": "その他",
     "scrollToBottom": "一番下へ",
+    "scrollToTop": "一番上へ",
     "exportThis": "この会話を書き出す",
     "attachMenu": "追加",
     "deleteConversation": "会話を削除",

@@ -641,4 +641,13 @@
   .dark [data-sonner-toast] {
     border-color: rgba(255, 255, 255, 0.12) !important;
   }
+
+  /* 卡片落在蓝色气泡上，hover 必须是不透明底色，透明的前景色会把蓝色透出来。 */
+  .user-page-card {
+    background-color: var(--background);
+    border-color: color-mix(in oklab, var(--foreground) 12%, var(--background));
+  }
+  .user-page-card:hover {
+    background-color: color-mix(in oklab, var(--foreground) 7%, var(--background));
+  }
 }

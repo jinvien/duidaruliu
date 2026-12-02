@@ -113,7 +113,7 @@ const ChatPage: React.FC = () => {
     hasModelSetupIssue(readiness) &&
     hasNoSelectableModels(readiness);
 
-  // 输入区会随多行、附件、审批卡变高。消息区底部留白、底部模糊带和回到底部按钮都跟着它走。
+  // 输入区会随多行、附件、审批卡变高。消息区底部留白、底部模糊带和滚动按钮都跟着它走。
   useLayoutEffect(() => {
     const footer = footerRef.current;
     const section = sectionRef.current;

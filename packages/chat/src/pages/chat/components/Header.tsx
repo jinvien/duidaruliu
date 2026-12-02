@@ -49,10 +49,7 @@ const HeaderSection: React.FC = () => {
       notify.warning(t('chat.waitingForEnd'));
       return;
     }
-    if (!messages.length) {
-      notify.success(t('chat.isLatest'));
-      return;
-    }
+    if (!messages.length) return;
     if (isViewHistoryMode) dispatch(setIsViewHistoryMode(false));
     if (!resetAgentTranscript()) return;
     const saved = messages;
