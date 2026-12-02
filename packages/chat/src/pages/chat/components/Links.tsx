@@ -12,7 +12,7 @@ function asLinks(value: unknown): { title: string; url: string }[] {
   );
 }
 
-const Links: React.FC = () => {
+const Links: React.FC<{ onNavigate?: () => void }> = ({ onNavigate }) => {
   const { t } = useTranslation();
   const { push } = useShellNav();
   const [links, setLinks] = useState<{ title: string; url: string }[]>([]);
@@ -34,15 +34,18 @@ const Links: React.FC = () => {
 
   if (!links.length) return null;
   return (
-    <section className="px-3 py-2 text-sm">
-      <div className="mb-1 text-xs text-muted-foreground">{t('links.shortCut')}</div>
-      <div className="flex flex-wrap gap-2">
+    <section className="mx-2 border-t border-foreground/8 px-0.5 pt-2.5 pb-3">
+      <div className="px-2 pb-1.5 text-xs font-semibold text-muted-foreground">{t('links.shortCut')}</div>
+      <div className="flex flex-wrap gap-1.5 px-1">
         {links.map(({ title, url }) => (
           <button
             key={url + title}
             type="button"
-            className="text-muted-foreground underline-offset-2 hover:underline"
-            onClick={() => push({ name: 'iframe', url })}
+            className="h-8 max-w-full truncate rounded-full bg-foreground/6 px-3 text-[13px] outline-none transition-[background-color,scale] duration-150 hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40 active:scale-[0.96]"
+            onClick={() => {
+              onNavigate?.();
+              push({ name: 'iframe', url });
+            }}
           >
             {title}
           </button>

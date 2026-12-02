@@ -65,7 +65,13 @@ const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({ us
         ) : (
           <>
             <span onClick={() => setOpen(true)}>{trigger}</span>
-            <Sheet open={open} onOpenChange={setOpen} title={t('chat.usage.detail')} side="bottom">
+            <Sheet
+              open={open}
+              onOpenChange={setOpen}
+              title={t('chat.usage.detail')}
+              closeLabel={t('formAction.close')}
+              side="bottom"
+            >
               {detail}
             </Sheet>
           </>

@@ -12,5 +12,10 @@
   "devDependencies": {
     "prettier": "^3.4.2",
     "turbo": "^1.12.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@wxt-dev/module-react>@vitejs/plugin-react": "5.1.4"
+    }
   }
 }

@@ -146,7 +146,9 @@
     "statusDisabled": "Desactivado",
     "toolCount": "{{count}} herramientas",
     "helpTitle": "Notas y ejemplos",
-    "loading": "Leyendo la configuración guardada"
+    "loading": "Leyendo la configuración guardada",
+    "jsonSavedShort": "Guardado",
+    "jsonUnsaved": "No guardado: corrige los errores"
   },
   "customLinkSetting": {
     "linkSetting": "Configuración de enlaces",
@@ -157,7 +159,10 @@
     "inputWebSite": "Ingrese URL",
     "inputWebSitePlaceholder": "URL válida requerida",
     "linkAddress": "Dirección del enlace",
-    "addLink": "Añadir enlace"
+    "addLink": "Añadir enlace",
+    "editLink": "Editar enlace",
+    "titleLabel": "Título",
+    "empty": "Aún no hay enlaces rápidos"
   },
   "quickCommandSetting": {
     "title": "Comandos rápidos",
@@ -174,7 +179,13 @@
     "addCommand": "Añadir comando",
     "emptyCategory": "Esta categoría aún no tiene comandos",
     "restoreDefault": "Restaurar valores predeterminados",
-    "restored": "Valores restaurados. Pulse Guardar para aplicarlos."
+    "restored": "Valores restaurados. Pulse Guardar para aplicarlos.",
+    "editCommand": "Editar comando",
+    "renameCategory": "Renombrar categoría",
+    "restoreConfirm": "Restaurar los valores predeterminados reemplaza todas las categorías y comandos actuales.",
+    "restoredNow": "Valores predeterminados restaurados",
+    "titleLabel": "Título",
+    "contentLabel": "Contenido"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Configuración de Ollama guardada exitosamente",
@@ -191,14 +202,20 @@
     "numCtxExtra": "Establece el tamaño de la ventana de contexto para generar el siguiente token (predeterminado: 2048).",
     "numPredictLabel": "Tokens máximos (num_predict)",
     "numPredictExtra": "Máximo de tokens a predecir al generar texto (predeterminado: -1 significa generación ilimitada).",
-    "moreParams": "Más configuraciones de parámetros"
+    "moreParams": "Más configuraciones de parámetros",
+    "resetUrl": "Restaurar URL predeterminada",
+    "clearParams": "Borrar parámetros del modelo",
+    "clearParamsConfirm": "Después se usarán los valores predeterminados de Ollama.",
+    "urlInvalid": "Introduce una dirección que empiece por http:// o https://"
   },
   "formAction": {
     "add": "Agregar",
     "delete": "Eliminar",
     "save": "Guardar",
     "clear": "Limpiar",
-    "saveSuccess": "Guardado exitosamente"
+    "saveSuccess": "Guardado exitosamente",
+    "close": "Cerrar",
+    "autoSaveHint": "Los cambios se guardan automáticamente"
   },
   "prompt": {
     "aiTranslateSelected": {
@@ -238,6 +255,18 @@
     "general": "General",
     "language": "Idioma",
     "models": "Modelos",
-    "extensions": "Extensiones"
+    "extensions": "Extensiones",
+    "liquidGlass": "Liquid Glass",
+    "glassLevel": "Transparencia",
+    "glassMaterial": "Material",
+    "materialRegular": "Esmerilado",
+    "materialClear": "Fino",
+    "glassRefraction": "Refracción",
+    "refractionRest": "No",
+    "refractionInteractive": "Interactiva",
+    "refractionAlways": "Siempre",
+    "glassLevelNote": "Transparencia: Sólido desactiva el vidrio y usa un fondo opaco.",
+    "glassMaterialNote": "Material: Fino deja ver más lo que hay detrás y funciona mejor con un fondo.",
+    "glassRefractionNote": "Refracción: No mantiene solo el esmerilado y los brillos; Interactiva curva el fondo al pasar el cursor, pulsar o abrir un menú; Siempre mantiene todo el vidrio refractando y consume más energía. Solo funciona en navegadores basados en Chromium."
   }
 }

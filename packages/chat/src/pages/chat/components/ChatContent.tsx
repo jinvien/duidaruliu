@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Collapsible, GlassSurface, notify, usePresence } from '@ddrl/ui';
-import { ArrowDown, Copy, MessageCircle, RefreshCw } from 'lucide-react';
+import { ArrowDown, Copy, FileText, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -27,8 +27,18 @@ import type { PageRef } from '../../../page/types';
 const Highlighter = SyntaxHighlighter as unknown as React.ComponentType<{
   language?: string;
   style?: { [key: string]: React.CSSProperties };
+  customStyle?: React.CSSProperties;
+  codeTagProps?: { style?: React.CSSProperties };
+  PreTag?: 'div';
   children: string;
 }>;
+
+const codeBlockStyle: React.CSSProperties = {
+  margin: 0,
+  padding: '12px 40px 12px 16px',
+  borderRadius: 0,
+  overflow: 'auto',
+};
 
 const TAIL_PIN_THRESHOLD = 16;
 const OVERLAY_SCROLLBAR_WIDTH = 16;
@@ -124,17 +134,22 @@ const MarkdownBody = React.memo(function MarkdownBody({
           ),
           code({ className, children, node, style, ...rest }) {
             const match = /language-(\w+)/.exec(className || '');
-            const language = className?.replace('language-', '');
             const childrenString = String(children).replace(/\n$/, '');
-            const themeStyle = isDarkMode ? oneDark : oneLight;
             void node;
             void style;
-            return match ? (
-              <div className="relative">
+            if (!match) {
+              return (
+                <code {...rest} className={className}>
+                  {children}
+                </code>
+              );
+            }
+            return (
+              <div className="markdown-code">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute top-2 right-2 size-8"
+                  className="markdown-code-copy absolute top-1.5 right-1.5 z-10 size-7"
                   aria-label={t('chat.codeCopy')}
                   onClick={() => {
                     copyToClipboard(childrenString);
@@ -143,12 +158,15 @@ const MarkdownBody = React.memo(function MarkdownBody({
                 >
                   <Copy className="size-3.5" />
                 </Button>
-                <Highlighter language={language} style={themeStyle} children={childrenString} />
+                <Highlighter
+                  PreTag="div"
+                  language={match[1]}
+                  style={isDarkMode ? oneDark : oneLight}
+                  customStyle={codeBlockStyle}
+                  codeTagProps={{ style: { background: 'transparent', padding: 0 } }}
+                  children={childrenString}
+                />
               </div>
-            ) : (
-              <code {...rest} className={className}>
-                {children}
-              </code>
             );
           },
         }}
@@ -487,23 +505,35 @@ function UserTurn({
   page?: PageRef;
 }) {
   return (
-    <div className="my-3 flex justify-end">
-      <div className="max-w-[85%] rounded-[18px] bg-[var(--accent-blue)] px-3.5 py-2 text-white">
-        {page ? (
-          <a href={page.url} target="_blank" rel="noreferrer" className="mb-1 block text-sm font-medium underline">
-            {page.title}
-            <span className="mt-0.5 block text-xs font-normal opacity-80">{hostnameOf(page.url)}</span>
-          </a>
-        ) : null}
-        {images?.length ? (
-          <div className="mb-1 flex flex-wrap gap-1">
-            {images.map((image, index) => (
-              <ChatBubbleImage key={index} src={image.dataUrl} />
-            ))}
-          </div>
-        ) : null}
-        {text ? <div className="text-base leading-relaxed whitespace-pre-wrap">{text}</div> : null}
-      </div>
+    <div className="my-3 flex flex-col items-end gap-1.5">
+      {page ? (
+        <a
+          href={page.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex max-w-[85%] min-w-0 items-center gap-2.5 rounded-2xl border border-foreground/8 bg-background py-2 pr-3.5 pl-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-150 hover:bg-foreground/4"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/6 text-muted-foreground">
+            <FileText className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium">{page.title}</span>
+            <span className="block truncate text-xs text-muted-foreground">{hostnameOf(page.url)}</span>
+          </span>
+        </a>
+      ) : null}
+      {images?.length ? (
+        <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
+          {images.map((image, index) => (
+            <ChatBubbleImage key={index} src={image.dataUrl} />
+          ))}
+        </div>
+      ) : null}
+      {text ? (
+        <div className="max-w-[85%] rounded-[18px] bg-[var(--accent-blue)] px-3.5 py-2 text-base leading-relaxed whitespace-pre-wrap text-white">
+          {text}
+        </div>
+      ) : null}
     </div>
   );
 }

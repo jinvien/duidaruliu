@@ -17,11 +17,18 @@ const initialState: {
   conversations: Conversation[];
   isViewHistoryMode: boolean;
   isShowHistoryPanel: boolean;
+  /** 正在查看的历史会话，用首条消息的时间标识。列表下标会随新会话插入而变。 */
+  viewingConversationAt: number | null;
 } = {
   conversations: [],
   isViewHistoryMode: false,
   isShowHistoryPanel: false,
+  viewingConversationAt: null,
 };
+
+export function conversationKey(conversation: Conversation): number | null {
+  return conversation.messages[0]?.createdAt ?? null;
+}
 
 // 异步获取存储数据
 export const storeCurrentMessagesFunc = async (messages: Message[]) => {
@@ -105,6 +112,10 @@ const historySlice = createSlice({
   reducers: {
     setIsViewHistoryMode(state, action: PayloadAction<boolean>) {
       state.isViewHistoryMode = action.payload;
+      if (!action.payload) state.viewingConversationAt = null;
+    },
+    setViewingConversation(state, action: PayloadAction<number | null>) {
+      state.viewingConversationAt = action.payload;
     },
     setIsShowHistoryPanel(state, action: PayloadAction<boolean>) {
       state.isShowHistoryPanel = action.payload;
@@ -127,5 +138,5 @@ const historySlice = createSlice({
   },
 });
 
-export const { setIsViewHistoryMode, setIsShowHistoryPanel } = historySlice.actions;
+export const { setIsViewHistoryMode, setIsShowHistoryPanel, setViewingConversation } = historySlice.actions;
 export default historySlice;

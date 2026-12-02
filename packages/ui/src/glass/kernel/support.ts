@@ -29,6 +29,22 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** User's material choice on <html data-glass-material>. `clear` thins every regular surface. */
+export function glassMaterialPreference(): 'regular' | 'clear' {
+  if (typeof document === 'undefined') return 'regular';
+  return document.documentElement.dataset.glassMaterial === 'clear' ? 'clear' : 'regular';
+}
+
+/**
+ * User's refraction choice on <html data-glass-refraction>. `interactive` keeps each
+ * surface's own default; `rest` and `always` override every surface.
+ */
+export function glassRefractionPreference(): 'rest' | 'interactive' | 'always' {
+  if (typeof document === 'undefined') return 'interactive';
+  const value = document.documentElement.dataset.glassRefraction;
+  return value === 'rest' || value === 'always' ? value : 'interactive';
+}
+
 export function glassLevel(): 'clear' | 'regular' | 'solid' {
   if (typeof document === 'undefined') return 'regular';
   const value = document.documentElement.dataset.glass;

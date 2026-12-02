@@ -30,6 +30,8 @@
   --glass-tint: rgba(255, 255, 255, 0.62);
   --glass-tint-deep: rgba(255, 255, 255, 0.22);
   --glass-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 10px 30px rgba(15, 23, 42, 0.12);
+  --glass-tint-thick: rgba(252, 252, 254, 0.8);
+  --glass-shadow-thick: 0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 18px 48px rgba(15, 23, 42, 0.16);
   --r-outer: 22px;
   --pad: 8px;
   --ease-spring: cubic-bezier(0.2, 1.12, 0.32, 1);
@@ -60,6 +62,8 @@
   --glass-tint: rgba(32, 34, 48, 0.62);
   --glass-tint-deep: rgba(16, 18, 28, 0.4);
   --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.42);
+  --glass-tint-thick: rgba(30, 32, 42, 0.78);
+  --glass-shadow-thick: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -137,6 +141,13 @@
   }
   .glass-tint {
     background: linear-gradient(180deg, var(--glass-tint), var(--glass-tint-deep));
+  }
+  /* A flat bright tint: the regular gradient thins out towards the bottom, which reads as grey over text. */
+  .glass-thick .glass-tint {
+    background: var(--glass-tint-thick);
+  }
+  .glass-thick {
+    box-shadow: var(--glass-shadow-thick);
   }
   .glass-specular {
     background-size: 100% 100%;
@@ -569,13 +580,35 @@
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
   .markdown pre {
-    overflow: auto;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+    background: transparent;
   }
   .markdown pre code {
     background: transparent;
     padding: 0;
+  }
+  .markdown-code {
+    position: relative;
+  }
+  .markdown-code-copy {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .markdown-code:hover .markdown-code-copy,
+    .markdown-code-copy:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .markdown-code-copy {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
   .markdown table {
     border-collapse: collapse;

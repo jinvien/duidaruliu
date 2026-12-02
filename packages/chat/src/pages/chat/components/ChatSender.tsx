@@ -8,7 +8,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 import {
-  Alert,
   Button,
   Command,
   CommandEmpty,
@@ -26,10 +25,7 @@ import { useTranslation } from 'react-i18next';
 
 import { agentIsStreaming, getAgentActivity, subscribeAgentActivity } from '../../../agent/runtime';
 import { useAppSelector, useAppDispatch } from '../../../hooks/useStore';
-import { getMcpRuntime, subscribeMcpRuntime } from '../../../mcp/session';
-import { explainChatTools, modelToolCapability } from '../../../mcp/toolGate';
 import { composerCanSend, composerEnterAction, composerStopVisible } from '../composer';
-import { modelHasTools, modelToolsMark } from '../../../utils/modelCapability';
 import store from '../../../store';
 import { setIsViewHistoryMode } from '../../../store/historySlice';
 import { addMessage } from '../../../store/chatSlice';
@@ -46,7 +42,7 @@ import { articleCommands, findQuickCommand, toSuggestionOptions } from '../../..
 import ModelPicker from './ModelPicker';
 import ModelStatusCard from './ModelStatusCard';
 import ToolApprovalCard from './ToolApproval';
-import PageRefCard, { type PageChip } from './PageRefCard';
+import PageRefCard, { PageStatusCard, type PageChip } from './PageRefCard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 
@@ -61,9 +57,6 @@ const ChatSender: React.FC = () => {
   const allModels = useAppSelector(selectCombinedModels);
   const selectedKey = useAppSelector(selectSelectedModelKey);
   const { responseStatus } = useAppSelector((state) => state.chat);
-  const toolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
-  const mcpServers = useAppSelector((state) => state.mcp.servers);
-  const mcpRuntime = useSyncExternalStore(subscribeMcpRuntime, getMcpRuntime, getMcpRuntime);
   const quickCategories = useAppSelector((state) => state.quickCommand.categories);
   const quickOptions = useMemo(() => toSuggestionOptions(quickCategories), [quickCategories]);
 
@@ -211,11 +204,9 @@ const ChatSender: React.FC = () => {
 
   return (
     <div className="space-y-2">
-      {page.status === 'loading' ? <Alert>{t('chat.page.loading')}</Alert> : null}
+      {page.status === 'loading' ? <PageStatusCard state="loading" text={t('chat.page.loading')} /> : null}
       {pageErrorText ? (
-        <Alert tone="warning" onClose={() => discardPage(dispatch)}>
-          {pageErrorText}
-        </Alert>
+        <PageStatusCard state="error" text={pageErrorText} onClose={() => discardPage(dispatch)} />
       ) : null}
       {page.ref ? (
         <PageRefCard
@@ -256,22 +247,6 @@ const ChatSender: React.FC = () => {
           if (files.length) void addImageFiles(files);
         }}
       />
-      {backendReady && selectedKey ? (
-        <ToolAvailabilityNotice
-          notice={explainChatTools({
-            toolsEnabled,
-            enabledServerCount: mcpServers.filter((server) => server.enabled).length,
-            connectedToolCount: mcpRuntime.reduce(
-              (count, server) => (server.status === 'connected' ? count + server.tools.length : count),
-              0,
-            ),
-            capability: modelToolCapability({
-              hasTools: modelHasTools(allModels, selectedKey),
-              mark: modelToolsMark(allModels, selectedKey, modelsStatus === 'idle' ? 'loading' : modelsStatus),
-            }),
-          })}
-        />
-      ) : null}
       <ToolApprovalCard />
       {hasModelSetupIssue(readiness) ? <ModelStatusCard readiness={readiness} variant="inline" /> : null}
       {hasNoSelectableModels(readiness) ? null : (
@@ -447,11 +422,5 @@ const ChatSender: React.FC = () => {
     </div>
   );
 };
-
-function ToolAvailabilityNotice({ notice }: { notice: ReturnType<typeof explainChatTools> }) {
-  const { t } = useTranslation();
-  if (notice.kind === 'hidden' || notice.kind === 'active') return null;
-  return <Alert tone="warning">{t(`chat.toolsGate.${notice.kind}`)}</Alert>;
-}
 
 export default ChatSender;

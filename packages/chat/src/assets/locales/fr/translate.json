@@ -146,7 +146,9 @@
     "statusDisabled": "Désactivé",
     "toolCount": "{{count}} outils",
     "helpTitle": "Notes et exemples",
-    "loading": "Lecture de la configuration enregistrée"
+    "loading": "Lecture de la configuration enregistrée",
+    "jsonSavedShort": "Enregistré",
+    "jsonUnsaved": "Non enregistré : corrigez les erreurs"
   },
   "customLinkSetting": {
     "linkSetting": "Paramètres des liens",
@@ -157,7 +159,10 @@
     "inputWebSite": "Entrez une URL",
     "inputWebSitePlaceholder": "URL valide requise",
     "linkAddress": "Adresse du lien",
-    "addLink": "Ajouter un lien"
+    "addLink": "Ajouter un lien",
+    "editLink": "Modifier le lien",
+    "titleLabel": "Titre",
+    "empty": "Aucun lien rapide pour le moment"
   },
   "quickCommandSetting": {
     "title": "Commandes rapides",
@@ -174,7 +179,13 @@
     "addCommand": "Ajouter une commande",
     "emptyCategory": "Aucune commande dans cette catégorie",
     "restoreDefault": "Restaurer les valeurs par défaut",
-    "restored": "Valeurs par défaut restaurées. Cliquez sur Enregistrer pour appliquer."
+    "restored": "Valeurs par défaut restaurées. Cliquez sur Enregistrer pour appliquer.",
+    "editCommand": "Modifier la commande",
+    "renameCategory": "Renommer la catégorie",
+    "restoreConfirm": "La restauration remplace toutes les catégories et commandes actuelles.",
+    "restoredNow": "Valeurs par défaut restaurées",
+    "titleLabel": "Titre",
+    "contentLabel": "Contenu"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Configuration Ollama enregistrée avec succès",
@@ -191,14 +202,20 @@
     "numCtxExtra": "Définit la taille de la fenêtre de contexte pour générer le prochain jeton (par défaut : 2048).",
     "numPredictLabel": "Tokens maximum (num_predict)",
     "numPredictExtra": "Nombre maximum de tokens à prédire lors de la génération de texte (par défaut : -1 signifie une génération illimitée).",
-    "moreParams": "Plus de paramètres"
+    "moreParams": "Plus de paramètres",
+    "resetUrl": "Rétablir l'URL par défaut",
+    "clearParams": "Effacer les paramètres du modèle",
+    "clearParamsConfirm": "Les valeurs par défaut d'Ollama seront ensuite utilisées.",
+    "urlInvalid": "Saisissez une adresse commençant par http:// ou https://"
   },
   "formAction": {
     "add": "Ajouter",
     "delete": "Supprimer",
     "save": "Enregistrer",
     "clear": "Effacer",
-    "saveSuccess": "Enregistré avec succès"
+    "saveSuccess": "Enregistré avec succès",
+    "close": "Fermer",
+    "autoSaveHint": "Les modifications sont enregistrées automatiquement"
   },
   "prompt": {
     "aiTranslateSelected": {
@@ -238,6 +255,18 @@
     "general": "Général",
     "language": "Langue",
     "models": "Modèles",
-    "extensions": "Extensions"
+    "extensions": "Extensions",
+    "liquidGlass": "Liquid Glass",
+    "glassLevel": "Transparence",
+    "glassMaterial": "Matière",
+    "materialRegular": "Dépoli",
+    "materialClear": "Fin",
+    "glassRefraction": "Réfraction",
+    "refractionRest": "Non",
+    "refractionInteractive": "Interactive",
+    "refractionAlways": "Toujours",
+    "glassLevelNote": "Transparence : Opaque désactive le verre et utilise un fond opaque.",
+    "glassMaterialNote": "Matière : Fin laisse davantage voir l'arrière-plan et rend mieux avec un fond.",
+    "glassRefractionNote": "Réfraction : Non conserve seulement le dépoli et les reflets ; Interactive courbe l'arrière-plan au survol, à l'appui ou à l'ouverture d'un menu ; Toujours fait réfracter tout le verre en continu et consomme davantage. Fonctionne uniquement dans les navigateurs Chromium."
   }
 }

@@ -142,7 +142,9 @@ function pageKey(view: ShellView, splitSettings: boolean) {
 
 const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
   const dispatch = useAppDispatch();
-  const { isDarkMode, glass, background, lang } = useAppSelector((state) => state.app);
+  const { isDarkMode, glass, glassMaterial, glassRefraction, background, lang } = useAppSelector(
+    (state) => state.app,
+  );
   const [view, setView] = useState<ShellView>(() => {
     const stored = history.state?.ddrlView;
     return isShellView(stored) ? stored : shellViewFromLocation();
@@ -189,10 +191,12 @@ const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
     const root = document.documentElement;
     root.classList.toggle('dark', isDarkMode);
     root.dataset.glass = glass;
+    root.dataset.glassMaterial = glassMaterial;
+    root.dataset.glassRefraction = glassRefraction;
     root.dataset.bg = background;
     root.lang = lang;
     root.style.colorScheme = isDarkMode ? 'dark' : 'light';
-  }, [isDarkMode, glass, background, lang]);
+  }, [isDarkMode, glass, glassMaterial, glassRefraction, background, lang]);
 
   useEffect(() => {
     let cancelled = false;

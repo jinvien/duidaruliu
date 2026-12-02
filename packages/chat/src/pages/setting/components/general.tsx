@@ -7,15 +7,20 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
 import {
   setChatBackground,
+  setGlassMaterial,
   setGlassPreference,
+  setGlassRefraction,
   setLanguage,
   setThemePreference,
   type ChatBackground,
+  type GlassMaterialPreference,
   type GlassPreference,
+  type GlassRefractionPreference,
   type ThemePreference,
 } from '../../../store/appSlice';
 import { initializeConversations } from '../../../store/historySlice';
 import { exportJsonArrayToFile, uploadHistoryMessages } from '../../../utils/filesHelper';
+import { ActionRow, Group, Row } from './list';
 
 const LANGS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -27,44 +32,10 @@ const LANGS = [
   { value: 'ru', label: 'Русский' },
 ];
 
-function Group({ children }: { children: React.ReactNode }) {
-  return <div className="overflow-hidden rounded-2xl bg-foreground/5">{children}</div>;
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-foreground/6 px-3 py-2 last:border-0">
-      <span className="text-[15px]">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function ActionRow({
-  icon,
-  children,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="flex min-h-12 w-full items-center gap-2.5 border-b border-foreground/6 px-3 text-left text-[15px] text-[var(--accent-blue)] outline-none transition-colors duration-150 last:border-0 hover:bg-foreground/5 focus-visible:bg-foreground/5 active:bg-foreground/8"
-      onClick={onClick}
-    >
-      {icon}
-      {children}
-    </button>
-  );
-}
-
 const GeneralSetting: React.FC = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { theme, glass, background, lang } = useAppSelector((state) => state.app);
+  const { theme, glass, glassMaterial, glassRefraction, background, lang } = useAppSelector((state) => state.app);
   const conversations = useAppSelector((state) => state.history.conversations);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -87,7 +58,33 @@ const GeneralSetting: React.FC = () => {
             ]}
           />
         </Row>
-        <Row label={t('appearance.glass')}>
+        <Row label={t('appearance.background')}>
+          <Segmented
+            value={background}
+            onChange={(value) => dispatch(setChatBackground(value as ChatBackground))}
+            options={[
+              { value: 'none', label: t('appearance.bgNone') },
+              { value: 'sky', label: t('appearance.bgSky') },
+              { value: 'aurora', label: t('appearance.bgAurora') },
+              { value: 'dusk', label: t('appearance.bgDusk') },
+            ]}
+          />
+        </Row>
+      </Group>
+
+      <Group
+        label={t('appearance.liquidGlass')}
+        note={
+          <>
+            {t('appearance.glassLevelNote')}
+            <br />
+            {t('appearance.glassMaterialNote')}
+            <br />
+            {t('appearance.glassRefractionNote')}
+          </>
+        }
+      >
+        <Row label={t('appearance.glassLevel')}>
           <Segmented
             value={glass}
             onChange={(value) => dispatch(setGlassPreference(value as GlassPreference))}
@@ -98,15 +95,24 @@ const GeneralSetting: React.FC = () => {
             ]}
           />
         </Row>
-        <Row label={t('appearance.background')}>
+        <Row label={t('appearance.glassMaterial')}>
           <Segmented
-            value={background}
-            onChange={(value) => dispatch(setChatBackground(value as ChatBackground))}
+            value={glassMaterial}
+            onChange={(value) => dispatch(setGlassMaterial(value as GlassMaterialPreference))}
             options={[
-              { value: 'none', label: t('appearance.bgNone') },
-              { value: 'sky', label: t('appearance.bgSky') },
-              { value: 'aurora', label: t('appearance.bgAurora') },
-              { value: 'dusk', label: t('appearance.bgDusk') },
+              { value: 'regular', label: t('appearance.materialRegular') },
+              { value: 'clear', label: t('appearance.materialClear') },
+            ]}
+          />
+        </Row>
+        <Row label={t('appearance.glassRefraction')}>
+          <Segmented
+            value={glassRefraction}
+            onChange={(value) => dispatch(setGlassRefraction(value as GlassRefractionPreference))}
+            options={[
+              { value: 'rest', label: t('appearance.refractionRest') },
+              { value: 'interactive', label: t('appearance.refractionInteractive') },
+              { value: 'always', label: t('appearance.refractionAlways') },
             ]}
           />
         </Row>

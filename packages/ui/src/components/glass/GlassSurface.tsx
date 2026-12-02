@@ -12,12 +12,15 @@ import { ensureFilter, prewarmImage } from '../../glass/kernel/filterRegistry';
 import { glassImages } from '../../glass/kernel/maps';
 import {
   glassLevel,
+  glassMaterialPreference,
+  glassRefractionPreference,
   prefersReducedTransparency,
   supportsBackdropRefraction,
 } from '../../glass/kernel/support';
 import { cn } from '../../lib/utils';
 
-export type GlassVariant = 'regular' | 'clear';
+/** `thick` is for large panels holding lists of text, which Apple makes more opaque rather than clearer. */
+export type GlassVariant = 'regular' | 'clear' | 'thick';
 export type GlassRefraction = 'rest' | 'interactive' | 'always';
 
 type Props = HTMLAttributes<HTMLDivElement> & {
@@ -44,7 +47,7 @@ function subscribeAppearance(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-glass', 'class'],
+    attributeFilter: ['data-glass', 'data-glass-material', 'data-glass-refraction', 'class'],
   });
   media.addEventListener('change', onChange);
   return () => {
@@ -54,14 +57,14 @@ function subscribeAppearance(onChange: () => void) {
 }
 
 function appearanceSnapshot() {
-  const level = glassLevel();
-  return `${level}:${prefersReducedTransparency() ? 'reduce' : 'full'}`;
+  const transparency = prefersReducedTransparency() ? 'reduce' : 'full';
+  return `${glassLevel()}:${transparency}:${glassMaterialPreference()}:${glassRefractionPreference()}`;
 }
 
 export function GlassSurface({
-  variant = 'regular',
+  variant: ownVariant = 'regular',
   radius = 22,
-  refraction = 'interactive',
+  refraction: ownRefraction = 'interactive',
   pad = 0,
   tint,
   pressable = false,
@@ -74,9 +77,18 @@ export function GlassSurface({
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [hot, setHot] = useState(false);
   const [canRefract, setCanRefract] = useState(false);
-  const appearance = useSyncExternalStore(subscribeAppearance, appearanceSnapshot, () => 'regular:full');
-  const solid = appearance.endsWith(':reduce') || appearance.startsWith('solid');
-  const level = appearance.startsWith('clear') ? 'clear' : appearance.startsWith('solid') ? 'solid' : 'regular';
+  const appearance = useSyncExternalStore(
+    subscribeAppearance,
+    appearanceSnapshot,
+    () => 'regular:full:regular:interactive',
+  );
+  const [level, transparency, material, refractionPref] = appearance.split(':');
+  const solid = transparency === 'reduce' || level === 'solid';
+  // Lists on a thick panel stay legible under the clear material: it drops to regular, not to clear.
+  const variant: GlassVariant =
+    material === 'clear' ? (ownVariant === 'thick' ? 'regular' : 'clear') : ownVariant;
+  const refraction: GlassRefraction =
+    refractionPref === 'rest' || refractionPref === 'always' ? refractionPref : ownRefraction;
 
   useLayoutEffect(() => {
     setCanRefract(supportsBackdropRefraction());
@@ -111,7 +123,7 @@ export function GlassSurface({
 
   // Circular corners so the baked rim lies exactly on the CSS border-radius clip.
   const drawnRadius = size ? Math.min(radius, size.w / 2, size.h / 2) : Math.min(radius, 999);
-  const frost = (variant === 'clear' ? 0.16 : 0.7) * (level === 'clear' ? 0.55 : 1);
+  const frost = (variant === 'clear' ? 0.16 : variant === 'thick' ? 1 : 0.7) * (level === 'clear' ? 0.55 : 1);
 
   // The map is baked whenever this surface may refract, so hovering only toggles the filter layer.
   const images = useMemo(() => {
@@ -135,7 +147,11 @@ export function GlassSurface({
     }).id;
   }, [mayRefract, images, size, frost]);
 
-  const blur = solid ? undefined : `blur(${Math.round(6 + frost * 12)}px) saturate(1.45)`;
+  const blur = solid
+    ? undefined
+    : variant === 'thick'
+      ? 'blur(28px) saturate(1.8) brightness(1.04)'
+      : `blur(${Math.round(6 + frost * 12)}px) saturate(1.45)`;
   const showRefract = filterId && (wantRefract || refractMounted);
 
   return (
@@ -144,7 +160,7 @@ export function GlassSurface({
       ref={ref}
       data-glass-surface=""
       data-pressable={pressable ? '' : undefined}
-      className={cn('glass-surface', solid && 'glass-surface-solid', className)}
+      className={cn('glass-surface', variant === 'thick' && 'glass-thick', solid && 'glass-surface-solid', className)}
       style={{
         ...style,
         ['--r-outer' as string]: `${Math.round(drawnRadius)}px`,

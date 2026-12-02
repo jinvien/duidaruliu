@@ -5,6 +5,9 @@ import i18n from '../i18n';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type GlassPreference = 'clear' | 'regular' | 'solid';
 export type ChatBackground = 'none' | 'sky' | 'aurora' | 'dusk';
+export type GlassMaterialPreference = 'regular' | 'clear';
+/** interactive 是各组件自己的默认：控件按下时折射，弹出层打开期间折射。 */
+export type GlassRefractionPreference = 'rest' | 'interactive' | 'always';
 
 export type AppState = {
   /** Resolved appearance. Preference lives in `theme`. */
@@ -12,6 +15,8 @@ export type AppState = {
   theme: ThemePreference;
   lang: string;
   glass: GlassPreference;
+  glassMaterial: GlassMaterialPreference;
+  glassRefraction: GlassRefractionPreference;
   background: ChatBackground;
 };
 
@@ -39,12 +44,15 @@ export function normalizeAppSettings(raw: Partial<AppState> | null | undefined):
           : 'light'
         : 'system';
   const glass: GlassPreference = raw?.glass === 'clear' || raw?.glass === 'solid' ? raw.glass : 'regular';
+  const glassMaterial: GlassMaterialPreference = raw?.glassMaterial === 'clear' ? 'clear' : 'regular';
+  const glassRefraction: GlassRefractionPreference =
+    raw?.glassRefraction === 'rest' || raw?.glassRefraction === 'always' ? raw.glassRefraction : 'interactive';
   const background: ChatBackground =
     raw?.background === 'sky' || raw?.background === 'aurora' || raw?.background === 'dusk'
       ? raw.background
       : 'none';
   const isDarkMode = theme === 'dark' || (theme === 'system' && systemPrefersDark());
-  return { isDarkMode, theme, lang, glass, background };
+  return { isDarkMode, theme, lang, glass, glassMaterial, glassRefraction, background };
 }
 
 const initialState: AppState = normalizeAppSettings(undefined);
@@ -75,6 +83,14 @@ const appSlice = createSlice({
       state.glass = action.payload;
       persist(state);
     },
+    setGlassMaterial(state, action: PayloadAction<GlassMaterialPreference>) {
+      state.glassMaterial = action.payload;
+      persist(state);
+    },
+    setGlassRefraction(state, action: PayloadAction<GlassRefractionPreference>) {
+      state.glassRefraction = action.payload;
+      persist(state);
+    },
     setChatBackground(state, action: PayloadAction<ChatBackground>) {
       state.background = action.payload;
       persist(state);
@@ -102,6 +118,8 @@ export const {
   setThemePreference,
   syncSystemTheme,
   setGlassPreference,
+  setGlassMaterial,
+  setGlassRefraction,
   setChatBackground,
   setLanguage,
   updateAppSettings,

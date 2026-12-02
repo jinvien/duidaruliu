@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, ConfirmDialog, GlassSurface, Input, Menu, MenuItem, Sheet, notify } from '@ddrl/ui';
-import { Ellipsis, Settings } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,9 @@ import {
   saveConversations,
   setIsShowHistoryPanel,
   setIsViewHistoryMode,
+  setViewingConversation,
   storeCurrentMessages,
+  conversationKey,
   type Conversation,
 } from '../../../store/historySlice';
 import { setOllamaModelParams } from '../../../store/ollamaSlice';
@@ -24,14 +26,12 @@ import { getTimeGroup, classifyHistoryListTime } from '../../../utils/date';
 import { exportJsonArrayToFile } from '../../../utils/filesHelper';
 import { contentWithPromptTag } from '../../../utils/promptHelper';
 import { answerModelName, lastAnswerModel } from '../../../utils/chatView';
-import { useShellNav } from '../../../shell/ChatRoot';
 
 import type { Message } from '../../../store/chatSlice';
 
 const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
   const dispatch = useAppDispatch();
   const { t, i18n } = useTranslation();
-  const { push } = useShellNav();
   const DATE_GROUP_MAP = {
     today: i18n.t('utils.today'),
     lastDay: i18n.t('utils.lastDay'),
@@ -39,7 +39,9 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     last30Day: i18n.t('utils.last30Day'),
     earlier: i18n.t('utils.earlier'),
   };
-  const { isShowHistoryPanel, conversations, isViewHistoryMode } = useAppSelector((state) => state.history);
+  const { isShowHistoryPanel, conversations, isViewHistoryMode, viewingConversationAt } = useAppSelector(
+    (state) => state.history,
+  );
   const { ollamaModelParams, listedModels } = useAppSelector((state) => state.ollama);
   const customModels = useAppSelector(selectCustomModels);
   const [listOpenedAt, setListOpenedAt] = useState(() => Date.now());
@@ -79,6 +81,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
         void dispatch(setActiveCustomModel(null));
       }
     }
+    dispatch(setViewingConversation(conversationKey(conversation)));
     dispatch(setMessages({ messages: conversation.messages }));
     loadAgentTranscript(conversation.messages);
     if (!docked) dispatch(setIsShowHistoryPanel(false));
@@ -131,14 +134,14 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
 
   const panel = (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-1">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-3 pb-1">
         {conversations?.length ? null : (
           <div className="px-3 py-10 text-center text-sm text-muted-foreground">{t('chat.noHistory')}</div>
         )}
         {[...groups.entries()].map(([label, items]) => (
           <section key={label} className="mb-3">
-            <div className="px-2 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{label}</div>
-            <div className="overflow-hidden rounded-2xl bg-foreground/5">
+            <div className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">{label}</div>
+            <div>
               {items.map(({ index, conversation }) => {
                 const [firstMessage, secondMessage] = conversation.messages;
                 const question =
@@ -150,10 +153,14 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                     : question);
                 const modelName = lastAnswerModel(conversation.messages, conversation.lastModel);
                 const timeText = formatHistoryListTime(conversation.lastUpdatedAt);
+                const viewing = isViewHistoryMode && viewingConversationAt === conversationKey(conversation);
                 return (
                   <div
                     key={index}
-                    className="group flex items-center gap-1 border-b border-foreground/5 pr-1 pl-3 transition-colors duration-150 last:border-0 hover:bg-foreground/5"
+                    aria-current={viewing ? 'true' : undefined}
+                    className={`group flex items-center gap-1 rounded-xl pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-foreground/6 ${
+                      viewing ? 'bg-foreground/9' : 'hover:bg-foreground/6'
+                    }`}
                   >
                     {renaming === index ? (
                       <Input
@@ -170,10 +177,10 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                     ) : (
                       <button
                         type="button"
-                        className="min-w-0 flex-1 py-2.5 text-left outline-none"
+                        className="min-w-0 flex-1 py-2 text-left outline-none"
                         onClick={() => void onHistoryItemChange(index)}
                       >
-                        <div className="truncate text-sm">{title}</div>
+                        <div className={`truncate text-sm ${viewing ? 'font-semibold' : ''}`}>{title}</div>
                         <div className="mt-0.5 flex gap-2 text-xs text-muted-foreground">
                           {modelName ? <span className="truncate">{modelName}</span> : null}
                           {timeText ? <span className="shrink-0">{timeText}</span> : null}
@@ -186,7 +193,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-8 shrink-0 text-muted-foreground"
+                          className="size-8 shrink-0 text-muted-foreground group-focus-within:opacity-100 group-hover:opacity-100 data-[popup-open]:opacity-100 [@media(hover:hover)]:opacity-0"
                           aria-label={t('chat.more')}
                         >
                           <Ellipsis className="size-4" />
@@ -212,7 +219,9 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                       >
                         {t('chat.exportThis')}
                       </MenuItem>
-                      <MenuItem onClick={() => setPendingDelete(index)}>{t('chat.deleteConversation')}</MenuItem>
+                      <MenuItem className="text-destructive" onClick={() => setPendingDelete(index)}>
+                        {t('chat.deleteConversation')}
+                      </MenuItem>
                     </Menu>
                   </div>
                 );
@@ -221,21 +230,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
           </section>
         ))}
       </div>
-      <Links />
-      <div className="flex items-center px-2 pt-1 pb-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            if (!docked) dispatch(setIsShowHistoryPanel(false));
-            push({ name: 'settings' });
-          }}
-        >
-          <Settings className="size-4" />
-          {t('chat.settingsTitle')}
-        </Button>
-      </div>
+      <Links onNavigate={docked ? undefined : () => dispatch(setIsShowHistoryPanel(false))} />
       <ConfirmDialog
         open={pendingDelete != null}
         onOpenChange={(open) => {
@@ -258,7 +253,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     if (!isShowHistoryPanel) return null;
     return (
       <aside className="w-[280px] shrink-0 p-2">
-        <GlassSurface radius={24} refraction="rest" variant="regular" pad={8} className="h-full">
+        <GlassSurface radius={24} refraction="rest" variant="thick" pad={8} className="h-full">
           {panel}
         </GlassSurface>
       </aside>
@@ -269,6 +264,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     <Sheet
       side="left"
       bare
+      dim={false}
       label={t('chat.openSideMenu')}
       open={isShowHistoryPanel}
       onOpenChange={(open) => dispatch(setIsShowHistoryPanel(open))}
