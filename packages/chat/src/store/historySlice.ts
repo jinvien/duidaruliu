@@ -1,6 +1,6 @@
 import { storageGet, storageSet } from '../host';
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
-import { message } from 'antd';
+import { notify } from '@ddrl/ui/notify';
 import { normalizeStoredMessage } from '../utils/chatImage';
 import i18n from '../i18n';
 import type { Message } from './chatSlice';
@@ -9,6 +9,7 @@ export type Conversation = {
   lastModel: string;
   lastUpdatedAt: number;
   exportedAt?: number;
+  title?: string;
   messages: Message[];
 };
 
@@ -16,11 +17,18 @@ const initialState: {
   conversations: Conversation[];
   isViewHistoryMode: boolean;
   isShowHistoryPanel: boolean;
+  /** 正在查看的历史会话，用首条消息的时间标识。列表下标会随新会话插入而变。 */
+  viewingConversationAt: number | null;
 } = {
   conversations: [],
   isViewHistoryMode: false,
   isShowHistoryPanel: false,
+  viewingConversationAt: null,
 };
+
+export function conversationKey(conversation: Conversation): number | null {
+  return conversation.messages[0]?.createdAt ?? null;
+}
 
 // 异步获取存储数据
 export const storeCurrentMessagesFunc = async (messages: Message[]) => {
@@ -46,7 +54,7 @@ export const storeCurrentMessagesFunc = async (messages: Message[]) => {
     return newHistoryConversations;
   } catch (error) {
     console.error('store history failed', error);
-    message.error(i18n.t('chat.historySaveFailed'));
+    notify.error(i18n.t('chat.historySaveFailed'));
     return undefined;
   }
 };
@@ -75,8 +83,19 @@ export function normalizeConversation(raw: unknown): Conversation | null {
   if (typeof value.exportedAt === 'number') {
     conversation.exportedAt = value.exportedAt;
   }
+  if (typeof value.title === 'string' && value.title.trim()) {
+    conversation.title = value.title.trim();
+  }
   return conversation;
 }
+
+export const saveConversations = createAsyncThunk(
+  'history/save',
+  async (conversations: Conversation[]) => {
+    await storageSet('local', { historyConversations: conversations });
+    return conversations;
+  },
+);
 
 // 异步获取存储数据。只规范化内存中的副本，不改写旧的本地记录。
 export const initializeConversations = createAsyncThunk('history/initialize', async () => {
@@ -93,6 +112,10 @@ const historySlice = createSlice({
   reducers: {
     setIsViewHistoryMode(state, action: PayloadAction<boolean>) {
       state.isViewHistoryMode = action.payload;
+      if (!action.payload) state.viewingConversationAt = null;
+    },
+    setViewingConversation(state, action: PayloadAction<number | null>) {
+      state.viewingConversationAt = action.payload;
     },
     setIsShowHistoryPanel(state, action: PayloadAction<boolean>) {
       state.isShowHistoryPanel = action.payload;
@@ -109,8 +132,11 @@ const historySlice = createSlice({
     builder.addCase(initializeConversations.fulfilled, (state, action) => {
       state.conversations = action.payload;
     });
+    builder.addCase(saveConversations.fulfilled, (state, action) => {
+      state.conversations = action.payload;
+    });
   },
 });
 
-export const { setIsViewHistoryMode, setIsShowHistoryPanel } = historySlice.actions;
+export const { setIsViewHistoryMode, setIsShowHistoryPanel, setViewingConversation } = historySlice.actions;
 export default historySlice;

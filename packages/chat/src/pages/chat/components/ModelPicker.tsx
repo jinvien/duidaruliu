@@ -1,6 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react';
-import { Button, Dropdown, Segmented, Tooltip } from 'antd';
-import { CheckOutlined, DownOutlined } from '@ant-design/icons';
+import { Button, Popover, Segmented, Tooltip } from '@ddrl/ui';
+import { Check, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { storageSet } from '../../../host';
@@ -34,71 +34,30 @@ import {
   type CapabilityMark,
 } from '../../../utils/modelCapability';
 
-import Styles from '../index.module.less';
-
 type ModelEntry = { key: string; name: string };
 
-/**
- * 弹层内容。Dropdown 不会在弹层打开期间重渲染 popupRender 的返回值，
- * 所以这里是独立组件，自己订阅 store，切换开关后高亮才会立刻更新。
- */
 const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-
-  const { ollamaModelParams, ollamaIsRunning, modelsStatus } = useAppSelector(
-    (state) => state.ollama
-  );
+  const { ollamaModelParams, ollamaIsRunning, modelsStatus } = useAppSelector((state) => state.ollama);
   const ollamaModels = useAppSelector((state) => state.ollama.listedModels);
   const mcpToolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
   const mcpServers = useAppSelector((state) => state.mcp.servers);
   const mcpRuntime = useSyncExternalStore(subscribeMcpRuntime, getMcpRuntime, getMcpRuntime);
-
   const customModels = useAppSelector(selectCustomModels);
   const activeCustom = useAppSelector(findActiveCustomModel);
   const allModels = useAppSelector(selectCombinedModels);
   const selectedKey = useAppSelector(selectSelectedModelKey);
   const thinkingEnabled = useAppSelector(selectThinkingEnabled);
   const contextWindow = useAppSelector(selectActiveContextWindow);
-
   const listState = modelsStatus === 'idle' ? 'loading' : modelsStatus;
+
   const markText = (mark: CapabilityMark | null, kind: 'vision' | 'tools') => {
     if (mark === 'vision') return t('chat.vision');
     if (mark === 'tools') return t('chat.tools');
-    if (mark === 'pending')
-      return t(kind === 'vision' ? 'chat.visionChecking' : 'chat.toolsChecking');
-    if (mark === 'unknown')
-      return t(kind === 'vision' ? 'chat.visionUnknown' : 'chat.toolsUnknown');
+    if (mark === 'pending') return t(kind === 'vision' ? 'chat.visionChecking' : 'chat.toolsChecking');
+    if (mark === 'unknown') return t(kind === 'vision' ? 'chat.visionUnknown' : 'chat.toolsUnknown');
     return '';
-  };
-
-  const renderModelLabel = (entry: ModelEntry) => {
-    const { key, name } = entry;
-    if (!isCustomModelKey(key) && !ollamaIsRunning) return name;
-    const vision = markText(modelCapabilityMark(allModels, key, listState), 'vision');
-    const tools = markText(modelToolsMark(allModels, key, listState), 'tools');
-    const gate = explainChatTools({
-      toolsEnabled: mcpToolsEnabled,
-      enabledServerCount: mcpServers.filter((server) => server.enabled).length,
-      connectedToolCount: mcpRuntime.reduce(
-        (count, server) => (server.status === 'connected' ? count + server.tools.length : count),
-        0
-      ),
-      capability: modelToolCapability({
-        hasTools: modelHasTools(allModels, key),
-        mark: modelToolsMark(allModels, key, listState),
-      }),
-    });
-    const unsupported =
-      gate.kind === 'modelUnsupported' ? t('chat.toolsGate.modelUnsupportedShort') : '';
-    return (
-      <span className={Styles.modelOption}>
-        <span className={Styles.modelName}>{name}</span>
-        {vision ? <span className={Styles.modelVision}>{vision}</span> : null}
-        {tools ? <span className={Styles.modelVision}>{tools}</span> : null}
-        {unsupported ? <span className={Styles.modelVision}>{unsupported}</span> : null}
-      </span>
-    );
   };
 
   const choose = (key: string) => {
@@ -116,7 +75,6 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     key: customModelKey(model.id),
     name: model.model,
   }));
-  // 只有一类模型时保持平铺，两类并存才分组。
   const groups: { label?: string; entries: ModelEntry[] }[] =
     ollamaEntries.length && customEntries.length
       ? [
@@ -125,136 +83,147 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         ]
       : [{ entries: [...ollamaEntries, ...customEntries] }];
 
-  const renderEntry = (entry: ModelEntry) => {
-    const selected = entry.key === selectedKey;
-    return (
-      <button
-        key={entry.key}
-        type="button"
-        role="option"
-        aria-selected={selected}
-        className={`${Styles.pickerItem} ${selected ? Styles.pickerItemActive : ''}`}
-        onClick={() => choose(entry.key)}
-      >
-        {renderModelLabel(entry)}
-        <span className={Styles.pickerCheck}>{selected ? <CheckOutlined /> : null}</span>
-      </button>
-    );
-  };
-
-  const settings = activeCustom ? (
-    <div className={Styles.pickerSettings}>
-      <div className={Styles.pickerSetting}>
-        <span>{t('chat.modelPicker.thinking')}</span>
-        {activeCustom.thinking ? (
-          <Segmented
-            size="small"
-            value={thinkingEnabled ? 'on' : 'off'}
-            options={[
-              { label: t('chat.modelPicker.thinkingOn'), value: 'on' },
-              { label: t('chat.modelPicker.thinkingOff'), value: 'off' },
-            ]}
-            onChange={(value) =>
-              void dispatch(setCustomModelThinking(activeCustom.id, value === 'on'))
-            }
-          />
-        ) : (
-          <Tooltip title={t('chat.modelPicker.thinkingUndeclared')}>
-            <span className={Styles.pickerValue}>{t('chat.modelPicker.thinkingDefault')}</span>
-          </Tooltip>
-        )}
-      </div>
-      <div className={Styles.pickerSetting}>
-        <span>{t('chat.modelPicker.context')}</span>
-        {activeCustom.contextWindows.length > 1 ? (
-          <Segmented
-            size="small"
-            value={contextWindow}
-            options={activeCustom.contextWindows.map((tokens) => ({
-              label: formatTokens(tokens),
-              value: tokens,
-            }))}
-            onChange={(tokens) => void dispatch(setCustomModelContext(activeCustom.id, tokens))}
-          />
-        ) : (
-          <Tooltip title={t('chat.modelPicker.contextHint')}>
-            <span className={Styles.pickerValue}>
-              {formatTokens(contextWindow) || t('chat.modelPicker.contextUnset')}
-            </span>
-          </Tooltip>
-        )}
-      </div>
-    </div>
-  ) : null;
-
   return (
-    <div className={Styles.pickerPanel}>
-      <div className={Styles.pickerList} role="listbox">
+    <div className="max-h-80 w-[min(18rem,calc(100vw-32px))]">
+      <div role="listbox" className="max-h-52 overflow-y-auto overscroll-contain">
         {groups.map((group, index) => (
           <React.Fragment key={group.label ?? index}>
-            {group.label ? <div className={Styles.pickerGroup}>{group.label}</div> : null}
-            {group.entries.map(renderEntry)}
+            {group.label ? (
+              <div className="px-2.5 pt-1.5 pb-1 text-xs text-muted-foreground">{group.label}</div>
+            ) : null}
+            {group.entries.map((entry) => {
+              const selected = entry.key === selectedKey;
+              const vision =
+                isCustomModelKey(entry.key) || ollamaIsRunning
+                  ? markText(modelCapabilityMark(allModels, entry.key, listState), 'vision')
+                  : '';
+              const tools =
+                isCustomModelKey(entry.key) || ollamaIsRunning
+                  ? markText(modelToolsMark(allModels, entry.key, listState), 'tools')
+                  : '';
+              const gate = explainChatTools({
+                toolsEnabled: mcpToolsEnabled,
+                enabledServerCount: mcpServers.filter((server) => server.enabled).length,
+                connectedToolCount: mcpRuntime.reduce(
+                  (count, server) => (server.status === 'connected' ? count + server.tools.length : count),
+                  0,
+                ),
+                capability: modelToolCapability({
+                  hasTools: modelHasTools(allModels, entry.key),
+                  mark: modelToolsMark(allModels, entry.key, listState),
+                }),
+              });
+              const unsupported =
+                gate.kind === 'modelUnsupported' ? t('chat.toolsGate.modelUnsupportedShort') : '';
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className="flex w-full items-center gap-2 rounded-[14px] px-2.5 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-foreground/8 focus-visible:bg-foreground/8"
+                  onClick={() => choose(entry.key)}
+                >
+                  <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                  {vision ? <span className="text-[11px] text-muted-foreground">{vision}</span> : null}
+                  {tools ? <span className="text-[11px] text-muted-foreground">{tools}</span> : null}
+                  {unsupported ? <span className="text-[11px] text-muted-foreground">{unsupported}</span> : null}
+                  <Check className={`size-4 shrink-0 ${selected ? 'opacity-100' : 'opacity-0'}`} />
+                </button>
+              );
+            })}
           </React.Fragment>
         ))}
       </div>
-      {settings}
+      {activeCustom ? (
+        <div className="mt-2 space-y-2 border-t border-foreground/10 px-1.5 pt-2.5 pb-1 text-[13px]">
+          <div className="flex items-center justify-between gap-2">
+            <span>{t('chat.modelPicker.thinking')}</span>
+            {activeCustom.thinking ? (
+              <Segmented
+                value={thinkingEnabled ? 'on' : 'off'}
+                onChange={(value) => void dispatch(setCustomModelThinking(activeCustom.id, value === 'on'))}
+                options={[
+                  { label: t('chat.modelPicker.thinkingOn'), value: 'on' },
+                  { label: t('chat.modelPicker.thinkingOff'), value: 'off' },
+                ]}
+              />
+            ) : (
+              <Tooltip content={t('chat.modelPicker.thinkingUndeclared')}>
+                <span className="text-muted-foreground">{t('chat.modelPicker.thinkingDefault')}</span>
+              </Tooltip>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span>{t('chat.modelPicker.context')}</span>
+            {activeCustom.contextWindows.length > 1 ? (
+              <Segmented
+                value={String(contextWindow)}
+                onChange={(value) => void dispatch(setCustomModelContext(activeCustom.id, Number(value)))}
+                options={activeCustom.contextWindows.map((tokens) => ({
+                  label: formatTokens(tokens),
+                  value: String(tokens),
+                }))}
+              />
+            ) : (
+              <Tooltip content={t('chat.modelPicker.contextHint')}>
+                <span className="text-muted-foreground">
+                  {formatTokens(contextWindow) || t('chat.modelPicker.contextUnset')}
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };
 
-/**
- * 输入框下方的模型选择。点开是模型列表，选中自定义模型时列表下面是这个模型的运行选项：
- * 思考开关和上下文窗口。
- */
 const ModelPicker: React.FC = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-
   const ollamaModels = useAppSelector((state) => state.ollama.listedModels);
   const customModels = useAppSelector(selectCustomModels);
   const activeCustom = useAppSelector(findActiveCustomModel);
   const selectedKey = useAppSelector(selectSelectedModelKey);
   const thinkingEnabled = useAppSelector(selectThinkingEnabled);
   const backendReady = useAppSelector(selectBackendReady);
-
   const hasOptions = ollamaModels.length > 0 || customModels.length > 0;
   const disabled = !backendReady && !hasOptions;
   const selectedName = isCustomModelKey(selectedKey)
-    ? (customModels.find((model) => model.id === customModelIdFromKey(selectedKey))?.model ??
-      selectedKey)
+    ? (customModels.find((model) => model.id === customModelIdFromKey(selectedKey))?.model ?? selectedKey)
     : selectedKey;
   const triggerText = backendReady && selectedName ? selectedName : t('chat.modelPicker.empty');
   const thinkingOff = Boolean(activeCustom?.thinking) && !thinkingEnabled;
 
-  return (
-    <Dropdown
-      open={open && !disabled}
-      onOpenChange={setOpen}
-      trigger={['click']}
-      placement="topLeft"
+  const trigger = (
+    <Button
+      variant="glass"
+      size="sm"
       disabled={disabled}
-      popupRender={() => <ModelPickerPanel onClose={() => setOpen(false)} />}
+      aria-label={t('chat.modelPicker.title')}
+      aria-haspopup="listbox"
+      className="max-w-40"
+      onMouseDown={(event) => event.stopPropagation()}
     >
-      <Button
-        type="text"
-        size="small"
-        className={Styles.pickerTrigger}
-        disabled={disabled}
-        aria-label={t('chat.modelPicker.title')}
-        aria-haspopup="listbox"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <span
-          className={`${Styles.pickerDot} ${backendReady ? Styles.pickerDotOnline : ''}`}
-          aria-hidden
-        />
-        <span className={Styles.pickerTriggerText}>{triggerText}</span>
-        {thinkingOff ? (
-          <span className={Styles.modelVision}>{t('chat.modelPicker.thinkingOffShort')}</span>
-        ) : null}
-        <DownOutlined className={Styles.pickerArrow} />
-      </Button>
-    </Dropdown>
+      <span className={`size-1.5 rounded-full ${backendReady ? 'bg-emerald-500' : 'bg-foreground/30'}`} />
+      <span className="truncate">{triggerText}</span>
+      {thinkingOff ? <span className="text-[10px] text-muted-foreground">{t('chat.modelPicker.thinkingOffShort')}</span> : null}
+      <ChevronDown className="size-3.5" />
+    </Button>
+  );
+
+  if (disabled) return trigger;
+  return (
+    <Popover
+      side="top"
+      className="p-1.5"
+      open={open}
+      onOpenChange={setOpen}
+      trigger={trigger}
+    >
+      <ModelPickerPanel onClose={() => setOpen(false)} />
+    </Popover>
   );
 };
 

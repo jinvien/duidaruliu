@@ -1,6 +1,7 @@
 import {
   MCP_RUNTIME_PUSH,
   MCP_RUNTIME_QUERY,
+  OPEN_SETTINGS_EVENT,
   getMcpRuntime,
   subscribeMcpRuntime,
   store,
@@ -9,7 +10,6 @@ import {
 } from '@ddrl/chat';
 
 import { clearMcpOriginRules, rewriteOrigin, syncMcpOriginRules } from '@/utils/rewriteOrigin';
-import { queryCurrentTab } from '@/utils/tab';
 
 import { captureTab } from './pageCapture';
 import { subscribePageRequest } from './pageRequest';
@@ -17,17 +17,7 @@ import { subscribePageRequest } from './pageRequest';
 import { chromeStorage } from './chromeStorage';
 
 export function openChromeSettings(tab?: SettingTab) {
-  void (async () => {
-    const currentTabUrl = (await queryCurrentTab()).url || '';
-    const isOptionsPage = /^chrome-extension:\/\/ghfkjnjclg.*\/sidepanel\.html.*$/.test(
-      currentTabUrl,
-    );
-    if (isOptionsPage) return;
-    const query = tab ? `appMode=setting&tab=${encodeURIComponent(tab)}` : 'appMode=setting';
-    await chrome.tabs.create({
-      url: chrome.runtime.getURL(`sidepanel.html?${query}`),
-    });
-  })();
+  window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab } }));
 }
 
 export function subscribeChromeCommands(

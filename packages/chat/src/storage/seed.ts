@@ -15,7 +15,10 @@ export async function seedStorageDefaults(bucket: KeyValueStorage, language: str
     await bucket.set('sync', {
       appSettings: {
         isDarkMode: false,
+        theme: 'system',
         lang: language,
+        glass: 'regular',
+        background: 'none',
       },
       ollamaModelParams: {},
       ollamaSettings: {

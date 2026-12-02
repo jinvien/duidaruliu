@@ -1,28 +1,17 @@
-import React from 'react';
-import { Popover } from 'antd';
-import { DatabaseOutlined } from '@ant-design/icons';
+import React, { useState } from 'react';
+import { Button, Popover, Sheet } from '@ddrl/ui';
+import { Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  formatMessageTime,
-  formatPercent,
-  formatTokenCount,
-  summarizeUsage,
-} from '../../../utils/usage';
-
-import Styles from '../index.module.less';
+import { formatMessageTime, formatPercent, formatTokenCount, summarizeUsage } from '../../../utils/usage';
+import { useChatLayout } from '../../../shell/layout';
 
 import type { MessageUsage } from '../../../store/chatSlice';
 
-/**
- * 助手回答下方的用量：累计消耗和回答时间，悬停看输入、缓存命中、输出、上下文占用。
- * 没有用量（旧历史、服务不返回统计）时只显示时间。
- */
-const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
-  usages,
-  createdAt,
-}) => {
+const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({ usages, createdAt }) => {
   const { t, i18n } = useTranslation();
+  const layout = useChatLayout();
+  const [open, setOpen] = useState(false);
   const summary = summarizeUsage(usages);
   const time = createdAt ? formatMessageTime(createdAt, i18n.language) : '';
   if (!summary && !time) return null;
@@ -31,10 +20,7 @@ const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
     ? [
         [t('chat.usage.input'), formatTokenCount(summary.input)],
         [t('chat.usage.cached'), formatTokenCount(summary.cached)],
-        [
-          t('chat.usage.hitRate'),
-          summary.hitRate === null ? '-' : formatPercent(summary.hitRate),
-        ],
+        [t('chat.usage.hitRate'), summary.hitRate === null ? '-' : formatPercent(summary.hitRate)],
         [t('chat.usage.output'), formatTokenCount(summary.output)],
         [t('chat.usage.total'), formatTokenCount(summary.total)],
         [
@@ -50,30 +36,46 @@ const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
       ]
     : [];
 
+  const detail = (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+      {rows.map(([label, value]) => (
+        <React.Fragment key={label}>
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd>{value}</dd>
+        </React.Fragment>
+      ))}
+    </dl>
+  );
+
+  const trigger = (
+    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground">
+      <Database className="size-3.5" />
+      {t('chat.usage.label')} {formatTokenCount(summary?.total ?? 0)} {t('chat.usage.unit')}
+    </Button>
+  );
+
   return (
-    <div className={Styles.usageInfo}>
+    <div className="flex items-center gap-2 text-xs text-muted-foreground">
       {summary ? (
-        <Popover
-          placement="topLeft"
-          title={t('chat.usage.detail')}
-          content={
-            <dl className={Styles.usageDetail}>
-              {rows.map(([label, value]) => (
-                <React.Fragment key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </React.Fragment>
-              ))}
-            </dl>
-          }
-        >
-          <span className={Styles.usageTrigger}>
-            <DatabaseOutlined />
-            <span>
-              {t('chat.usage.label')} {formatTokenCount(summary.total)} {t('chat.usage.unit')}
-            </span>
-          </span>
-        </Popover>
+        layout === 'desktop' ? (
+          <Popover trigger={trigger} side="top">
+            <div className="mb-2 font-medium">{t('chat.usage.detail')}</div>
+            {detail}
+          </Popover>
+        ) : (
+          <>
+            <span onClick={() => setOpen(true)}>{trigger}</span>
+            <Sheet
+              open={open}
+              onOpenChange={setOpen}
+              title={t('chat.usage.detail')}
+              closeLabel={t('formAction.close')}
+              side="bottom"
+            >
+              {detail}
+            </Sheet>
+          </>
+        )
       ) : null}
       {time ? <span>{time}</span> : null}
     </div>

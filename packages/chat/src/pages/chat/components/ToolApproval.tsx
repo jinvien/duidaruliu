@@ -1,49 +1,44 @@
 import { useSyncExternalStore } from 'react';
-import { Alert, Button, Collapse, Space } from 'antd';
+import { Button, Collapsible, GlassSurface } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
 import { decideToolApproval, getPendingToolApproval, subscribeToolApproval } from '../../../mcp/approval';
 
 const ToolApprovalCard: React.FC = () => {
   const { t } = useTranslation();
-  const pending = useSyncExternalStore(
-    subscribeToolApproval,
-    getPendingToolApproval,
-    getPendingToolApproval
-  );
+  const pending = useSyncExternalStore(subscribeToolApproval, getPendingToolApproval, getPendingToolApproval);
   if (!pending) return null;
   const params = JSON.stringify(pending.args ?? {}, null, 2);
   return (
-    <Alert
-      type="warning"
-      showIcon
-      message={`${pending.displayName}${pending.serverName ? ` · ${pending.serverName}` : ''}`}
-      description={
-        <Space direction="vertical" style={{ width: '100%' }}>
-          <Collapse
-            bordered={false}
-            items={[
-              {
-                key: 'params',
-                label: t('chat.toolParams'),
-                children: <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{params}</pre>,
-              },
-            ]}
-          />
-          <Space>
-            <Button size="small" type="primary" onClick={() => decideToolApproval('once')}>
-              {t('chat.toolAllowOnce')}
-            </Button>
-            <Button size="small" onClick={() => decideToolApproval('session')}>
-              {t('chat.toolAllowSession')}
-            </Button>
-            <Button size="small" danger onClick={() => decideToolApproval('reject')}>
-              {t('chat.toolReject')}
-            </Button>
-          </Space>
-        </Space>
-      }
-    />
+    <div className="glass-pop-in [--pop-origin:bottom_center]">
+      <GlassSurface radius={22} refraction="always" variant="regular" pad={12} className="p-3">
+        <div className="text-sm font-medium">
+          {pending.displayName}
+          {pending.serverName ? <span className="text-muted-foreground"> · {pending.serverName}</span> : null}
+        </div>
+        <div className="mt-1 -ml-1 text-muted-foreground">
+          <Collapsible title={<span className="text-xs">{t('chat.toolParams')}</span>}>
+            <pre className="m-0 max-h-40 overflow-auto pb-1 text-xs whitespace-pre-wrap">{params}</pre>
+          </Collapsible>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button size="sm" variant="prominent" onClick={() => decideToolApproval('once')}>
+            {t('chat.toolAllowOnce')}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => decideToolApproval('session')}>
+            {t('chat.toolAllowSession')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ml-auto text-destructive"
+            onClick={() => decideToolApproval('reject')}
+          >
+            {t('chat.toolReject')}
+          </Button>
+        </div>
+      </GlassSurface>
+    </div>
   );
 };
 

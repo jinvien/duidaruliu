@@ -112,7 +112,16 @@
       "configureModel": "配置自定义模型",
       "ollamaSettings": "Ollama 设置",
       "refreshModels": "刷新"
-    }
+    },
+    "more": "更多",
+    "scrollToBottom": "回到底部",
+    "scrollToTop": "回到顶部",
+    "exportThis": "导出这段对话",
+    "attachMenu": "添加",
+    "deleteConversation": "删除对话",
+    "renameConversation": "重命名",
+    "send": "发送",
+    "noHistory": "还没有对话记录"
   },
   "links": {
     "shortCut": "快捷入口"
@@ -159,7 +168,9 @@
     "statusDisabled": "未启用",
     "toolCount": "{{count}} 个工具",
     "helpTitle": "说明与示例",
-    "loading": "正在读取已保存的配置"
+    "loading": "正在读取已保存的配置",
+    "jsonSavedShort": "已保存",
+    "jsonUnsaved": "有错误，未保存"
   },
   "customLinkSetting": {
     "linkSetting": "链接设置",
@@ -170,7 +181,10 @@
     "inputWebSite": "请输入网址",
     "inputWebSitePlaceholder": "请输入正确的网址",
     "linkAddress": "链接地址",
-    "addLink": "新增链接"
+    "addLink": "新增链接",
+    "editLink": "编辑链接",
+    "titleLabel": "标题",
+    "empty": "还没有快捷链接"
   },
   "quickCommandSetting": {
     "title": "快捷指令",
@@ -187,7 +201,13 @@
     "addCommand": "添加指令",
     "emptyCategory": "这个分类下还没有指令",
     "restoreDefault": "恢复默认",
-    "restored": "已恢复默认，点保存后生效"
+    "restored": "已恢复默认，点保存后生效",
+    "editCommand": "编辑指令",
+    "renameCategory": "重命名分类",
+    "restoreConfirm": "恢复默认会替换当前所有分类和指令。",
+    "restoredNow": "已恢复默认",
+    "titleLabel": "标题",
+    "contentLabel": "正文"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Ollama 配置保存成功",
@@ -204,14 +224,20 @@
     "numCtxExtra": "设置用于生成下一个令牌的上下文窗口大小（默认值为2048）。",
     "numPredictLabel": "最大令牌数(num_predict)",
     "numPredictExtra": "生成文本时预测的最大令牌数。（默认值：-1，表示无限制生成）",
-    "moreParams": "更多参数设置"
+    "moreParams": "更多参数设置",
+    "resetUrl": "恢复默认地址",
+    "clearParams": "清空模型参数",
+    "clearParamsConfirm": "清空后将使用 Ollama 的默认值。",
+    "urlInvalid": "请输入以 http:// 或 https:// 开头的地址"
   },
   "formAction": {
     "add": "添加",
     "delete": "删除",
     "save": "保存",
     "clear": "清空",
-    "saveSuccess": "保存成功"
+    "saveSuccess": "保存成功",
+    "close": "关闭",
+    "autoSaveHint": "修改后自动保存"
   },
   "prompt": {
     "aiTranslateSelected": {
@@ -272,5 +298,36 @@
     "context": "上下文窗口",
     "contextExtra": "可填多个，回车分隔，如 300K、600K、960K。使用时在模型选择里切换。这是客户端预算，不会发给模型接口",
     "contextPlaceholder": "例如 300K、600K、960K"
+  },
+  "appearance": {
+    "theme": "外观",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "glass": "玻璃",
+    "glassClear": "透明",
+    "glassRegular": "标准",
+    "glassSolid": "着色",
+    "background": "背景",
+    "bgNone": "无",
+    "bgSky": "天空",
+    "bgAurora": "极光",
+    "bgDusk": "暮色",
+    "general": "通用",
+    "language": "语言",
+    "models": "模型",
+    "extensions": "扩展",
+    "liquidGlass": "液态玻璃",
+    "glassLevel": "透明度",
+    "glassMaterial": "材质",
+    "materialRegular": "常规",
+    "materialClear": "清透",
+    "glassRefraction": "折射",
+    "refractionRest": "静止",
+    "refractionInteractive": "交互",
+    "refractionAlways": "始终",
+    "glassLevelNote": "透明度：「着色」会关闭玻璃效果，改用不透明底色。",
+    "glassMaterialNote": "材质：「清透」能透出更多背后的内容，配合背景使用效果更好。",
+    "glassRefractionNote": "折射：「静止」只保留磨砂和高光；「交互」在悬停、按下和弹出菜单时折射；「始终」让所有玻璃持续折射，更耗电。折射只在 Chromium 内核浏览器中生效。"
   }
 }

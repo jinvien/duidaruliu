@@ -92,7 +92,16 @@
       "configureModel": "カスタムモデルを設定",
       "ollamaSettings": "Ollama 設定",
       "refreshModels": "更新"
-    }
+    },
+    "more": "その他",
+    "scrollToBottom": "一番下へ",
+    "scrollToTop": "一番上へ",
+    "exportThis": "この会話を書き出す",
+    "attachMenu": "追加",
+    "deleteConversation": "会話を削除",
+    "renameConversation": "名前を変更",
+    "send": "送信",
+    "noHistory": "まだ会話はありません"
   },
   "links": {
     "shortCut": "クイックリンク"
@@ -138,7 +147,9 @@
     "statusDisabled": "無効",
     "toolCount": "ツール {{count}} 個",
     "helpTitle": "説明と例",
-    "loading": "保存済みの設定を読み込んでいます"
+    "loading": "保存済みの設定を読み込んでいます",
+    "jsonSavedShort": "保存しました",
+    "jsonUnsaved": "エラーのため未保存"
   },
   "customLinkSetting": {
     "linkSetting": "リンク設定",
@@ -149,7 +160,10 @@
     "inputWebSite": "URLを入力",
     "inputWebSitePlaceholder": "有効なURLを入力してください",
     "linkAddress": "リンクアドレス",
-    "addLink": "リンクを追加"
+    "addLink": "リンクを追加",
+    "editLink": "リンクを編集",
+    "titleLabel": "タイトル",
+    "empty": "クイックリンクはまだありません"
   },
   "quickCommandSetting": {
     "title": "クイックコマンド",
@@ -166,7 +180,13 @@
     "addCommand": "コマンドを追加",
     "emptyCategory": "このカテゴリにはまだコマンドがありません",
     "restoreDefault": "既定に戻す",
-    "restored": "既定に戻しました。保存すると反映されます。"
+    "restored": "既定に戻しました。保存すると反映されます。",
+    "editCommand": "コマンドを編集",
+    "renameCategory": "カテゴリ名を変更",
+    "restoreConfirm": "既定に戻すと、現在のカテゴリとコマンドがすべて置き換わります。",
+    "restoredNow": "既定に戻しました",
+    "titleLabel": "タイトル",
+    "contentLabel": "本文"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Ollama設定を保存しました",
@@ -183,14 +203,20 @@
     "numCtxExtra": "トークン生成用のコンテキストサイズ（デフォルト:2048）",
     "numPredictLabel": "最大トークン数（num_predict）",
     "numPredictExtra": "生成テキストの最大トークン数（デフォルト:-1=無制限）",
-    "moreParams": "追加パラメータ設定"
+    "moreParams": "追加パラメータ設定",
+    "resetUrl": "既定の URL に戻す",
+    "clearParams": "モデルパラメータをクリア",
+    "clearParamsConfirm": "以後は Ollama の既定値が使われます。",
+    "urlInvalid": "http:// または https:// で始まるアドレスを入力してください"
   },
   "formAction": {
     "add": "追加",
     "delete": "削除",
     "save": "保存",
     "clear": "クリア",
-    "saveSuccess": "正常に保存されました"
+    "saveSuccess": "正常に保存されました",
+    "close": "閉じる",
+    "autoSaveHint": "変更は自動で保存されます"
   },
   "prompt": {
     "aiTranslateSelected": {
@@ -209,5 +235,36 @@
     "minutesAgo": "{{count}}分前",
     "hoursAgo": "{{count}}時間前",
     "daysAgo": "{{count}}日前"
+  },
+  "appearance": {
+    "theme": "外観",
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク",
+    "glass": "ガラス",
+    "glassClear": "クリア",
+    "glassRegular": "標準",
+    "glassSolid": "塗り",
+    "background": "背景",
+    "bgNone": "なし",
+    "bgSky": "空",
+    "bgAurora": "オーロラ",
+    "bgDusk": "夕暮れ",
+    "general": "一般",
+    "language": "言語",
+    "models": "モデル",
+    "extensions": "拡張",
+    "liquidGlass": "Liquid Glass",
+    "glassLevel": "透明度",
+    "glassMaterial": "素材",
+    "materialRegular": "すりガラス",
+    "materialClear": "薄め",
+    "glassRefraction": "屈折",
+    "refractionRest": "オフ",
+    "refractionInteractive": "操作時",
+    "refractionAlways": "常時",
+    "glassLevelNote": "透明度：「塗り」にするとガラス効果をオフにし、不透明な背景を使います。",
+    "glassMaterialNote": "素材：「薄め」は背後の内容がより透けて見え、背景と組み合わせると効果的です。",
+    "glassRefractionNote": "屈折：「オフ」はすりガラスとハイライトのみ、「操作時」はホバー・押下・メニュー表示中に屈折、「常時」はすべてのガラスが常に屈折し、電力を多く使います。屈折は Chromium 系ブラウザでのみ有効です。"
   }
 }

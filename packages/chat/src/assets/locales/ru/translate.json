@@ -92,7 +92,16 @@
       "configureModel": "Добавить свою модель",
       "ollamaSettings": "Настройки Ollama",
       "refreshModels": "Обновить"
-    }
+    },
+    "more": "Ещё",
+    "scrollToBottom": "Вниз",
+    "scrollToTop": "Наверх",
+    "exportThis": "Экспорт этого чата",
+    "attachMenu": "Добавить",
+    "deleteConversation": "Удалить чат",
+    "renameConversation": "Переименовать",
+    "send": "Отправить",
+    "noHistory": "Пока нет разговоров"
   },
   "links": {
     "shortCut": "Быстрые ссылки"
@@ -138,7 +147,9 @@
     "statusDisabled": "Выключен",
     "toolCount": "{{count}} инструментов",
     "helpTitle": "Пояснения и примеры",
-    "loading": "Читаем сохранённую конфигурацию"
+    "loading": "Читаем сохранённую конфигурацию",
+    "jsonSavedShort": "Сохранено",
+    "jsonUnsaved": "Не сохранено: исправьте ошибки"
   },
   "customLinkSetting": {
     "linkSetting": "Настройки ссылок",
@@ -149,7 +160,10 @@
     "inputWebSite": "Введите URL",
     "inputWebSitePlaceholder": "Введите корректный URL",
     "linkAddress": "Адрес ссылки",
-    "addLink": "Добавить ссылку"
+    "addLink": "Добавить ссылку",
+    "editLink": "Изменить ссылку",
+    "titleLabel": "Название",
+    "empty": "Пока нет быстрых ссылок"
   },
   "quickCommandSetting": {
     "title": "Быстрые команды",
@@ -166,7 +180,13 @@
     "addCommand": "Добавить команду",
     "emptyCategory": "В этой категории пока нет команд",
     "restoreDefault": "Восстановить по умолчанию",
-    "restored": "Значения по умолчанию восстановлены. Нажмите «Сохранить», чтобы применить."
+    "restored": "Значения по умолчанию восстановлены. Нажмите «Сохранить», чтобы применить.",
+    "editCommand": "Изменить команду",
+    "renameCategory": "Переименовать категорию",
+    "restoreConfirm": "Восстановление заменит все текущие категории и команды.",
+    "restoredNow": "Значения по умолчанию восстановлены",
+    "titleLabel": "Название",
+    "contentLabel": "Текст"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Конфигурация Ollama успешно сохранена",
@@ -183,14 +203,20 @@
     "numCtxExtra": "Устанавливает размер контекстного окна для генерации следующего токена (по умолчанию: 2048).",
     "numPredictLabel": "Максимальное количество токенов (num_predict)",
     "numPredictExtra": "Максимальное количество токенов для генерации текста (по умолчанию: -1 означает неограниченную генерацию).",
-    "moreParams": "Дополнительные параметры"
+    "moreParams": "Дополнительные параметры",
+    "resetUrl": "Восстановить адрес по умолчанию",
+    "clearParams": "Очистить параметры модели",
+    "clearParamsConfirm": "После этого будут использоваться значения Ollama по умолчанию.",
+    "urlInvalid": "Введите адрес, начинающийся с http:// или https://"
   },
   "formAction": {
     "add": "Добавить",
     "delete": "Удалить",
     "save": "Сохранить",
     "clear": "Очистить",
-    "saveSuccess": "Успешно сохранено"
+    "saveSuccess": "Успешно сохранено",
+    "close": "Закрыть",
+    "autoSaveHint": "Изменения сохраняются автоматически"
   },
   "prompt": {
     "extraText": "К вашим услугам",
@@ -219,5 +245,36 @@
     "daysAgo_few": "{{count}} дня назад",
     "daysAgo_many": "{{count}} дней назад",
     "daysAgo_other": "{{count}} дней назад"
+  },
+  "appearance": {
+    "theme": "Оформление",
+    "system": "Система",
+    "light": "Светлая",
+    "dark": "Тёмная",
+    "glass": "Стекло",
+    "glassClear": "Прозрачное",
+    "glassRegular": "Обычное",
+    "glassSolid": "Сплошное",
+    "background": "Фон",
+    "bgNone": "Нет",
+    "bgSky": "Небо",
+    "bgAurora": "Сияние",
+    "bgDusk": "Закат",
+    "general": "Общие",
+    "language": "Язык",
+    "models": "Модели",
+    "extensions": "Расширения",
+    "liquidGlass": "Liquid Glass",
+    "glassLevel": "Прозрачность",
+    "glassMaterial": "Материал",
+    "materialRegular": "Матовый",
+    "materialClear": "Тонкий",
+    "glassRefraction": "Преломление",
+    "refractionRest": "Выкл.",
+    "refractionInteractive": "При действии",
+    "refractionAlways": "Всегда",
+    "glassLevelNote": "Прозрачность: «Сплошное» отключает стекло и использует непрозрачный фон.",
+    "glassMaterialNote": "Материал: «Тонкий» сильнее пропускает то, что позади, и лучше смотрится с фоном.",
+    "glassRefractionNote": "Преломление: «Выкл.» оставляет только матовость и блики; «При действии» искажает фон при наведении, нажатии и открытии меню; «Всегда» заставляет всё стекло преломлять постоянно и расходует больше энергии. Работает только в браузерах на Chromium."
   }
 }

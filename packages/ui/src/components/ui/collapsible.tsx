@@ -1,0 +1,41 @@
+import { useState } from 'react';
+import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
+import { ChevronRight } from 'lucide-react';
+
+function Collapsible({
+  title,
+  children,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+}: {
+  title: React.ReactNode;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [inner, setInner] = useState(defaultOpen);
+  const isOpen = open ?? inner;
+  return (
+    <CollapsiblePrimitive.Root
+      open={isOpen}
+      onOpenChange={(next) => {
+        setInner(next);
+        onOpenChange?.(next);
+      }}
+    >
+      <CollapsiblePrimitive.Trigger className="flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5">
+        <ChevronRight
+          className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out ${isOpen ? 'rotate-90' : ''}`}
+        />
+        <span className="min-w-0 flex-1">{title}</span>
+      </CollapsiblePrimitive.Trigger>
+      <CollapsiblePrimitive.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-250 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none">
+        {children}
+      </CollapsiblePrimitive.Panel>
+    </CollapsiblePrimitive.Root>
+  );
+}
+
+export { Collapsible };

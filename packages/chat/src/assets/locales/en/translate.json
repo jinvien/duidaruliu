@@ -112,7 +112,16 @@
       "configureModel": "Add custom model",
       "ollamaSettings": "Ollama settings",
       "refreshModels": "Refresh"
-    }
+    },
+    "more": "More",
+    "scrollToBottom": "Scroll to bottom",
+    "scrollToTop": "Scroll to top",
+    "exportThis": "Export this chat",
+    "attachMenu": "Add",
+    "deleteConversation": "Delete chat",
+    "renameConversation": "Rename",
+    "send": "Send",
+    "noHistory": "No conversations yet"
   },
   "links": {
     "shortCut": "Quick links"
@@ -159,7 +168,9 @@
     "statusDisabled": "Disabled",
     "toolCount": "{{count}} tools",
     "helpTitle": "Notes and examples",
-    "loading": "Reading saved configuration"
+    "loading": "Reading saved configuration",
+    "jsonSavedShort": "Saved",
+    "jsonUnsaved": "Not saved: fix the errors"
   },
   "customLinkSetting": {
     "linkSetting": "Link Settings",
@@ -170,7 +181,10 @@
     "inputWebSite": "Enter website URL",
     "inputWebSitePlaceholder": "Enter valid URL",
     "linkAddress": "Link Address",
-    "addLink": "Add Link"
+    "addLink": "Add Link",
+    "editLink": "Edit link",
+    "titleLabel": "Title",
+    "empty": "No quick links yet"
   },
   "quickCommandSetting": {
     "title": "Quick Commands",
@@ -187,7 +201,13 @@
     "addCommand": "Add command",
     "emptyCategory": "No commands in this category yet",
     "restoreDefault": "Restore defaults",
-    "restored": "Defaults restored. Click Save to apply."
+    "restored": "Defaults restored. Click Save to apply.",
+    "editCommand": "Edit command",
+    "renameCategory": "Rename category",
+    "restoreConfirm": "Restoring defaults replaces all current categories and commands.",
+    "restoredNow": "Defaults restored",
+    "titleLabel": "Title",
+    "contentLabel": "Content"
   },
   "ollamaSetting": {
     "ollamaSettingSuccess": "Ollama configuration saved successfully",
@@ -204,14 +224,20 @@
     "numCtxExtra": "Sets the context window size for generating the next token (default: 2048).",
     "numPredictLabel": "Max tokens (num_predict)",
     "numPredictExtra": "Maximum tokens to predict when generating text (default: -1 means unlimited generation).",
-    "moreParams": "More parameter settings"
+    "moreParams": "More parameter settings",
+    "resetUrl": "Restore default URL",
+    "clearParams": "Clear model parameters",
+    "clearParamsConfirm": "Ollama's defaults will be used afterwards.",
+    "urlInvalid": "Enter an address starting with http:// or https://"
   },
   "formAction": {
     "add": "Add",
     "delete": "Delete",
     "save": "Save",
     "clear": "Clear",
-    "saveSuccess": "Saved successfully"
+    "saveSuccess": "Saved successfully",
+    "close": "Close",
+    "autoSaveHint": "Changes are saved automatically"
   },
   "prompt": {
     "aiTranslateSelected": {
@@ -275,5 +301,36 @@
     "context": "Context window",
     "contextExtra": "Enter several values separated by Enter, such as 300K, 600K, 960K. Switch between them in the model picker. This is a client-side budget and is not sent to the model API",
     "contextPlaceholder": "e.g. 300K, 600K, 960K"
+  },
+  "appearance": {
+    "theme": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "glass": "Glass",
+    "glassClear": "Clear",
+    "glassRegular": "Regular",
+    "glassSolid": "Solid",
+    "background": "Background",
+    "bgNone": "None",
+    "bgSky": "Sky",
+    "bgAurora": "Aurora",
+    "bgDusk": "Dusk",
+    "general": "General",
+    "language": "Language",
+    "models": "Models",
+    "extensions": "Extensions",
+    "liquidGlass": "Liquid Glass",
+    "glassLevel": "Transparency",
+    "glassMaterial": "Material",
+    "materialRegular": "Frosted",
+    "materialClear": "Thin",
+    "glassRefraction": "Refraction",
+    "refractionRest": "Off",
+    "refractionInteractive": "Interactive",
+    "refractionAlways": "Always",
+    "glassLevelNote": "Transparency: Solid turns the glass off and uses an opaque fill.",
+    "glassMaterialNote": "Material: Thin lets more of what is behind show through and works best with a background.",
+    "glassRefractionNote": "Refraction: Off keeps only the frost and highlights; Interactive bends the background while you hover, press or open a menu; Always keeps every glass surface refracting and uses more power. Refraction works only in Chromium-based browsers."
   }
 }

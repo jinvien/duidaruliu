@@ -1,24 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { App as AntdApp, Alert, Button, Collapse, Divider, Input, Switch, Tag } from 'antd';
+import { Alert, Collapsible, Switch, Textarea } from '@ddrl/ui';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { getChatHost, storageSet } from '../../../host';
-import {
-  getMcpRuntime,
-  subscribeMcpRuntime,
-  type McpServerRuntime,
-} from '../../../mcp/session';
-import {
-  parseMcpServersDocument,
-  serversToMcpDocument,
-  type McpConfigIssue,
-} from '../../../mcp/jsonConfig';
+import { getMcpRuntime, subscribeMcpRuntime, type McpServerRuntime } from '../../../mcp/session';
+import { parseMcpServersDocument, serversToMcpDocument, type McpConfigIssue } from '../../../mcp/jsonConfig';
 import { summarizeSavedServer, type SavedServerStatus } from '../../../mcp/serverSummary';
 import { MCP_MODEL_TOOL_CAP } from '../../../mcp/tools';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
 import { setMcpServers, setMcpToolsEnabled } from '../../../store/mcpSlice';
+import { EmptyRow, Group, Row } from './list';
 
-import Styles from './mcp.module.less';
+const STATUS_DOT: Partial<Record<SavedServerStatus, string>> = {
+  connected: 'bg-emerald-500',
+  connecting: 'bg-amber-400 animate-pulse',
+  auth: 'bg-amber-500',
+  error: 'bg-destructive',
+};
 
 const ISSUE_KEY: Record<McpConfigIssue['code'], string> = {
   json: 'issueJson',
@@ -32,18 +31,7 @@ const ISSUE_KEY: Record<McpConfigIssue['code'], string> = {
   duplicate: 'issueDuplicate',
 };
 
-const STATUS_COLOR: Record<SavedServerStatus, string> = {
-  disabled: 'default',
-  idle: 'default',
-  connecting: 'processing',
-  connected: 'success',
-  auth: 'warning',
-  stdio: 'warning',
-  error: 'error',
-};
-
 const McpSetting: React.FC = () => {
-  const { message: antdMessage } = AntdApp.useApp();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const servers = useAppSelector((state) => state.mcp.servers);
@@ -52,6 +40,7 @@ const McpSetting: React.FC = () => {
   const [runtime, setRuntime] = useState<McpServerRuntime[]>([]);
   const [text, setText] = useState('');
   const [issues, setIssues] = useState<McpConfigIssue[]>([]);
+  const [saveState, setSaveState] = useState<'idle' | 'saved' | 'invalid'>('idle');
   const dirty = useRef(false);
   const hydrated = useRef(false);
 
@@ -64,7 +53,7 @@ const McpSetting: React.FC = () => {
 
   useEffect(() => {
     const watch = getChatHost().watchMcpRuntime;
-    if (watch) return watch((runtime) => setRuntime(runtime as McpServerRuntime[]));
+    if (watch) return watch((next) => setRuntime(next as McpServerRuntime[]));
     setRuntime(getMcpRuntime());
     return subscribeMcpRuntime(() => setRuntime(getMcpRuntime()));
   }, []);
@@ -73,6 +62,7 @@ const McpSetting: React.FC = () => {
     const parsed = parseMcpServersDocument(text);
     if (!parsed.ok) {
       setIssues(parsed.issues);
+      setSaveState('invalid');
       return;
     }
     await storageSet('local', { mcpServers: parsed.servers });
@@ -80,7 +70,7 @@ const McpSetting: React.FC = () => {
     dirty.current = false;
     setText(serversToMcpDocument(parsed.servers));
     setIssues([]);
-    antdMessage.success(t('mcpSetting.jsonSaved'));
+    setSaveState('saved');
   };
 
   const statusLabel = (status: SavedServerStatus, detail?: string) => {
@@ -89,155 +79,135 @@ const McpSetting: React.FC = () => {
     if (status === 'connected') return t('mcpSetting.statusConnected');
     if (status === 'auth') return t('mcpSetting.authRequired');
     if (status === 'stdio') return t('mcpSetting.stdioOnly');
-    if (status === 'error') {
-      return detail ? t('mcpSetting.statusErrorDetail', { detail }) : t('mcpSetting.statusError');
-    }
+    if (status === 'error') return detail ? t('mcpSetting.statusErrorDetail', { detail }) : t('mcpSetting.statusError');
     return t('mcpSetting.statusIdle');
   };
 
   const connectedToolCount = runtime.reduce(
     (count, server) => (server.status === 'connected' ? count + server.tools.length : count),
-    0
+    0,
   );
 
   return (
-    <section className={Styles.page}>
-      <Divider titlePlacement="left">{t('mcpSetting.title')}</Divider>
+    <div className="space-y-5">
+      <Group note={t('mcpSetting.toolsEnabledExtra')}>
+        <Row label={t('mcpSetting.toolsEnabled')}>
+          <Switch
+            checked={toolsEnabled}
+            onCheckedChange={(checked) => {
+              dispatch(setMcpToolsEnabled(checked));
+              void storageSet('local', { mcpToolsEnabled: checked });
+            }}
+          />
+        </Row>
+      </Group>
 
-      <div className={Styles.switchRow}>
-        <div>
-          <div>{t('mcpSetting.toolsEnabled')}</div>
-          <p className={Styles.hint}>{t('mcpSetting.toolsEnabledExtra')}</p>
-        </div>
-        <Switch
-          checked={toolsEnabled}
-          onChange={(checked) => {
-            dispatch(setMcpToolsEnabled(checked));
-            void storageSet('local', { mcpToolsEnabled: checked });
-          }}
-        />
-      </div>
-
-      <div className={Styles.block}>
-        <div>{t('mcpSetting.savedServers')}</div>
-        <p className={Styles.hint}>{t('mcpSetting.connectionIsNotChat')}</p>
-        {!loaded ? <p className={Styles.hint}>{t('mcpSetting.loading')}</p> : null}
-        {loaded && servers.length === 0 ? (
-          <p className={Styles.hint}>{t('mcpSetting.noServers')}</p>
-        ) : null}
-        {loaded && servers.length > 0 ? (
-          <Collapse
-            size="small"
-            items={servers.map((server) => {
-              const current = runtime.find((item) => item.name === server.name);
-              const summary = summarizeSavedServer(server, current);
-              const tools = summary.status === 'connected' ? (current?.tools ?? []) : [];
-              return {
-                key: server.name,
-                label: (
-                  <span className={Styles.serverLabel}>
-                    <span className={Styles.serverName}>{server.name}</span>
-                    <Tag color={STATUS_COLOR[summary.status]}>
-                      {summary.status === 'error'
-                        ? t('mcpSetting.statusError')
+      <Group label={t('mcpSetting.savedServers')} note={t('mcpSetting.connectionIsNotChat')}>
+        {!loaded ? <EmptyRow>{t('mcpSetting.loading')}</EmptyRow> : null}
+        {loaded && servers.length === 0 ? <EmptyRow>{t('mcpSetting.noServers')}</EmptyRow> : null}
+        {servers.map((server) => {
+          const current = runtime.find((item) => item.name === server.name);
+          const summary = summarizeSavedServer(server, current);
+          const tools = summary.status === 'connected' ? (current?.tools ?? []) : [];
+          return (
+            <div key={server.name} className="border-b border-foreground/6 px-2 py-1 last:border-0">
+              <Collapsible
+                title={
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-foreground/25'}`}
+                    />
+                    <span className="truncate text-[15px]">{server.name}</span>
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                      {summary.status === 'connected'
+                        ? t('mcpSetting.toolCount', { count: summary.toolCount })
                         : statusLabel(summary.status)}
-                    </Tag>
-                    {summary.status === 'connected' ? (
-                      <span className={Styles.hint}>
-                        {t('mcpSetting.toolCount', { count: summary.toolCount })}
-                      </span>
-                    ) : null}
+                    </span>
                   </span>
-                ),
-                children: (
-                  <div className={Styles.toolPanel}>
-                    {summary.status === 'connected' ? (
-                      tools.length ? (
-                        tools.map((tool) => (
-                          <div key={tool.name} className={Styles.toolItem}>
-                            <div className={Styles.toolName}>{tool.name}</div>
-                            {tool.description ? (
-                              <p className={Styles.toolDesc}>{tool.description}</p>
-                            ) : null}
-                          </div>
-                        ))
-                      ) : (
-                        <p className={Styles.hint}>{t('mcpSetting.noTools')}</p>
-                      )
+                }
+              >
+                <div className="pr-1 pb-2">
+                  {summary.status === 'connected' ? (
+                    tools.length ? (
+                      tools.map((tool) => (
+                        <div key={tool.name} className="py-1">
+                          <div className="text-sm">{tool.name}</div>
+                          {tool.description ? (
+                            <p className="line-clamp-2 text-xs text-muted-foreground">{tool.description}</p>
+                          ) : null}
+                        </div>
+                      ))
                     ) : (
-                      <p className={Styles.detail}>{statusLabel(summary.status, summary.detail)}</p>
-                    )}
-                  </div>
-                ),
-              };
-            })}
-          />
-        ) : null}
-        {connectedToolCount > MCP_MODEL_TOOL_CAP ? (
-          <Alert
-            type="warning"
-            showIcon
-            message={t('mcpSetting.toolCap', { count: MCP_MODEL_TOOL_CAP })}
-          />
-        ) : null}
-      </div>
+                      <p className="text-xs text-muted-foreground">{t('mcpSetting.noTools')}</p>
+                    )
+                  ) : (
+                    <p className="text-xs">{statusLabel(summary.status, summary.detail)}</p>
+                  )}
+                </div>
+              </Collapsible>
+            </div>
+          );
+        })}
+      </Group>
+      {connectedToolCount > MCP_MODEL_TOOL_CAP ? (
+        <Alert tone="warning">{t('mcpSetting.toolCap', { count: MCP_MODEL_TOOL_CAP })}</Alert>
+      ) : null}
 
-      <div className={Styles.block}>
-        <div className={Styles.editorHead}>
-          <span>{t('mcpSetting.jsonLabel')}</span>
-          <Button type="primary" disabled={!loaded} onClick={() => void save()}>
-            {t('formAction.save')}
-          </Button>
-        </div>
-        <p className={Styles.hint}>{t('mcpSetting.storageNotice')}</p>
-        <Input.TextArea
-          className={Styles.editor}
+      <Group
+        label={t('mcpSetting.jsonLabel')}
+        action={
+          saveState === 'saved' ? (
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Check className="size-3.5" />
+              {t('mcpSetting.jsonSavedShort')}
+            </span>
+          ) : saveState === 'invalid' ? (
+            <span className="text-xs text-destructive">{t('mcpSetting.jsonUnsaved')}</span>
+          ) : null
+        }
+        note={`${t('formAction.autoSaveHint')} · ${t('mcpSetting.storageNotice')}`}
+      >
+        <Textarea
+          className="min-h-56 rounded-none border-0 bg-transparent font-mono text-xs leading-relaxed focus-visible:ring-0"
           value={text}
           spellCheck={false}
           rows={12}
           disabled={!loaded}
           onChange={(event) => {
             dirty.current = true;
+            setSaveState('idle');
             setText(event.target.value);
           }}
+          onBlur={() => {
+            if (dirty.current) void save();
+          }}
         />
-        {issues.length ? (
-          <Alert
-            type="error"
-            showIcon
-            message={t('mcpSetting.jsonRejected')}
-            description={
-              <ul style={{ margin: 0, paddingInlineStart: 18 }}>
-                {issues.map((item, index) => (
-                  <li key={`${item.code}-${item.server ?? ''}-${index}`}>
-                    {t(`mcpSetting.${ISSUE_KEY[item.code]}`, {
-                      server: item.server ?? '',
-                      detail: item.detail ?? '',
-                    }).trim()}
-                  </li>
-                ))}
-              </ul>
-            }
-          />
-        ) : null}
-      </div>
+      </Group>
+      {issues.length ? (
+        <Alert tone="danger">
+          <div>{t('mcpSetting.jsonRejected')}</div>
+          <ul className="mt-1 list-disc pl-4">
+            {issues.map((item, index) => (
+              <li key={`${item.code}-${item.server ?? ''}-${index}`}>
+                {t(`mcpSetting.${ISSUE_KEY[item.code]}`, {
+                  server: item.server ?? '',
+                  detail: item.detail ?? '',
+                }).trim()}
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      ) : null}
 
-      <Collapse
-        size="small"
-        items={[
-          {
-            key: 'help',
-            label: t('mcpSetting.helpTitle'),
-            children: (
-              <div className={Styles.help}>
-                <p>{t('mcpSetting.jsonHelp')}</p>
-                <p>{t('mcpSetting.jsonExamples')}</p>
-              </div>
-            ),
-          },
-        ]}
-      />
-    </section>
+      <div className="rounded-2xl bg-foreground/5 px-2 py-1">
+        <Collapsible title={<span className="text-[15px]">{t('mcpSetting.helpTitle')}</span>}>
+          <div className="pr-1 pb-2">
+            <p className="text-xs leading-relaxed text-muted-foreground">{t('mcpSetting.jsonHelp')}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('mcpSetting.jsonExamples')}</p>
+          </div>
+        </Collapsible>
+      </div>
+    </div>
   );
 };
 

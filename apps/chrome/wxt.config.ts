@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import tailwindcss from '@tailwindcss/vite';
 import { piMcpBrowserPlugins } from '@ddrl/chat/vite/pi-mcp';
 
 export default defineConfig({
@@ -10,7 +11,7 @@ export default defineConfig({
     disabled: true,
   },
   vite: () => ({
-    plugins: piMcpBrowserPlugins(),
+    plugins: [tailwindcss() as never, ...piMcpBrowserPlugins()],
   }),
   manifest: {
     name: '__MSG_name__',
