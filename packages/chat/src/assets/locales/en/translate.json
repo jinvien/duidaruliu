@@ -119,14 +119,7 @@
     "send": "Send",
     "noHistory": "No conversations yet",
     "activity": {
-      "thinkingRunning": "Thinking",
-      "thinkingDone": "Thought",
-      "searchRunning": "Searching the web",
-      "searchDone": "Searched the web",
       "searchResults": "{{count}} results",
-      "toolRunning": "Calling {{name}}",
-      "toolDone": "Called {{name}}",
-      "toolFailed": "{{name}} failed",
       "copyOutput": "Copy output",
       "working": "Working",
       "workDone": "Done · {{count}} steps"

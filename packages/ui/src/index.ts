@@ -14,7 +14,7 @@ export { Button, buttonVariants } from './components/ui/button';
 export { Badge, badgeVariants } from './components/ui/badge';
 export { Card } from './components/ui/card';
 export { Chip } from './components/ui/chip';
-export { Input, Select, Textarea } from './components/ui/input';
+export { Input, InputBox, Select, Textarea } from './components/ui/input';
 export { Switch } from './components/ui/switch';
 export { SwitchRow } from './components/ui/switch-row';
 export { Tooltip, TooltipProvider } from './components/ui/tooltip';

@@ -103,14 +103,7 @@
     "send": "送信",
     "noHistory": "まだ会話はありません",
     "activity": {
-      "thinkingRunning": "思考中",
-      "thinkingDone": "思考済み",
-      "searchRunning": "ウェブ検索中",
-      "searchDone": "ウェブ検索完了",
       "searchResults": "{{count}}件の結果",
-      "toolRunning": "{{name}}を実行中",
-      "toolDone": "{{name}}を実行済み",
-      "toolFailed": "{{name}}が失敗しました",
       "copyOutput": "結果をコピー",
       "working": "処理中",
       "workDone": "{{count}} ステップ完了"

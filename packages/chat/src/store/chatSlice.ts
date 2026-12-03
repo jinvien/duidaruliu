@@ -1,5 +1,4 @@
-import { createSlice, PayloadAction, current } from '@reduxjs/toolkit';
-import { storeCurrentMessagesFunc } from './historySlice';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { PageRef } from '../page/types';
 import type { WebSearchStep } from '../agent/custom/webSearch';
 
@@ -78,16 +77,8 @@ const chatSlice = createSlice({
     addMessage: (state, action: PayloadAction<Message>) => {
       state.messages.push(action.payload);
     },
-    setMessages: (
-      state,
-      action: PayloadAction<{ messages: Message[]; isSaveCurrent?: boolean }>
-    ) => {
-      const { messages, isSaveCurrent } = action.payload;
-      const currentMessages = current(state.messages);
-      if (isSaveCurrent && currentMessages.length) {
-        storeCurrentMessagesFunc(currentMessages);
-      }
-      state.messages = messages;
+    setMessages: (state, action: PayloadAction<{ messages: Message[] }>) => {
+      state.messages = action.payload.messages;
       state.pendingTool = null;
     },
     updateLastMessage: (state, action: PayloadAction<string>) => {

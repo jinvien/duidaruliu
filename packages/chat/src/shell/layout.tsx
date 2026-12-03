@@ -18,6 +18,12 @@ export function useChatLayout(): ChatLayout {
   return useContext(ChatLayoutContext);
 }
 
+/** 桌面布局且足够宽时，设置页左右分栏。 */
+export function useSplitSettings(): boolean {
+  const wide = useMinWidth(800);
+  return useChatLayout() === 'desktop' && wide;
+}
+
 export function useMinWidth(width: number): boolean {
   const query = `(min-width: ${width}px)`;
   const [matches, setMatches] = useState(() =>

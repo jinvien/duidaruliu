@@ -1,16 +1,13 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { ChatRoot, OPEN_SETTINGS_EVENT, installChatHost, setServiceFetch, store } from '@ddrl/chat';
+import { isLoopbackHostname } from '../dev/loopback';
 import { createWebServiceFetch } from '../dev/serviceFetch';
 import { createIndexedDbStorage } from './idbStorage';
 
 import './preview.css';
 
-const localHost =
-  window.location.hostname === 'localhost' ||
-  window.location.hostname === '127.0.0.1' ||
-  window.location.hostname === '[::1]' ||
-  window.location.hostname === '::1';
+const localHost = isLoopbackHostname(window.location.hostname);
 
 installChatHost({
   storage: createIndexedDbStorage(),

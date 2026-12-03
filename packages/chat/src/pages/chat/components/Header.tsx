@@ -2,7 +2,6 @@ import React, { useSyncExternalStore } from 'react';
 import { Button, GlassGroup, Menu, MenuItem, MenuSeparator, notify } from '@ddrl/ui';
 import { Ellipsis, Menu as MenuIcon, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import dayjs from 'dayjs';
 
 import {
   agentIsStreaming,
@@ -14,10 +13,9 @@ import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
 import { selectSelectedModelLabel } from '../../../models/selection';
 import { setMessages } from '../../../store/chatSlice';
 import {
-  initializeConversations,
   setIsShowHistoryPanel,
   setIsViewHistoryMode,
-  storeCurrentMessagesFunc,
+  storeCurrentMessages,
 } from '../../../store/historySlice';
 import {
   THEME_PREFERENCES,
@@ -25,8 +23,7 @@ import {
   type ThemePreference,
 } from '../../../store/appSlice';
 import { useShellNav } from '../../../shell/ChatRoot';
-import { exportJsonArrayToFile } from '../../../utils/filesHelper';
-import store from '../../../store';
+import { exportConversations } from '../../../utils/filesHelper';
 
 const HeaderSection: React.FC = () => {
   const { t } = useTranslation();
@@ -52,11 +49,8 @@ const HeaderSection: React.FC = () => {
     if (isViewHistoryMode) dispatch(setIsViewHistoryMode(false));
     if (!resetAgentTranscript()) return;
     const saved = messages;
-    dispatch(setMessages({ messages: [], isSaveCurrent: false }));
-    if (!isViewHistoryMode) {
-      await storeCurrentMessagesFunc(saved);
-      dispatch(initializeConversations());
-    }
+    dispatch(setMessages({ messages: [] }));
+    if (!isViewHistoryMode) await dispatch(storeCurrentMessages(saved));
   };
 
   const setTheme = (next: ThemePreference) => dispatch(setThemePreference(next));
@@ -77,7 +71,7 @@ const HeaderSection: React.FC = () => {
           </GlassGroup>
         </div>
         {title ? (
-          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-body font-semibold">
+          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-title font-semibold">
             {title}
           </div>
         ) : (
@@ -106,21 +100,15 @@ const HeaderSection: React.FC = () => {
               </MenuItem>
               <MenuItem
                 disabled={!messages.length}
-                onClick={() => {
-                  const current = store.getState().chat.messages;
-                  if (!current.length) return;
-                  exportJsonArrayToFile(
-                    [
-                      {
-                        messages: current,
-                        lastUpdatedAt: Date.now(),
-                        lastModel: current[current.length - 1]?.model ?? '',
-                      },
-                    ],
-                    `ddrl_chat_${dayjs().format('YYYY_MM_DD')}.json`
-                  );
-                  notify.success(t('chat.exportSuccess'));
-                }}
+                onClick={() =>
+                  exportConversations('chat', [
+                    {
+                      messages,
+                      lastUpdatedAt: Date.now(),
+                      lastModel: messages.at(-1)?.model ?? '',
+                    },
+                  ])
+                }
               >
                 {t('chat.exportThis')}
               </MenuItem>

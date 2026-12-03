@@ -109,6 +109,11 @@ export function ActionRow({
   );
 }
 
+/** 设置页顶部的一段说明。 */
+export function PageIntro({ children }: { children: ReactNode }) {
+  return <p className="px-1 text-label leading-relaxed text-muted-foreground">{children}</p>;
+}
+
 export function EmptyRow({ children }: { children: ReactNode }) {
   return <div className={`px-3 py-3 text-label text-muted-foreground ${rowLine}`}>{children}</div>;
 }

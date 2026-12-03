@@ -1,10 +1,9 @@
-import { Button, GlassGroup, ScrollEdge } from '@ddrl/ui';
-import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Group, NavRow } from './components/list';
 
-import { useChatLayout, useMinWidth } from '../../shell/layout';
+import BarHeader from '../../shell/BarHeader';
+import { useSplitSettings } from '../../shell/layout';
 import { useShellNav } from '../../shell/ChatRoot';
 import type { SettingsPage } from '../../shell/nav';
 import GeneralSetting from './components/general';
@@ -32,29 +31,10 @@ function PageBody({ page }: { page: SettingsPage }) {
   return <CustomLink />;
 }
 
-function BarHeader({ title, onBack }: { title: string; onBack?: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <header className="sticky top-0 z-10 flex h-(--bar-h) shrink-0 items-center gap-2.5 px-3">
-      <ScrollEdge edge="top" className="z-0" />
-      {onBack ? (
-        <GlassGroup className="relative">
-          <Button variant="glass" size="icon" aria-label={t('chat.backToChat')} onClick={onBack}>
-            <ChevronLeft className="size-5" />
-          </Button>
-        </GlassGroup>
-      ) : null}
-      <h1 className="relative min-w-0 truncate text-title font-semibold">{title}</h1>
-    </header>
-  );
-}
-
 const SettingsPageView: React.FC = () => {
   const { t } = useTranslation();
   const { view, push, back } = useShellNav();
-  const layout = useChatLayout();
-  const wide = useMinWidth(800);
-  const split = layout === 'desktop' && wide;
+  const split = useSplitSettings();
   const page: SettingsPage = view.name === 'detail' ? view.page : 'general';
   const pageTitle = t(PAGES.find((item) => item.id === page)?.label ?? 'chat.settingsTitle');
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, GlassSurface, usePresence } from '@ddrl/ui';
+import { Button, GlassGroup, usePresence } from '@ddrl/ui';
 import {
   ArrowDown,
   ArrowUp,
@@ -15,7 +15,6 @@ import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/pris
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
-import { hostnameOf } from './PageRefCard';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
 
@@ -28,6 +27,7 @@ import { dropLastAssistantTurn } from '../../../utils/chatTurn';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
+import { hostnameOf } from '../../../utils/url';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
@@ -166,7 +166,7 @@ const MarkdownBody = React.memo(function MarkdownBody({
                   aria-label={t('chat.copyCode')}
                   onClick={() => void copyWithNotice(childrenString)}
                 >
-                  <Copy className="size-3.5" />
+                  <Copy className="size-4" />
                 </Button>
                 <Highlighter
                   PreTag="div"
@@ -432,7 +432,7 @@ const ChatContent: React.FC = () => {
                 <div className="mb-1 text-xs font-semibold text-muted-foreground">{model}</div>
               ) : null}
               {waiting && parts.length === 0 ? (
-                <span className="inline-block size-2 animate-pulse rounded-full bg-foreground/50" />
+                <span className="inline-block size-2 animate-pulse rounded-full bg-muted-foreground" />
               ) : null}
               {parts.map((part, partIndex) =>
                 part.type === 'work' ? (
@@ -445,66 +445,66 @@ const ChatContent: React.FC = () => {
                   <MarkdownBody key={partIndex} content={part.text} isDarkMode={isDarkMode} />
                 )
               )}
-              <div className="mt-1 flex flex-wrap items-center gap-1">
-                {block.copyText ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t('chat.copyMessage')}
-                    onClick={() => void copyWithNotice(block.copyText)}
-                  >
-                    <Copy className="size-4" />
-                  </Button>
-                ) : null}
-                {isLast && responseStatus === 'end' ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t('chat.regenerate')}
-                    onClick={() => void reGenerator()}
-                  >
-                    <RefreshCw className="size-4" />
-                  </Button>
-                ) : null}
-                {block.usages.length ? (
-                  <UsageInfo usages={block.usages} createdAt={block.createdAt} />
-                ) : null}
-              </div>
+              {turnLive ? null : (
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                  {block.copyText ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('chat.copyMessage')}
+                      onClick={() => void copyWithNotice(block.copyText)}
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                  ) : null}
+                  {isLast ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('chat.regenerate')}
+                      onClick={() => void reGenerator()}
+                    >
+                      <RefreshCw className="size-4" />
+                    </Button>
+                  ) : null}
+                  {block.usages.length ? (
+                    <UsageInfo usages={block.usages} createdAt={block.createdAt} />
+                  ) : null}
+                </div>
+              )}
             </article>
           );
         })}
       </div>
       {jumpButtons.mounted ? (
         <div
-          className="glass-pop-in absolute right-4 bottom-[calc(var(--composer-h,160px)+12px)] z-30 flex items-center gap-2"
+          className="glass-pop-in absolute right-4 bottom-[calc(var(--composer-h,160px)+12px)] z-30"
           data-closing={jumpButtons.closing ? '' : undefined}
         >
-          <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
-            <button
-              type="button"
-              className="flex size-full items-center justify-center rounded-full outline-none"
+          <GlassGroup>
+            <Button
+              variant="glass"
+              size="icon"
               aria-label={t('chat.scrollToTop')}
               onClick={() => {
                 followTailRef.current = false;
                 scrollToHead();
               }}
             >
-              <ArrowUp className="size-4" />
-            </button>
-          </GlassSurface>
-          <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
-            <button
-              type="button"
-              className="flex size-full items-center justify-center rounded-full outline-none"
+              <ArrowUp className="size-5" />
+            </Button>
+            <Button
+              variant="glass"
+              size="icon"
               aria-label={t('chat.scrollToBottom')}
               onClick={() => {
                 followTailRef.current = true;
                 scrollToTail();
               }}
             >
-              <ArrowDown className="size-4" />
-            </button>
-          </GlassSurface>
+              <ArrowDown className="size-5" />
+            </Button>
+          </GlassGroup>
         </div>
       ) : null}
     </div>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Card, Collapsible, ConfirmDialog, Input } from '@ddrl/ui';
+import { Card, Collapsible, ConfirmDialog, Field, Input } from '@ddrl/ui';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { storageGet, storageSet } from '../../../host';
 import { DEFAULT_OLLAMA_URL } from '../../../constants/command';
+import { parseHttpUrl } from '../../../utils/url';
 import type { OllamaModelParams } from '../../../hooks/useOllama';
 import { ActionRow, Group } from './list';
 
@@ -22,8 +23,6 @@ const ADVANCED: ParamKey[] = [
   'repeat_penalty',
   'seed',
 ];
-
-const URL_PATTERN = /^https?:\/\/\S+$/i;
 
 function readParam(params: Params, key: ParamKey): string {
   const value =
@@ -82,7 +81,8 @@ function ParamRow({
         value={draft}
         inputMode={wide ? undefined : 'decimal'}
         placeholder="—"
-        className={`h-8 shrink-0 rounded-control px-2.5 text-right ${wide ? 'w-32' : 'w-24'}`}
+        size="sm"
+        className={`shrink-0 text-right ${wide ? 'w-32' : 'w-24'}`}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => {
           if (draft !== value) onCommit(draft);
@@ -121,7 +121,7 @@ const OllamaSetting: React.FC = () => {
 
   const saveUrl = async (next: string) => {
     const value = next.trim();
-    if (!URL_PATTERN.test(value)) {
+    if (!parseHttpUrl(value)) {
       setUrlError(t('ollamaSetting.urlInvalid'));
       return;
     }
@@ -167,23 +167,22 @@ const OllamaSetting: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <Group
-        label={t('ollamaSetting.baseSetting')}
-        note={urlError ? <span className="text-danger">{urlError}</span> : null}
-      >
+      <Group label={t('ollamaSetting.baseSetting')}>
         <div className="border-b border-line px-3 py-2.5 last:border-0">
-          <Input
-            aria-label={t('ollamaSetting.urlLabel')}
-            value={url}
-            spellCheck={false}
-            autoComplete="off"
-            placeholder={DEFAULT_OLLAMA_URL}
-            onChange={(event) => setUrl(event.target.value)}
-            onBlur={() => void saveUrl(url)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur();
-            }}
-          />
+          <Field error={urlError || undefined}>
+            <Input
+              aria-label={t('ollamaSetting.urlLabel')}
+              value={url}
+              spellCheck={false}
+              autoComplete="off"
+              placeholder={DEFAULT_OLLAMA_URL}
+              onChange={(event) => setUrl(event.target.value)}
+              onBlur={() => void saveUrl(url)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+              }}
+            />
+          </Field>
         </div>
         {savedUrl && savedUrl !== DEFAULT_OLLAMA_URL ? (
           <ActionRow
@@ -224,12 +223,13 @@ const OllamaSetting: React.FC = () => {
         ))}
       </Group>
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden px-3">
         <Collapsible
-          triggerClassName="rounded-none px-3"
+          variant="inset"
+          panelClassName="-mx-3 pl-0"
           title={<span className="text-body">{t('ollamaSetting.moreParams')}</span>}
         >
-          <div className="-ml-6 w-[calc(100%+1.5rem)] pb-1">
+          <div className="pb-1">
             {ADVANCED.map((key) => (
               <ParamRow
                 key={key}

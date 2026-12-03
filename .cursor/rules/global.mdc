@@ -6,3 +6,74 @@ alwaysApply: true
 # 全局约定
 
 不启用浏览器验证，不使用任何相关工具。
+
+## 工作原则
+
+- 目标是体验高度一致、简单轻量，代码同样简洁。新增之前先找现有组件、token、工具函数复用；找不到合适的再抽到共享位置，不在调用处另写一份。
+- 同一件事只有一种做法。发现两处写法不一致时，统一成一种并删掉另一种，不保留兼容分支。
+- 顺手删掉改动范围内未使用的代码、导出、依赖和翻译 key。只为测试存在、或只做转导出的代码也算冗余。
+- 用户可见的改动要同时检查视觉、动画、交互、文案四方面是否与现有界面一致。
+
+## 视觉 token（`packages/ui/src/styles/globals.css`）
+
+- 圆角：`rounded-xs / control / card / sheet / bubble / full`。控件和列表行用 control，卡片和气泡用 card。玻璃容器的圆角从 `GLASS_RADIUS` 取。不写 `rounded-lg/xl` 或 `rounded-[...]`。
+- 字号：`text-micro / xs / label / sm / body / title`。标题统一用 `text-title`。不写 `text-base/lg` 或 `text-[Npx]`。
+- 填充：`bg-fill / fill-hover / fill-pressed`；发丝线用 `border-line`；中性圆点用 `bg-muted-foreground`；遮罩用 `bg-scrim / scrim-strong / scrim-stronger`。不写 `bg-foreground/N` 或 `bg-black/N`。
+- 状态色：`brand / success / warning / danger`，以及对应的 `-soft`。失败和删除一律用 danger；`destructive` 只是 Button 的 variant 名。
+- 图标：`icon-sm` 按钮里的图标用 `size-4`，`icon` 按钮里用 `size-5`。
+- 改完运行 `pnpm lint:style`，它会拦截上面这些写法。
+
+## 动画
+
+- 时长只有三档：150 / 220 / 380ms。CSS 里用 `var(--duration-fast/base/slow)`，JS 里用 `MOTION_MS`，Tailwind 类只用 `duration-150/220/380`。退场一律用 fast 档。
+- 浮层和卡片的进出场统一用 `glass-pop-in`，配合 `usePresence` / `usePresentValue` 设置 `data-closing`，内容消失时也要有退场动画。
+- 按压反馈交给 `Button` / `Chip` 自带的效果，不另写 `active:scale-*`。
+
+## 复用组件
+
+- 来自 `@ddrl/ui`：
+  - `Button`：浮动的图标按钮放进 `GlassGroup`，配 `variant="glass"`。
+  - `Chip`：药丸、快捷项、可切换的预设；可切换的用 `aria-pressed`。
+  - `Collapsible`：放在 `px-3` 卡片里时用 `variant="inset"`。
+  - `Card`、`Menu` / `MenuItem`（单选项用 `checked`）、`Popover`、`Sheet`、`ConfirmDialog`、`Tooltip`、`Segmented`、`Alert`。
+  - 表单：布尔项用 `Switch` / `SwitchRow`；报错和说明放进 `Field`；小号输入框用 `Input size="sm"`；装着标签的输入框用 `InputBox`。
+- 设置页（`pages/setting/components`）：
+  - 布局：`Group` / `Row` / `NavRow` / `ActionRow` / `EmptyRow` / `PageIntro`，页面根节点用 `space-y-5`。
+  - 新增、编辑弹层用 `EditSheet` 加 `useSheetDraft`。
+  - 二级页面的顶栏用 `shell/BarHeader`。
+- 聊天：
+  - 思考、联网、工具这些过程步骤统一由 `WorkGroup` 展示。
+  - 缩略图上的移除按钮用 `ThumbRemoveButton`。
+  - 复制统一调用 `copyWithNotice`。
+
+## 交互与反馈
+
+- 删除或覆盖一组内容（对话、分类、服务、恢复默认）要先弹 `ConfirmDialog`；编辑弹层里删除单条内容不需要确认。
+- 只有结果在界面上看不出来时才弹 toast，比如复制、导入、导出。保存、删除这类结果可见的操作不弹。自动保存的文本区用行内的"已保存"。
+- 进行中的回答不显示复制、重新生成、用量这些收尾操作。
+- 读屏标签写动作（"复制代码"），toast 写结果（"已复制"），两者不共用同一个 key。
+
+## 文案与 i18n
+
+- 七种语言（zh / en / ja / ko / es / fr / ru）同步增删 key，`locales.test` 会校验 key 和插值变量是否一致。不保留没有引用的 key。
+- 中文用书面但平实的说法，比如"无法连接""无法读取"，不用"连不上""没读到"。统一用"添加""导入""快捷入口""token"。括号用全角；空状态的短句不加句号。
+- 读屏标签也走 i18n，不硬编码文字。
+
+## 工程
+
+- 共享工具函数：
+  - 网址：`utils/url`（`parseHttpUrl`、`hostnameOf`、`isLoopbackHost`）。
+  - 快捷入口：`utils/links`（`parseLinks`）。
+  - 历史文件：`utils/filesHelper`（`exportConversations`、`importConversations`）。
+  - 历史保存：唯一入口是 `storeCurrentMessages`。
+  - MCP 设置：写存储加派发用 `mcpSlice` 里的 `save*` 函数。
+- reducer 保持纯函数，副作用放进 thunk 或调用方。
+- 不要从组件文件导出工具函数，也不要建只做转导出的文件。
+- chat 和 ui 两个包开了 `noUnusedLocals` 和 `noUnusedParameters`，提交前保证编译通过。
+- 测试放在 `packages/chat/test/*.test.ts`，会被自动发现。
+- 收尾检查：
+  - `pnpm --filter @ddrl/chat compile`
+  - `pnpm --filter @ddrl/chat test`
+  - `pnpm --filter chrome compile`
+  - `pnpm lint:style`
+  - prettier（不要格式化 `pnpm-lock.yaml`）

@@ -122,11 +122,12 @@ const McpSetting: React.FC = () => {
           return (
             <div key={server.name} className="relative border-b border-line px-3 last:border-0">
               <Collapsible
-                triggerClassName="-mx-3 h-12 w-[calc(100%+1.5rem)] rounded-none py-0 pr-16 pl-3"
+                variant="inset"
+                triggerClassName="h-12 py-0 pr-20"
                 title={
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-foreground/25'}`}
+                      className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-muted-foreground'}`}
                     />
                     <span className="truncate text-body">{server.name}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
@@ -162,6 +163,7 @@ const McpSetting: React.FC = () => {
               </Collapsible>
               <div className="absolute top-0 right-3 flex h-12 items-center">
                 <Switch
+                  size="sm"
                   aria-label={t('mcpSetting.serverToggle', { name: server.name })}
                   checked={server.enabled}
                   onCheckedChange={(checked) => toggleServer(server.name, checked)}
@@ -223,7 +225,7 @@ const McpSetting: React.FC = () => {
 
       <Card className="overflow-hidden px-3">
         <Collapsible
-          triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
+          variant="inset"
           title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}
         >
           <div className="pb-3">

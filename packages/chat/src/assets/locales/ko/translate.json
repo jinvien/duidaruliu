@@ -103,14 +103,7 @@
     "send": "보내기",
     "noHistory": "아직 대화가 없습니다",
     "activity": {
-      "thinkingRunning": "생각 중",
-      "thinkingDone": "생각 완료",
-      "searchRunning": "웹 검색 중",
-      "searchDone": "웹 검색 완료",
       "searchResults": "결과 {{count}}개",
-      "toolRunning": "{{name}} 실행 중",
-      "toolDone": "{{name}} 실행 완료",
-      "toolFailed": "{{name}} 실패",
       "copyOutput": "결과 복사",
       "working": "처리 중",
       "workDone": "{{count}}단계 완료"

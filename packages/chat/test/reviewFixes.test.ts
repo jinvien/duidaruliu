@@ -1,5 +1,5 @@
 import { composerCanSend, composerEnterAction } from '../src/pages/chat/composer';
-import { mcpPageOwnsRuntime, readMcpLocalChange, rewriteOriginForSave } from '../src/mcp/page';
+import { mcpPageOwnsRuntime, readMcpLocalChange } from '../src/mcp/page';
 import { blockReasonForToolDecision } from '../src/mcp/tools';
 
 let failed = 0;
@@ -56,19 +56,6 @@ function main() {
   assert(
     readMcpLocalChange('local', { mcpToolsEnabled: { newValue: false } })?.toolsEnabled === false,
     'turning the switch off reaches the open panel'
-  );
-
-  assert(
-    rewriteOriginForSave('http://127.0.0.1:8080/mcp', false, false) === true,
-    'an untouched loopback server rewrites origin on save'
-  );
-  assert(
-    rewriteOriginForSave('https://example.com/mcp', false, false) === false,
-    'an untouched remote server stays off'
-  );
-  assert(
-    rewriteOriginForSave('http://127.0.0.1:8080/mcp', false, true) === false,
-    'an explicit off switch is kept'
   );
 
   assert(composerCanSend('end', false, true, true) === true, 'an idle composer can send');

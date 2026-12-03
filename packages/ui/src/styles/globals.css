@@ -45,15 +45,10 @@
   --danger-soft: rgba(224, 38, 43, 0.12);
   /* 对话区卡片的 hover。不透明，避免贴在蓝色气泡上时把底色透出来。 */
   --fill-solid-hover: color-mix(in oklab, var(--foreground) 7%, var(--background));
-  /* 动效三档与层级。 */
+  /* 动效三档。 */
   --duration-fast: 150ms;
   --duration-base: 220ms;
   --duration-slow: 380ms;
-  --z-header: 20;
-  --z-float: 30;
-  --z-overlay: 40;
-  --z-popup: 50;
-  --z-veil: 60;
   /* 顶栏 56px，顶部玻璃渐隐 72px，会超出顶栏 16px。正文要落在渐隐之下，再留一段空隙。 */
   --bar-h: 3.5rem;
   --edge-h: 4.5rem;
@@ -126,6 +121,10 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  /* 遮罩：弹层背后的暗幕，以及压在图片上的小按钮。 */
+  --color-scrim: rgb(0 0 0 / 0.25);
+  --color-scrim-strong: rgb(0 0 0 / 0.55);
+  --color-scrim-stronger: rgb(0 0 0 / 0.75);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

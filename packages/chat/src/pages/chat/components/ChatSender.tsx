@@ -22,7 +22,7 @@ import {
   usePresence,
   usePresentValue,
 } from '@ddrl/ui';
-import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, X, Zap } from 'lucide-react';
+import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { agentIsStreaming, getAgentActivity, subscribeAgentActivity } from '../../../agent/runtime';
@@ -61,6 +61,7 @@ import {
   toSuggestionOptions,
 } from '../../../utils/quickCommand';
 
+import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
 import ModelPicker from './ModelPicker';
 import ModelStatusCard from './ModelStatusCard';
 import ToolApprovalCard from './ToolApproval';
@@ -338,16 +339,11 @@ const ChatSender: React.FC = () => {
           {pendingImages.map((image) => (
             <div key={image.id} className="relative size-14 overflow-hidden rounded-control">
               <img src={image.dataUrl} alt="" className="size-full object-cover" />
-              <button
-                type="button"
-                className="absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75"
-                aria-label={t('chat.removeImage')}
+              <ThumbRemoveButton
                 onClick={() =>
                   setPendingImages((current) => current.filter((item) => item.id !== image.id))
                 }
-              >
-                <X className="size-3" />
-              </button>
+              />
             </div>
           ))}
         </div>

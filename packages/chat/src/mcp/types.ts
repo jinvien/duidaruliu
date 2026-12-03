@@ -1,3 +1,5 @@
+import { isLoopbackHost, parseHttpUrl } from '../utils/url';
+
 export type McpHeader = {
   name: string;
   value: string;
@@ -19,12 +21,8 @@ export type McpServerRecord = {
 export const DEFAULT_MCP_TIMEOUT_SECONDS = 30;
 
 export function mcpOriginRewriteDefault(url: string): boolean {
-  try {
-    const hostname = new URL(url).hostname;
-    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
-  } catch {
-    return false;
-  }
+  const parsed = parseHttpUrl(url);
+  return parsed ? isLoopbackHost(parsed.hostname) : false;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

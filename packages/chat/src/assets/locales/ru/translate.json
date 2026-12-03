@@ -103,14 +103,7 @@
     "send": "Отправить",
     "noHistory": "Пока нет разговоров",
     "activity": {
-      "thinkingRunning": "Размышление",
-      "thinkingDone": "Размышление завершено",
-      "searchRunning": "Поиск в интернете",
-      "searchDone": "Поиск завершён",
       "searchResults": "{{count}} результатов",
-      "toolRunning": "Вызов {{name}}",
-      "toolDone": "{{name}} вызван",
-      "toolFailed": "{{name}} завершился ошибкой",
       "copyOutput": "Копировать результат",
       "working": "Выполняется",
       "workDone": "Готово · шагов: {{count}}"

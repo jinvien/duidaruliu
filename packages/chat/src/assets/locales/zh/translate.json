@@ -119,14 +119,7 @@
     "send": "发送",
     "noHistory": "还没有对话记录",
     "activity": {
-      "thinkingRunning": "正在思考",
-      "thinkingDone": "已思考",
-      "searchRunning": "正在联网搜索",
-      "searchDone": "已联网搜索",
       "searchResults": "{{count}} 条结果",
-      "toolRunning": "正在调用 {{name}}",
-      "toolDone": "已调用 {{name}}",
-      "toolFailed": "{{name}} 调用失败",
       "copyOutput": "复制结果",
       "working": "处理中",
       "workDone": "已完成 {{count}} 步"

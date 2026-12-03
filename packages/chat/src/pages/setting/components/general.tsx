@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Segmented, Select, notify } from '@ddrl/ui';
 import { Download, Upload } from 'lucide-react';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
@@ -20,7 +19,7 @@ import {
   type ThemePreference,
 } from '../../../store/appSlice';
 import { initializeConversations } from '../../../store/historySlice';
-import { exportJsonArrayToFile, uploadHistoryMessages } from '../../../utils/filesHelper';
+import { exportConversations, importConversations } from '../../../utils/filesHelper';
 import { ActionRow, Group, Row } from './list';
 
 const LANGS = [
@@ -150,14 +149,15 @@ const GeneralSetting: React.FC = () => {
               notify.error(t('chat.fileExtFailed'));
               return;
             }
-            uploadHistoryMessages({
-              file,
-              onSuccess: () => {
+            void importConversations(file).then((result) => {
+              if (result === 'ok') {
                 notify.success(t('chat.uploadSuccess'));
                 dispatch(initializeConversations());
-              },
-              onError: () => notify.error(t('chat.fileExtFailed')),
-              onValidFailed: () => notify.error(t('chat.chatHistoryFailed')),
+              } else {
+                notify.error(
+                  t(result === 'invalid' ? 'chat.chatHistoryFailed' : 'chat.fileExtFailed')
+                );
+              }
             });
           }}
         />
@@ -166,13 +166,7 @@ const GeneralSetting: React.FC = () => {
         </ActionRow>
         <ActionRow
           icon={<Download className="size-4" />}
-          onClick={() => {
-            exportJsonArrayToFile(
-              conversations,
-              `ddrl_history_${dayjs().format('YYYY_MM_DD')}.json`
-            );
-            notify.success(t('chat.exportSuccess'));
-          }}
+          onClick={() => exportConversations('history', conversations)}
         >
           {t('chat.exportConversation')}
         </ActionRow>

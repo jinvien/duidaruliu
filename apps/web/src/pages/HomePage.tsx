@@ -15,6 +15,7 @@ import {
 } from 'tdesign-icons-react';
 
 import { Badge, Button } from '@ddrl/ui';
+import { isLoopbackHostname } from '../dev/loopback';
 
 import LogoIcon from '/logo.svg';
 import pkg from '../../../chrome/package.json';
@@ -52,7 +53,7 @@ export default function HomePage() {
               <LogoGithubIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="hidden sm:inline">Github</span>
             </Button>
-            {['localhost', '127.0.0.1', '::1'].includes(window.location.hostname) ? (
+            {isLoopbackHostname(window.location.hostname) ? (
               <Button
                 size="sm"
                 className="p-1 sm:p-2 sm:mr-2"

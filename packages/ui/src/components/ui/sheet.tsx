@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { GLASS_RADIUS } from '../../lib/tokens';
 import { cn } from '../../lib/utils';
 import { GlassSurface } from '../glass/GlassSurface';
+import { Button } from './button';
 
 function Sheet({
   open,
@@ -53,7 +54,7 @@ function Sheet({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop
-          className={cn('fade-backdrop fixed inset-0 z-40', dim ? 'bg-black/25' : 'bg-transparent')}
+          className={cn('fade-backdrop fixed inset-0 z-40', dim ? 'bg-scrim' : 'bg-transparent')}
         />
         <DialogPrimitive.Popup
           data-side={side}
@@ -110,7 +111,13 @@ function SheetBody({
           </div>
           <DialogPrimitive.Close
             aria-label={closeLabel}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-hover text-muted-foreground outline-none transition-[background-color,color,scale] duration-150 hover:bg-fill-pressed hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[0.92]"
+            render={
+              <Button
+                variant="secondary"
+                size="icon-sm"
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+              />
+            }
           >
             <X className="size-4" />
           </DialogPrimitive.Close>

@@ -26,7 +26,7 @@ function ConfirmDialog({
   return (
     <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Backdrop className="fade-backdrop fixed inset-0 z-40 bg-black/25" />
+        <AlertDialogPrimitive.Backdrop className="fade-backdrop fixed inset-0 z-40 bg-scrim" />
         <AlertDialogPrimitive.Popup className="glass-pop fixed top-1/2 left-1/2 z-50 w-[min(340px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 outline-none">
           <GlassSurface
             radius={GLASS_RADIUS.dialog}

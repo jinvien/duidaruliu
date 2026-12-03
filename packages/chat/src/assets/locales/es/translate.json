@@ -103,14 +103,7 @@
     "send": "Enviar",
     "noHistory": "Aún no hay conversaciones",
     "activity": {
-      "thinkingRunning": "Pensando",
-      "thinkingDone": "Pensamiento",
-      "searchRunning": "Buscando en la web",
-      "searchDone": "Búsqueda completada",
       "searchResults": "{{count}} resultados",
-      "toolRunning": "Llamando a {{name}}",
-      "toolDone": "{{name}} llamado",
-      "toolFailed": "{{name}} falló",
       "copyOutput": "Copiar salida",
       "working": "Trabajando",
       "workDone": "Listo · {{count}} pasos"

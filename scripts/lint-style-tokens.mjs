@@ -32,6 +32,14 @@ const RULES = [
     message: 'bg-foreground/N (4-14) 不允许：用 bg-fill / bg-fill-hover / bg-fill-pressed',
   },
   {
+    pattern: /\bbg-foreground\/\d+\b/,
+    message: 'bg-foreground/N 不允许：填充用 bg-fill 阶梯，中性圆点用 bg-muted-foreground',
+  },
+  {
+    pattern: /\bbg-black\/\d+\b/,
+    message: 'bg-black/N 不允许：用 bg-scrim / bg-scrim-strong / bg-scrim-stronger',
+  },
+  {
     pattern: /border-foreground\/\d+\b/,
     message: 'border-foreground/N 不允许：用 border-line',
   },

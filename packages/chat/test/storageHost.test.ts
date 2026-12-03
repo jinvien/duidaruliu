@@ -23,7 +23,7 @@ function assert(condition: unknown, message: string): asserts condition {
 async function main() {
   const { createMemoryStorage, installChatHost } = await import('../src/host');
   const { seedStorageDefaults } = await import('../src/storage/seed');
-  const { initializeConversations, storeCurrentMessagesFunc } =
+  const { initializeConversations, storeCurrentMessages } =
     await import('../src/store/historySlice');
   const { default: store } = await import('../src/store');
   const storage = createMemoryStorage();
@@ -47,7 +47,7 @@ async function main() {
   );
 
   const messages: Message[] = [{ role: 'user', content: '记住这句', createdAt: 10 }];
-  const saved = await storeCurrentMessagesFunc(messages);
+  const saved = (await store.dispatch(storeCurrentMessages(messages))).payload;
   assert(saved?.length === 1, 'history write returns the stored list');
   assert(
     seen.some((item) => item.startsWith('local:historyConversations')),
