@@ -25,7 +25,7 @@ const ToolApprovalCard: React.FC = () => {
       data-closing={closing ? '' : undefined}
     >
       <GlassSurface
-        radius={GLASS_RADIUS.dialog}
+        radius={GLASS_RADIUS.float}
         refraction="always"
         variant="regular"
         pad={12}

@@ -7,8 +7,6 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.75rem;
-  --radius-xs: 6px;
   --background: oklch(0.985 0.002 260);
   --foreground: oklch(0.18 0.01 260);
   --card: oklch(1 0 0);
@@ -43,8 +41,6 @@
   --warning-soft: rgba(217, 119, 6, 0.14);
   --danger: #e0262b;
   --danger-soft: rgba(224, 38, 43, 0.12);
-  /* 对话区卡片的 hover。不透明，避免贴在蓝色气泡上时把底色透出来。 */
-  --fill-solid-hover: color-mix(in oklab, var(--foreground) 7%, var(--background));
   /* 动效三档。 */
   --duration-fast: 150ms;
   --duration-base: 220ms;
@@ -91,14 +87,20 @@
   color-scheme: dark;
 }
 
-@theme inline {
-  /* 圆角只有这几档。清掉 Tailwind 自带的 sm/md/lg/xl，避免混用。 */
+/* 圆角只有这几档，清掉 Tailwind 自带的 sm/md/lg/xl。不用 inline，CSS 里才能 var() 引用。
+   玻璃容器的档位在 GLASS_RADIUS，数值和这里是同一套。 */
+@theme {
   --radius-*: initial;
-  --radius-xs: 6px;
-  --radius-control: var(--radius); /* 控件、列表行 12px */
-  --radius-card: calc(var(--radius) + 4px); /* 卡片、气泡 16px */
-  --radius-sheet: 1.75rem; /* 整屏浮层 28px */
-  --radius-bubble: 2rem; /* 带页面卡片的用户气泡 32px */
+  --radius-xs: 6px; /* 行内代码 */
+  --radius-control: 12px; /* 输入框、菜单项、工具提示、缩略图 */
+  --radius-media: 16px; /* 正文里的大图 */
+  --radius-bubble: 20px; /* 提示、用户气泡：单行高度的一半，一行时是胶囊 */
+  --radius-card: 24px; /* 卡片、设置分组、代码块、表格、通知 */
+  --radius-float: 28px; /* 输入区上方的附件卡，和输入区一致 */
+  --radius-sheet: 28px; /* 整屏弹层 */
+}
+
+@theme inline {
   /* 字号：text-xs/sm 之外补充语义档，界面不再写任意 px。 */
   --text-micro: 0.6875rem; /* 11px */
   --text-label: 0.8125rem; /* 13px */
@@ -111,7 +113,6 @@
   --color-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
   --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
   --color-fill-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
-  --color-fill-solid-hover: var(--fill-solid-hover);
   --color-line: color-mix(in srgb, var(--foreground) 8%, transparent);
   /* 品牌与状态色。 */
   --color-brand: var(--accent-blue);
@@ -855,7 +856,7 @@
   }
   .markdown img {
     max-width: 100%;
-    border-radius: var(--radius);
+    border-radius: var(--radius-media);
   }
   .markdown a {
     color: var(--accent-blue);
@@ -873,7 +874,7 @@
     overflow: hidden;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 4px);
+    border-radius: var(--radius-card);
     background: transparent;
   }
   .markdown pre code {
@@ -909,7 +910,7 @@
     margin: 0.65em 0;
     overflow: auto;
     border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 4px);
+    border-radius: var(--radius-card);
   }
   .markdown .markdown-table table {
     margin: 0;
@@ -941,18 +942,9 @@
     color: var(--foreground) !important;
     border: 1px solid color-mix(in srgb, white 45%, transparent) !important;
     backdrop-filter: blur(18px) saturate(1.4);
-    border-radius: calc(var(--radius) + 4px) !important;
+    border-radius: var(--radius-card) !important;
   }
   .dark [data-sonner-toast] {
     border-color: rgba(255, 255, 255, 0.12) !important;
-  }
-
-  /* 当前网页条贴在蓝色气泡上，底色和 hover 都用不透明色，避免把蓝色透出来。 */
-  .user-page-card {
-    background-color: var(--background);
-    border-color: color-mix(in oklab, var(--foreground) 12%, var(--background));
-  }
-  .user-page-card:hover {
-    background-color: var(--fill-solid-hover);
   }
 }

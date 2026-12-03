@@ -2,7 +2,7 @@ import { parseHTML } from 'linkedom';
 
 import { extractPage, MAX_PAGE_CHARS } from '../src/page/extract';
 import { formatPageForModel } from '../src/page/format';
-import { listPageImageUrls } from '../src/page/images';
+import { listPageImageUrls, pageImageDataUrl } from '../src/page/images';
 import { normalizeStoredMessage } from '../src/utils/chatImage';
 import { estimateTokens } from '../src/page/tokens';
 
@@ -165,6 +165,24 @@ function testImageUrls() {
   assert(
     urls[0] === 'https://x.com/1.png' && urls[1] === 'http://x.com/2.jpg',
     'keeps document order'
+  );
+
+  const images = [{ url: 'https://x.com/a%20b.png', dataUrl: 'data:image/png;base64,QQ==' }];
+  assert(
+    pageImageDataUrl(images, 'https://x.com/a%20b.png') === images[0].dataUrl,
+    'matches the stored url'
+  );
+  assert(
+    pageImageDataUrl(images, 'https://x.com/a b.png') === images[0].dataUrl,
+    'matches a decoded url'
+  );
+  assert(
+    pageImageDataUrl([{ url: 'https://x.com/a.png' }], 'https://x.com/a.png') === undefined,
+    'skips images without data'
+  );
+  assert(
+    pageImageDataUrl(images, 'https://x.com/missing.png') === undefined,
+    'misses unknown urls'
   );
 }
 

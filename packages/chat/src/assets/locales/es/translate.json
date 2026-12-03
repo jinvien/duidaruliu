@@ -49,6 +49,7 @@
       "remove": "Quitar la referencia de página",
       "preview": "Vista previa",
       "previewTitle": "Vista previa del contenido",
+      "openOriginal": "Abrir original",
       "tokens": "Aprox. {{count}} tokens",
       "overContext": "Supera la ventana de contexto ({{limit}} tokens); el modelo puede no ver el texto completo",
       "truncated": "Contenido demasiado largo, truncado",

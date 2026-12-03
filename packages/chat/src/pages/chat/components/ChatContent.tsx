@@ -1,20 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, GlassGroup, usePresence } from '@ddrl/ui';
-import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  FileText,
-  Image as ImageIcon,
-  MessageCircle,
-  RefreshCw,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
+import SentPageRef from './SentPageRef';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
 
@@ -27,7 +20,6 @@ import { dropLastAssistantTurn } from '../../../utils/chatTurn';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
-import { hostnameOf } from '../../../utils/url';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
@@ -115,7 +107,7 @@ const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
     <img
       src={src}
       alt=""
-      className="max-h-40 max-w-full rounded-control"
+      className="max-h-40 max-w-full rounded-media"
       onError={() => setVisible(false)}
     />
   );
@@ -521,34 +513,9 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
           ))}
         </div>
       ) : null}
-      {page ? (
-        <div className="flex w-fit max-w-[85%] min-w-0 flex-col rounded-bubble bg-brand p-1 text-sm leading-relaxed text-white [corner-shape:squircle]">
-          <a
-            href={page.url}
-            target="_blank"
-            rel="noreferrer"
-            className="user-page-card flex w-full min-w-0 items-center gap-2.5 rounded-sheet border py-1.5 pr-3.5 pl-2.5 text-foreground shadow-card transition-colors duration-150 [corner-shape:squircle]"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
-              <FileText className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{page.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {hostnameOf(page.url)}
-              </span>
-            </span>
-            {page.images?.length ? (
-              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                <ImageIcon className="size-3.5" />
-                {page.images.length}
-              </span>
-            ) : null}
-          </a>
-          {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
-        </div>
-      ) : text ? (
-        <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
+      {page ? <SentPageRef page={page} /> : null}
+      {text ? (
+        <div className="max-w-[85%] rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}

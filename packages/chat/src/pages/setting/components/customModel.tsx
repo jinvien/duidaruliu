@@ -316,7 +316,7 @@ const ServiceDialog: React.FC<{
         {form.watch('webSearch') ? (
           <p className="-mt-2 text-xs text-muted-foreground">{t('customModel.webSearchExtra')}</p>
         ) : null}
-        <Card className="overflow-hidden px-3">
+        <Card className="px-3">
           <Collapsible
             variant="inset"
             title={

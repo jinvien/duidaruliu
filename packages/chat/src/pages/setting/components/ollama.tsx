@@ -223,7 +223,7 @@ const OllamaSetting: React.FC = () => {
         ))}
       </Group>
 
-      <Card className="overflow-hidden px-3">
+      <Card className="px-3">
         <Collapsible
           variant="inset"
           panelClassName="-mx-3 pl-0"

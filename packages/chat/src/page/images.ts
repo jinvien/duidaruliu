@@ -14,6 +14,29 @@ export const APPROX_IMAGE_TOKENS = 1000;
 /** extract.ts 输出的图片 Markdown：alt 里没有方括号，url 里的括号和空白已转义。 */
 export const IMAGE_MARKDOWN = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 
+/** 同一地址在正文和解析结果里可能一个是百分号编码、一个已解码。 */
+function urlForms(url: string): string[] {
+  const forms = [url];
+  try {
+    const decoded = decodeURI(url);
+    if (decoded !== url) forms.push(decoded);
+  } catch {
+    // 百分号不完整时只保留原串。
+  }
+  return forms;
+}
+
+/** 按正文里的图片地址找回已经下载的 data URL。编码和解码后的地址都认。 */
+export function pageImageDataUrl(images: PageImage[] | undefined, src: string): string | undefined {
+  if (!images?.length) return undefined;
+  const wanted = new Set(urlForms(src));
+  for (const image of images) {
+    if (!image.dataUrl) continue;
+    if (urlForms(image.url).some((form) => wanted.has(form))) return image.dataUrl;
+  }
+  return undefined;
+}
+
 /** 正文里出现的图片地址，去重后按出现顺序返回。只保留 http(s)。 */
 export function listPageImageUrls(content: string): string[] {
   const seen = new Set<string>();

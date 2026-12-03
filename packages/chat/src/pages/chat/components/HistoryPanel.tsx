@@ -172,7 +172,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                   <div
                     key={index}
                     aria-current={viewing ? 'true' : undefined}
-                    className={`group flex items-center gap-1 rounded-control pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
+                    className={`group flex items-center gap-1 rounded-(--inner-radius) pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
                       viewing ? 'bg-fill-hover' : 'hover:bg-fill'
                     }`}
                   >
@@ -264,7 +264,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     return (
       <aside className="w-[280px] shrink-0 p-2">
         <GlassSurface
-          radius={GLASS_RADIUS.dialog}
+          radius={GLASS_RADIUS.panel}
           refraction="rest"
           variant="thick"
           pad={8}

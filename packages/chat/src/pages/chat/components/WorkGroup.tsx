@@ -178,7 +178,7 @@ export default function WorkGroup({ steps, live }: { steps: WorkStep[]; live: bo
     );
 
   return (
-    <Card className="my-2 overflow-hidden px-3">
+    <Card className="my-2 px-3">
       <Collapsible
         open={open}
         onOpenChange={setOpen}

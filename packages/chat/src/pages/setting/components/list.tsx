@@ -27,7 +27,7 @@ export function Group({
           {action}
         </div>
       ) : null}
-      <Card className="overflow-hidden">{children}</Card>
+      <Card>{children}</Card>
       {note ? (
         <p className="px-3 pt-1.5 text-xs leading-relaxed text-muted-foreground">{note}</p>
       ) : null}

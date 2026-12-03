@@ -65,6 +65,7 @@
       "remove": "移除页面引用",
       "preview": "预览",
       "previewTitle": "页面内容预览",
+      "openOriginal": "打开原文",
       "tokens": "约 {{count}} token",
       "overContext": "超出上下文窗口（{{limit}} token），模型可能看不到全文",
       "truncated": "正文过长，已截断",

@@ -1,5 +1,5 @@
 import { FC, useMemo, useState } from 'react';
-import { Badge, Button, Card, Chip, Sheet, Tooltip } from '@ddrl/ui';
+import { Badge, Button, Card, Chip, Tooltip } from '@ddrl/ui';
 import {
   Eye,
   FileText,
@@ -9,14 +9,14 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
-import { APPROX_IMAGE_TOKENS, listPageImageUrls } from '../../../page/images';
-import { estimateTokens } from '../../../page/tokens';
+import { listPageImageUrls } from '../../../page/images';
+import { estimatePageTokens } from '../../../page/tokens';
 import { hostnameOf } from '../../../utils/url';
 import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
+
+import { PagePreviewSheet } from './PagePreviewSheet';
 
 import type { PageImageStatus } from '../../../store/pageSlice';
 import type { PageRef } from '../../../page/types';
@@ -34,7 +34,7 @@ export const PageStatusCard: FC<{
     <Card variant="raised" className="glass-pop-in [--pop-origin:bottom_center] p-3" role="status">
       <div className="flex items-center gap-2.5">
         <span
-          className={`flex size-8 shrink-0 items-center justify-center rounded-control ${
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
             state === 'error' ? 'bg-danger-soft text-danger' : 'bg-fill text-muted-foreground'
           }`}
         >
@@ -94,24 +94,17 @@ const PageRefCard: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [previewOpen, setPreviewOpen] = useState(false);
-  const textTokens = useMemo(() => estimateTokens(page.content), [page.content]);
+  const tokens = useMemo(
+    () => estimatePageTokens(page.content, page.images?.length ?? 0),
+    [page.content, page.images]
+  );
   const hasImageCandidates = useMemo(
     () => listPageImageUrls(page.content).length > 0,
     [page.content]
   );
   const images = page.images ?? [];
-  const tokens = textTokens + images.length * APPROX_IMAGE_TOKENS;
   const overflow = contextLimit != null && tokens > contextLimit;
   const linkedCount = images.filter((image) => !image.dataUrl).length;
-  const imageByUrl = useMemo(
-    () =>
-      new Map(
-        (page.images ?? []).flatMap((image): [string, string][] =>
-          image.dataUrl ? [[image.url, image.dataUrl]] : []
-        )
-      ),
-    [page.images]
-  );
   const imagesOn = imageStatus === 'on';
   const imagesLoading = imageStatus === 'loading';
   const imageLabel = imagesLoading
@@ -127,7 +120,7 @@ const PageRefCard: FC<Props> = ({
       data-closing={closing ? '' : undefined}
     >
       <div className="flex items-start gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-muted-foreground">
           <FileText className="size-4" />
         </span>
         <button
@@ -239,38 +232,7 @@ const PageRefCard: FC<Props> = ({
           ))}
         </div>
       ) : null}
-      <Sheet
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        title={page.title || t('chat.page.previewTitle')}
-        description={`${t('chat.page.previewTitle')} · ${hostnameOf(page.url)} · ${t('chat.page.tokens', { count: tokens })}`}
-        closeLabel={t('formAction.close')}
-        side="full"
-      >
-        <div className="markdown pt-1 text-body">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              // 只显示已经带上的图，预览不再额外请求外部地址。
-              img: ({ src, alt }) => {
-                const dataUrl = typeof src === 'string' ? imageByUrl.get(src) : undefined;
-                if (dataUrl)
-                  return (
-                    <img src={dataUrl} alt={alt ?? ''} className="my-2 max-h-80 rounded-control" />
-                  );
-                return <span>{alt ? `[${alt}]` : ''}</span>;
-              },
-              a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noreferrer noopener">
-                  {children}
-                </a>
-              ),
-            }}
-          >
-            {page.content}
-          </ReactMarkdown>
-        </div>
-      </Sheet>
+      <PagePreviewSheet page={page} open={previewOpen} onOpenChange={setPreviewOpen} />
     </Card>
   );
 };

@@ -49,6 +49,7 @@
       "remove": "ページ引用を削除",
       "preview": "プレビュー",
       "previewTitle": "ページ内容のプレビュー",
+      "openOriginal": "原文を開く",
       "tokens": "約 {{count}} トークン",
       "overContext": "コンテキストウィンドウ（{{limit}} トークン）を超えています。モデルが全文を参照できない可能性があります",
       "truncated": "本文が長すぎるため切り詰めました",
