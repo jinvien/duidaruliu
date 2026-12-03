@@ -98,6 +98,7 @@ const McpSetting: React.FC = () => {
       <Group note={t('mcpSetting.toolsEnabledExtra')}>
         <Row label={t('mcpSetting.toolsEnabled')}>
           <Switch
+            aria-label={t('mcpSetting.toolsEnabled')}
             checked={toolsEnabled}
             onCheckedChange={(checked) => {
               dispatch(setMcpToolsEnabled(checked));

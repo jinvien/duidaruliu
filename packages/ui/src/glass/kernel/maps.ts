@@ -22,7 +22,7 @@ export type GlassProfile = 'squircle' | 'convex' | 'rim';
  *   frosted pane, and wants a narrow bezel, a soft bend and a colour fringe
  *   at the edge (see `prismGlassTheme`).
  */
-export type GlassFinish = 'classic' | 'prism';
+export type GlassFinish = 'classic' | 'prism' | 'ios';
 
 /**
  * The lighting dials. Not prism-specific: every finish has a value for each,
@@ -59,7 +59,21 @@ export const FINISH_LIGHTING: Record<GlassFinish, GlassLighting> = {
   // by eye on the home stage, this one at that specular.
   classic: { lightAngle: 0, edgeShade: 0.8, hairline: 0, brightness: 1, tintFloor: 0.25 },
   prism: { lightAngle: 1, edgeShade: 0.48, hairline: 0.35, brightness: 1.14, tintFloor: 0.08 },
+  ios: { lightAngle: -45, edgeShade: 0, hairline: 0.06, brightness: 1, tintFloor: 0.25 },
 };
+
+/**
+ * The 'ios' finish: the rim of `.glassEffect()` as iOS 26.1 draws it, measured at 3x over
+ * flat grey (after glisse's rimMap, MIT, Kelvin Zhang). A key light and its reflection
+ * light every straight side: a line brightest at the very edge and gone ~1.2px in, slightly
+ * bowed, fading out over the two corners across the light and a little wider on the two it
+ * faces. Under it a 0.5px edge line keeps the outline over a backdrop of its own tone.
+ */
+const IOS_RIM_WIDTH = 1.22;
+const IOS_EDGE_WIDTH = 0.5;
+/** White rim strength: iOS's own white, without the backdrop colour it lets through at the edge. */
+const IOS_SHINE_LIGHT = 0.55;
+const IOS_SHINE_DARK = 0.26;
 
 /** Shade is stronger in the dark appearance, where a dim rim reads weaker. */
 const DARK_SHADE = 1.25;
@@ -246,6 +260,45 @@ function cacheSet(key: string, value: { map: string; specular: string; specularD
   }
 }
 
+/** px a rim tile runs past each corner's arc, and of straight side between the corners. */
+const TILE_PAST = 3;
+const TILE_BETWEEN = 2;
+
+/**
+ * The rim as a nine-slice tile: the corners of a small surface with a sliver of straight side
+ * between them, stretched to any size by CSS border-image. Only for a finish lit evenly along
+ * its straight sides ('ios'), so the stretch is exact. One tile serves every size of a radius,
+ * so a surface that animates its box (a panel expanding) never redraws its rim.
+ */
+export function rimTile(
+  w: number,
+  h: number,
+  radius: number,
+  finish: GlassFinish,
+  lighting: Pick<GlassLighting, 'lightAngle' | 'edgeShade' | 'hairline'>,
+) {
+  const r = Math.min(radius, w / 2, h / 2);
+  const most = Math.ceil(2 * (r + TILE_PAST) + TILE_BETWEEN);
+  const tw = w > most ? most : w;
+  const th = h > most ? most : h;
+  const { specular, specularDark } = glassImages(tw, th, r, 22, 'squircle', true, finish, lighting, false);
+  return {
+    specular,
+    specularDark,
+    /** CSS px of each border-image edge; the PNG is baked at `density` pixels to the px. */
+    sliceX: w > most ? r + TILE_PAST : tw / 2,
+    sliceY: h > most ? r + TILE_PAST : th / 2,
+    density: Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1))),
+  };
+}
+
+/** The key a surface's tile changes with: sizes past the tile collapse to one. */
+export function rimTileKey(w: number, h: number, radius: number) {
+  const r = Math.min(radius, w / 2, h / 2);
+  const most = Math.ceil(2 * (r + TILE_PAST) + TILE_BETWEEN);
+  return `${r}|${w > most ? '*' : w}|${h > most ? '*' : h}`;
+}
+
 export function glassImages(
   fullW: number,
   fullH: number,
@@ -257,12 +310,14 @@ export function glassImages(
   lighting: Pick<GlassLighting, 'lightAngle' | 'edgeShade' | 'hairline'>,
   /** False on a tier with no filter to feed — the frost tier wants the rim alone. */
   needMap: boolean,
+  /** False where the rim is drawn from a sliced tile instead (see rimTile). */
+  needSpecular = true,
 ) {
   const { lightAngle, edgeShade, hairline: hairlineOpacity } = lighting;
   const key =
     `${fullW}x${fullH}r${fullRadius}b${fullBezel}${profile}${round ? 'o' : 's'}` +
     `${finish}a${lightAngle}e${edgeShade}h${hairlineOpacity}` +
-    `@${Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))}${needMap ? '' : 'n'}`;
+    `@${Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))}${needMap ? '' : 'n'}${needSpecular ? '' : 'm'}`;
   const cached = cacheGet(key);
   if (cached) return cached;
 
@@ -306,6 +361,12 @@ export function glassImages(
     }
   }
   ctx.putImageData(image, 0, 0);
+
+  if (!needSpecular) {
+    const mapOnly = { map: needMap ? canvas.toDataURL() : '', specular: '', specularDark: '' };
+    cacheSet(key, mapOnly);
+    return mapOnly;
+  }
 
   /**
    * Specular overlay, one image per appearance, drawn from the outline's
@@ -409,6 +470,32 @@ export function glassImages(
       const glow = inner <= 0 ? 0 : Math.pow(sat(1 - inner / reach), 1.4);
       const hairline = line * hairlineOpacity;
       const darkShade = Math.min(1, edgeShade * DARK_SHADE);
+
+      if (finish === 'ios') {
+        const depth = -sd;
+        if (depth > 2 * IOS_RIM_WIDTH) continue;
+        // 1 along every straight side, √2 on the corners facing the light, 0 across it.
+        const facing = Math.SQRT2 * Math.abs(field.nx * lx + field.ny * ly);
+        const along = Math.max(0, depth) / (IOS_RIM_WIDTH * Math.sqrt(Math.max(1, facing)));
+        const cover = sat((depth + half) * dpr);
+        const lined = sat((Math.min(IOS_EDGE_WIDTH, depth + half) - Math.max(0, depth - half)) * dpr);
+        const shape = along < 1 ? Math.pow(Math.min(1, facing), 1.5) * (1 - Math.pow(along, 1.5)) * cover : 0;
+        // Light appearance: white light over a dark edge line. Dark: both light, the line fainter.
+        const write = (out: Uint8ClampedArray, shine: number, edgeValue: number, edgeAlpha: number) => {
+          const light = shine * shape;
+          const edge = edgeAlpha * lined * (1 - light);
+          const alpha = light + edge;
+          if (alpha <= 0) return;
+          const v = Math.round((255 * light + edgeValue * edge) / alpha);
+          out[i] = v;
+          out[i + 1] = v;
+          out[i + 2] = v;
+          out[i + 3] = Math.round(Math.min(alpha, 1) * 255);
+        };
+        write(lightImage.data, IOS_SHINE_LIGHT, 0, hairlineOpacity);
+        write(darkImage.data, IOS_SHINE_DARK, 255, hairlineOpacity * 1.3);
+        continue;
+      }
 
       if (finish === 'prism') {
         // One key light. The highlight follows how squarely the outward normal

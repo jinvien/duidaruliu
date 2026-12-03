@@ -1,27 +1,53 @@
 import { useEffect, useState } from 'react';
-import { Button, GlassGroup, GlassSurface, Segmented } from '@ddrl/ui';
+import {
+  Button,
+  Collapsible,
+  GlassGroup,
+  GlassSurface,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  Popover,
+  ScrollEdge,
+  Segmented,
+  Switch,
+} from '@ddrl/ui';
+import { AddIcon, ArrowDownIcon, EllipsisIcon, LightbulbIcon } from 'tdesign-icons-react';
 
 type Level = 'clear' | 'regular' | 'solid';
 type Variant = 'regular' | 'clear';
 type Refraction = 'rest' | 'interactive' | 'always';
+type Bg = 'sky' | 'aurora' | 'dusk';
+
+const LINES = Array.from({ length: 24 }, (_, i) =>
+  i % 3 === 0
+    ? `第 ${i + 1} 段：玻璃之下滚过的内容，在接近标题栏时应当渐渐变得柔和，而不是被一块色带盖住。`
+    : i % 3 === 1
+      ? 'The quick brown fox jumps over the lazy dog. Text that scrolls under a bar should soften as it nears it.'
+      : '代码片段 const glass = useGlass({ variant: "regular" }); 以及一些 **加粗** 的内容。'
+);
 
 export default function GlassPlayground() {
   const [level, setLevel] = useState<Level>('regular');
   const [variant, setVariant] = useState<Variant>('regular');
   const [refraction, setRefraction] = useState<Refraction>('interactive');
+  const [bg, setBg] = useState<Bg>('aurora');
   const [dark, setDark] = useState(false);
+  const [wifi, setWifi] = useState(true);
+  const [bt, setBt] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.glass = level;
+    document.documentElement.dataset.glassRefraction = refraction;
     document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.dataset.bg = 'aurora';
-  }, [level, dark]);
+    document.documentElement.dataset.bg = bg;
+  }, [level, refraction, dark, bg]);
 
   return (
     <div className="chat-canvas min-h-screen p-8">
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <h1 className="text-2xl font-semibold">Liquid Glass</h1>
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="controls">
           <Segmented
             value={level}
             onChange={setLevel}
@@ -48,26 +74,128 @@ export default function GlassPlayground() {
               { value: 'always', label: '始终' },
             ]}
           />
+          <Segmented
+            value={bg}
+            onChange={setBg}
+            options={[
+              { value: 'sky', label: 'sky' },
+              { value: 'aurora', label: 'aurora' },
+              { value: 'dusk', label: 'dusk' },
+            ]}
+          />
           <Button variant="secondary" onClick={() => setDark((value) => !value)}>
             {dark ? '浅色' : '深色'}
           </Button>
         </div>
-        <GlassSurface variant={variant} refraction={refraction} radius={28} className="p-6">
-          <p className="text-lg font-semibold">浮动表面</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            悬停或按下时，Chromium 会用位移图折射背后的内容。其他浏览器保持磨砂和高光边。
-          </p>
-          <div className="mt-4">
-            <GlassGroup refraction={refraction}>
-              <Button variant="glass" size="sm">
-                次要
-              </Button>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <GlassSurface variant={variant} radius={28} className="p-6" data-testid="surface">
+            <p className="text-lg font-semibold">浮动表面</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              悬停或按下时，Chromium 会用位移图折射背后的内容。其他浏览器保持磨砂和高光边。
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <GlassGroup>
+                <Button variant="glass" size="icon" aria-label="新建">
+                  <AddIcon className="size-5" />
+                </Button>
+                <Menu
+                  align="end"
+                  trigger={
+                    <Button variant="glass" size="icon" aria-label="更多">
+                      <EllipsisIcon className="size-5" />
+                    </Button>
+                  }
+                >
+                  <MenuItem>设置</MenuItem>
+                  <MenuItem>导出此对话</MenuItem>
+                  <MenuSeparator />
+                  <MenuItem checked>跟随系统</MenuItem>
+                  <MenuItem checked={false}>浅色</MenuItem>
+                  <MenuItem checked={false}>深色</MenuItem>
+                </Menu>
+              </GlassGroup>
+              <Popover
+                side="bottom"
+                trigger={
+                  <Button variant="glass" size="sm">
+                    <LightbulbIcon className="size-4" />
+                    模型
+                  </Button>
+                }
+              >
+                <p className="font-medium">qwen3:8b</p>
+                <p className="mt-1 text-muted-foreground">思考 · 工具 · 32K 上下文</p>
+              </Popover>
               <Button variant="prominent" size="sm">
                 发送
               </Button>
-            </GlassGroup>
+            </div>
+          </GlassSurface>
+
+          <GlassSurface variant="thick" radius={24} className="p-4" data-testid="settings">
+            <div className="flex items-center justify-between py-2">
+              <span>Wi-Fi</span>
+              <Switch checked={wifi} onCheckedChange={setWifi} aria-label="Wi-Fi" />
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <span>蓝牙</span>
+              <Switch checked={bt} onCheckedChange={setBt} aria-label="蓝牙" />
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <span>主题</span>
+              <Segmented
+                value={dark ? 'dark' : 'light'}
+                onChange={(next) => setDark(next === 'dark')}
+                options={[
+                  { value: 'light', label: '浅色' },
+                  { value: 'dark', label: '深色' },
+                ]}
+              />
+            </div>
+            <Collapsible title="展开查看更多">
+              <p className="pb-2 text-sm text-muted-foreground">
+                面板展开时玻璃的高度在每一帧变化，边缘高光应当始终贴合圆角。
+              </p>
+              <p className="pb-2 text-sm text-muted-foreground">第二行内容，让高度变化更明显。</p>
+            </Collapsible>
+          </GlassSurface>
+        </div>
+
+        <div
+          className="relative h-[420px] overflow-hidden rounded-[28px] bg-background/40 shadow-[0_0_0_0.5px_var(--border)]"
+          data-testid="scroller"
+        >
+          <div className="h-full overflow-y-auto px-6 pt-[72px] pb-24">
+            {LINES.map((line, i) => (
+              <p key={i} className="py-1.5 text-[15px] leading-relaxed">
+                {line}
+              </p>
+            ))}
           </div>
-        </GlassSurface>
+          <ScrollEdge edge="top" className="h-[72px]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 px-3">
+            <div className="pointer-events-auto">
+              <GlassGroup>
+                <Button variant="glass" size="icon" aria-label="菜单">
+                  <EllipsisIcon className="size-5" />
+                </Button>
+              </GlassGroup>
+            </div>
+            <div className="flex-1 truncate text-[15px] font-semibold">滚动边缘</div>
+          </div>
+          <div className="absolute right-4 bottom-4 z-30">
+            <GlassSurface radius={999} pressable className="size-10">
+              <button
+                type="button"
+                aria-label="回到底部"
+                className="flex size-full items-center justify-center outline-none"
+              >
+                <ArrowDownIcon className="size-5" />
+              </button>
+            </GlassSurface>
+          </div>
+        </div>
       </div>
     </div>
   );

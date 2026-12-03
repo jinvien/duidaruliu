@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { ensureFilter, prewarmImage } from '../../glass/kernel/filterRegistry';
-import { glassImages } from '../../glass/kernel/maps';
+import { glassImages, rimTile, rimTileKey } from '../../glass/kernel/maps';
 import {
   glassLevel,
   glassMaterialPreference,
@@ -17,6 +17,7 @@ import {
   prefersReducedTransparency,
   supportsBackdropRefraction,
 } from '../../glass/kernel/support';
+import { usePress } from '../../lib/press';
 import { cn } from '../../lib/utils';
 
 /** `thick` is for large panels holding lists of text, which Apple makes more opaque rather than clearer. */
@@ -30,17 +31,19 @@ type Props = HTMLAttributes<HTMLDivElement> & {
   /** Padding used to derive the concentric inner radius: outer − pad. */
   pad?: number;
   tint?: string;
-  /** Only for a surface that is itself one control. Panels holding controls must not squash. */
+  /**
+   * Grows, stretches and springs back under a press. For a surface that is itself one control,
+   * or a capsule of buttons that reads as one. Panels holding content must not squash.
+   */
   pressable?: boolean;
 };
 
-/**
- * The classic finish draws a dark line along both flanks. In a narrow light
- * sidebar that reads as two black rules, so the flanks only get a faint shade
- * and the outline comes from the CSS ring in --glass-shadow.
- */
-const LIGHTING = { lightAngle: 0, edgeShade: 0.16, hairline: 0 };
+/** iOS 26.1's rim: a key light from the top left and its reflection, over a faint edge line. */
+const FINISH = 'ios' as const;
+const LIGHTING = { lightAngle: -45, edgeShade: 0, hairline: 0.06 };
 const REFRACT_FADE_MS = 220;
+/** How long a surface keeps one size before it's taken to have stopped resizing. */
+const STILL_MS = 120;
 
 function subscribeAppearance(onChange: () => void) {
   const media = window.matchMedia('(prefers-reduced-transparency: reduce)');
@@ -82,6 +85,7 @@ export function GlassSurface({
     appearanceSnapshot,
     () => 'regular:full:regular:interactive',
   );
+  usePress(ref, pressable);
   const [level, transparency, material, refractionPref] = appearance.split(':');
   const solid = transparency === 'reduce' || level === 'solid';
   // Lists on a thick panel stay legible under the clear material: it drops to regular, not to clear.
@@ -125,41 +129,68 @@ export function GlassSurface({
   const drawnRadius = size ? Math.min(radius, size.w / 2, size.h / 2) : Math.min(radius, 999);
   const frost = (variant === 'clear' ? 0.16 : variant === 'thick' ? 1 : 0.7) * (level === 'clear' ? 0.55 : 1);
 
-  // The map is baked whenever this surface may refract, so hovering only toggles the filter layer.
-  const images = useMemo(() => {
+  // The rim is one nine-slice tile per radius, so resizing never redraws it.
+  const tileKey = size ? rimTileKey(size.w, size.h, drawnRadius) : '';
+  const tile = useMemo(() => {
     if (!size || solid) return null;
-    const next = glassImages(size.w, size.h, drawnRadius, 22, 'squircle', true, 'classic', LIGHTING, mayRefract);
-    if (next.specular) prewarmImage(next.specular);
-    if (next.specularDark) prewarmImage(next.specularDark);
+    const next = rimTile(size.w, size.h, drawnRadius, FINISH, LIGHTING);
+    prewarmImage(next.specular);
+    prewarmImage(next.specularDark);
     return next;
-  }, [size, solid, drawnRadius, mayRefract]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tile changes only with its key
+  }, [tileKey, solid]);
 
+  // The refraction map is per size, so a box that animates is fitted again only once it has
+  // held one size: fitted every frame, a panel sliding open would stall on canvas work.
+  const [fitted, setFitted] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!size) return;
+    if (!fitted) {
+      setFitted(size);
+      return;
+    }
+    if (fitted.w === size.w && fitted.h === size.h) return;
+    const timer = window.setTimeout(() => setFitted(size), STILL_MS);
+    return () => window.clearTimeout(timer);
+  }, [size, fitted]);
+
+  // The map is baked whenever this surface may refract, so hovering only toggles the filter layer.
   const filterId = useMemo(() => {
-    if (!mayRefract || !images?.map || !size) return null;
+    if (!mayRefract || !fitted) return null;
+    const fittedRadius = Math.min(radius, fitted.w / 2, fitted.h / 2);
+    const { map } = glassImages(fitted.w, fitted.h, fittedRadius, 22, 'squircle', true, FINISH, LIGHTING, true, false);
+    if (!map) return null;
     return ensureFilter({
-      w: size.w,
-      h: size.h,
-      mapHref: images.map,
+      w: fitted.w,
+      h: fitted.h,
+      mapHref: map,
       refraction: 84,
       dispersion: 0,
       toneLift: Math.round(160 * (1 - 0.4 * frost)) / 1000,
       toneRoll: Math.round(120 * (1 - 0.4 * frost)) / 1000,
     }).id;
-  }, [mayRefract, images, size, frost]);
+  }, [mayRefract, fitted, radius, frost]);
+  // A filter bends only as far as it was drawn: grown past it, the surface only frosts until refitted.
+  const outgrown = !!size && !!fitted && (size.w > fitted.w + 1 || size.h > fitted.h + 1);
 
   const blur = solid
     ? undefined
     : variant === 'thick'
       ? 'blur(28px) saturate(1.8) brightness(1.04)'
       : `blur(${Math.round(6 + frost * 12)}px) saturate(1.45)`;
-  const showRefract = filterId && (wantRefract || refractMounted);
+  const showRefract = filterId && !outgrown && (wantRefract || refractMounted);
+  const rimStyle = (href: string) =>
+    tile
+      ? {
+          borderImage: `url(${href}) ${tile.sliceY * tile.density} ${tile.sliceX * tile.density} / ${tile.sliceY}px ${tile.sliceX}px stretch`,
+        }
+      : undefined;
 
   return (
     <div
       {...rest}
       ref={ref}
       data-glass-surface=""
-      data-pressable={pressable ? '' : undefined}
       className={cn('glass-surface', variant === 'thick' && 'glass-thick', solid && 'glass-surface-solid', className)}
       style={{
         ...style,
@@ -173,7 +204,6 @@ export function GlassSurface({
       }}
       onPointerLeave={(event) => {
         if (refraction === 'interactive') setHot(false);
-        delete event.currentTarget.dataset.pressed;
         rest.onPointerLeave?.(event);
       }}
       onFocus={(event) => {
@@ -183,19 +213,6 @@ export function GlassSurface({
       onBlur={(event) => {
         if (refraction === 'interactive' && !event.currentTarget.contains(event.relatedTarget)) setHot(false);
         rest.onBlur?.(event);
-      }}
-      onPointerDown={(event) => {
-        if (pressable) {
-          const box = event.currentTarget.getBoundingClientRect();
-          event.currentTarget.style.setProperty('--px', `${event.clientX - box.left}px`);
-          event.currentTarget.style.setProperty('--py', `${event.clientY - box.top}px`);
-          event.currentTarget.dataset.pressed = 'true';
-        }
-        rest.onPointerDown?.(event);
-      }}
-      onPointerUp={(event) => {
-        delete event.currentTarget.dataset.pressed;
-        rest.onPointerUp?.(event);
       }}
     >
       {blur ? (
@@ -215,16 +232,10 @@ export function GlassSurface({
         />
       ) : null}
       <span className="glass-layer glass-tint" style={{ opacity: solid ? 1 : 0.28 + frost * 0.62 }} />
-      {images?.specular ? (
+      {tile ? (
         <>
-          <span
-            className="glass-layer glass-specular glass-specular-light"
-            style={{ backgroundImage: `url(${images.specular})` }}
-          />
-          <span
-            className="glass-layer glass-specular glass-specular-dark"
-            style={{ backgroundImage: `url(${images.specularDark})` }}
-          />
+          <span className="glass-layer glass-specular glass-specular-light" style={rimStyle(tile.specular)} />
+          <span className="glass-layer glass-specular glass-specular-dark" style={rimStyle(tile.specularDark)} />
         </>
       ) : null}
       {children}

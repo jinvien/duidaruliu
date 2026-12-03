@@ -1,6 +1,7 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { Check } from 'lucide-react';
 
+import { useDroplet } from '../../lib/droplet';
 import { cn } from '../../lib/utils';
 import { GlassSurface } from '../glass/GlassSurface';
 
@@ -15,6 +16,7 @@ function Menu({
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
 }) {
+  const drop = useDroplet<HTMLDivElement>();
   return (
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger render={trigger} />
@@ -25,7 +27,7 @@ function Menu({
           sideOffset={8}
           className="z-50 outline-none"
         >
-          <MenuPrimitive.Popup className="glass-pop outline-none">
+          <MenuPrimitive.Popup ref={drop} className="glass-drop outline-none">
             <GlassSurface
               radius={20}
               refraction="always"
