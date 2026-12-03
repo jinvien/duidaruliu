@@ -665,7 +665,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
         </div>
       ) : null}
       {page ? (
-        <div className="flex w-fit max-w-[85%] min-w-0 flex-col rounded-[32px] bg-[var(--accent-blue)] p-1 text-base leading-relaxed text-white [corner-shape:squircle]">
+        <div className="flex w-fit max-w-[85%] min-w-0 flex-col rounded-[32px] bg-[var(--accent-blue)] p-1 text-sm leading-relaxed text-white [corner-shape:squircle]">
           <a
             href={page.url}
             target="_blank"
@@ -691,7 +691,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
           {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
         </div>
       ) : text ? (
-        <div className="max-w-[85%] rounded-xl bg-[var(--accent-blue)] px-3 py-2 text-base leading-relaxed whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-xl bg-[var(--accent-blue)] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}

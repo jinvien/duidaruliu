@@ -23,4 +23,4 @@ jobs:
       - name: Typecheck web
         run: pnpm --filter web exec tsc -b --pretty false
       - name: Typecheck extension
-        run: pnpm --filter @ddrl/chrome compile
+        run: pnpm --filter chrome compile

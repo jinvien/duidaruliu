@@ -1,5 +1,5 @@
 {
-  "name": "@ddrl/chrome",
+  "name": "chrome",
   "description": "Sidepanel-first and local-only chat extension for ollama",
   "private": true,
   "version": "0.0.4",
