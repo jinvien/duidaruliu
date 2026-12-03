@@ -9,11 +9,6 @@ export const GROUPS = [
       { id: 'card', label: '卡片', note: '设置分组、过程步骤和附件' },
       { id: 'alert', label: '提示', note: '连接失败，以及需要留意的说明' },
       {
-        id: 'corner',
-        label: '圆角过渡',
-        note: '圆弧是现行方案。可以改半径、曲线，并对照不同高度',
-      },
-      {
         id: 'radius',
         label: '圆角规范',
         note: '按胶囊、固定、同心三种形状取圆角，以及每类元素用哪一档',

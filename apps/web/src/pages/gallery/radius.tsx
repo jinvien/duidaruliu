@@ -1,9 +1,64 @@
-import type { ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { AddIcon, ArrowUpIcon } from 'tdesign-icons-react';
 
-import { GLASS_RADIUS, GlassSurface } from '@ddrl/ui';
+import { cn, GLASS_RADIUS, Segmented } from '@ddrl/ui';
 
 import { Section, Specimen } from './stage';
+
+import './radius.css';
+
+/**
+ * 连续曲率用 CSS squircle（|x|⁴ + |y|⁴ = r⁴），和玻璃内核的超椭圆是同一条曲线。
+ * 半径按 45° 处的切入深度和同半径圆弧相等来放大，约 1.84 倍。
+ */
+const SCALE = (1 - Math.SQRT1_2) / (1 - 2 ** -0.25);
+const TOKENS = ['xs', 'control', 'media', 'bubble', 'card', 'float', 'sheet'];
+
+const SmoothContext = createContext(false);
+
+function smoothTokens() {
+  const root = getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    TOKENS.map((name) => {
+      const value = parseFloat(root.getPropertyValue(`--radius-${name}`));
+      return [`--radius-${name}`, `${value * SCALE}px`];
+    })
+  ) as CSSProperties;
+}
+
+/** 普通底色的容器，按 GlassSurface 的方式给子元素算 --inner-radius。 */
+function Surface({
+  r,
+  pad,
+  className,
+  children,
+}: {
+  r: number;
+  pad: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const outer = useContext(SmoothContext) ? r * SCALE : r;
+  return (
+    <div
+      className={cn('radius-surface border border-line bg-background', className)}
+      style={{
+        borderRadius: outer,
+        padding: pad,
+        ['--inner-radius' as string]: `${Math.max(0, outer - pad)}px`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 const SHAPES: { label: string; rule: string; items: [string, string][]; demo: ReactNode }[] = [
   {
@@ -46,6 +101,12 @@ const SHAPES: { label: string; rule: string; items: [string, string][]; demo: Re
             换行以后，四个角还是同一段弧线
           </div>
         </div>
+        <div className="flex items-center gap-2">
+          <div className="flex h-10 min-w-0 flex-1 items-center rounded-control border border-line px-3 text-sm text-muted-foreground">
+            服务地址
+          </div>
+          <div className="size-14 shrink-0 rounded-control bg-fill-hover" />
+        </div>
         <div className="overflow-hidden rounded-card bg-fill">
           {['联网搜索', '显示用量'].map((item) => (
             <div
@@ -71,19 +132,20 @@ const SHAPES: { label: string; rule: string; items: [string, string][]; demo: Re
     ],
     demo: (
       <div className="space-y-3">
-        <GlassSurface radius={GLASS_RADIUS.popover} pad={8} className="max-w-56 p-2">
+        <Surface r={GLASS_RADIUS.popover} pad={8} className="max-w-56">
           {['新对话', '重命名', '删除'].map((item, index) => (
             <div
               key={item}
-              className={`flex h-9 items-center rounded-(--inner-radius) px-3 text-sm ${
-                index === 0 ? 'bg-fill-hover' : ''
-              }`}
+              className={cn(
+                'flex h-9 items-center rounded-(--inner-radius) px-3 text-sm',
+                index === 0 && 'bg-fill-hover'
+              )}
             >
               {item}
             </div>
           ))}
-        </GlassSurface>
-        <GlassSurface radius={GLASS_RADIUS.float} pad={8} className="p-2">
+        </Surface>
+        <Surface r={GLASS_RADIUS.float} pad={8}>
           <p className="px-2 py-2 text-body text-muted-foreground">问点什么</p>
           <div className="flex items-center justify-between">
             <span className="flex size-10 items-center justify-center rounded-full bg-fill-hover">
@@ -93,35 +155,68 @@ const SHAPES: { label: string; rule: string; items: [string, string][]; demo: Re
               <ArrowUpIcon className="size-5" />
             </span>
           </div>
-        </GlassSurface>
+        </Surface>
+        <Surface r={GLASS_RADIUS.dialog} pad={16}>
+          <p className="text-title font-semibold">删除这段对话？</p>
+          <p className="mt-1 text-sm text-muted-foreground">删除后无法恢复</p>
+          <div className="mt-4 flex justify-end gap-2">
+            <span className="flex h-8 items-center rounded-full px-3 text-label">取消</span>
+            <span className="flex h-8 items-center rounded-full bg-danger px-3 text-label text-white">
+              删除
+            </span>
+          </div>
+        </Surface>
       </div>
     ),
   },
 ];
 
 export function Radius() {
+  const [curve, setCurve] = useState<'round' | 'smooth'>('round');
+  const smooth = curve === 'smooth';
+  const tokens = useMemo(() => (smooth ? smoothTokens() : undefined), [smooth]);
+
   return (
     <Section id="radius">
-      {SHAPES.map((shape) => (
-        <Specimen key={shape.label} label={shape.label}>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {shape.demo}
-            <div className="space-y-3">
-              <p className="text-label leading-relaxed">{shape.rule}</p>
-              <div className="divide-y divide-line">
-                {shape.items.map(([name, value]) => (
-                  <div key={name} className="flex items-baseline justify-between gap-3 py-1.5">
-                    <span className="min-w-0 text-label">{name}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{value}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-label text-muted-foreground">转角</span>
+        <Segmented
+          value={curve}
+          onChange={setCurve}
+          options={[
+            { value: 'round', label: '圆弧' },
+            { value: 'smooth', label: '连续曲率' },
+          ]}
+        />
+        <span className="text-xs text-muted-foreground">
+          只作用于本模块。胶囊不变；连续曲率用 squircle，半径放大约 1.84 倍
+        </span>
+      </div>
+      <SmoothContext.Provider value={smooth}>
+        <div className={cn('space-y-3', smooth && 'radius-smooth')} style={tokens}>
+          {SHAPES.map((shape) => (
+            <Specimen key={shape.label} label={shape.label}>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {shape.demo}
+                <div className="space-y-3">
+                  <p className="text-label leading-relaxed">{shape.rule}</p>
+                  <div className="divide-y divide-line">
+                    {shape.items.map(([name, value]) => (
+                      <div key={name} className="flex items-baseline justify-between gap-3 py-1.5">
+                        <span className="min-w-0 text-label">{name}</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{value}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
-          </div>
-        </Specimen>
-      ))}
-      <p className="text-xs text-muted-foreground">
-        依据：
+            </Specimen>
+          ))}
+        </div>
+      </SmoothContext.Provider>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        同心演示用普通底色：玻璃的边缘高光按圆弧烘焙，只改 CSS
+        转角会和高光错开，落地时要同步切换玻璃内核的转角。依据：
         <a
           href="https://developer.apple.com/videos/play/wwdc2025/356/"
           target="_blank"

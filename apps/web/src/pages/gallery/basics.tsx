@@ -3,7 +3,6 @@ import { AddIcon, EllipsisIcon } from 'tdesign-icons-react';
 
 import { Alert, Badge, Button, Card, Chip } from '@ddrl/ui';
 
-import { Corner } from './corner';
 import { Radius } from './radius';
 import { Section, Specimen } from './stage';
 
@@ -123,7 +122,6 @@ export function Basics() {
         </div>
       </Section>
 
-      <Corner />
       <Radius />
     </>
   );

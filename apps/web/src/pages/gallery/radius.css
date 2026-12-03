@@ -1,0 +1,14 @@
+.radius-smooth
+  :is(
+    .rounded-xs,
+    .rounded-control,
+    .rounded-media,
+    .rounded-bubble,
+    .rounded-card,
+    .rounded-float,
+    .rounded-sheet,
+    [class*='rounded-(--inner-radius)'],
+    .radius-surface
+  ) {
+  corner-shape: squircle;
+}
