@@ -12,6 +12,7 @@ import { Forms } from './forms';
 import { Glass } from './glass';
 import { Overlays } from './overlays';
 import { Product } from './product';
+import { Quotes } from './quotes';
 import { Control, NavButton } from './stage';
 import {
   useAppearance,
@@ -201,6 +202,7 @@ function GalleryFrame() {
           <Overlays />
           <Glass />
           <Product />
+          <Quotes />
         </main>
       </div>
     </div>

@@ -8,6 +8,11 @@ export const GROUPS = [
       { id: 'chip', label: '药丸', note: '快捷入口、当前模型，以及可以移除的标签' },
       { id: 'card', label: '卡片', note: '设置分组、过程步骤和附件' },
       { id: 'alert', label: '提示', note: '连接失败，以及需要留意的说明' },
+      {
+        id: 'corner',
+        label: '圆角过渡',
+        note: '圆弧是现行方案。可以改半径、曲线，并对照不同高度',
+      },
     ],
   },
   {
@@ -45,6 +50,11 @@ export const GROUPS = [
       { id: 'work', label: '过程', note: '思考、联网和工具收在同一张卡片里' },
       { id: 'thumb', label: '缩略图', note: '待发图片右上角的移除' },
       { id: 'edit', label: '编辑弹层', note: '新增和编辑单条内容，删除单条不再确认' },
+      {
+        id: 'quote',
+        label: '文章引用',
+        note: '定稿是一行线框。图标区分文章、之前的回答和历史消息',
+      },
     ],
   },
 ] as const;

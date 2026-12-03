@@ -14,7 +14,7 @@ const INITIAL = {
   level: 'regular' as const,
   material: 'regular' as const,
   refraction: 'interactive' as const,
-  bg: 'aurora' as const,
+  bg: 'none' as const,
 };
 
 /** 和聊天壳一样，把外观写到 html 上，玻璃和深色才在整页生效。 */

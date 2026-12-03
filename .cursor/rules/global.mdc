@@ -16,7 +16,7 @@ alwaysApply: true
 
 ## 视觉 token（`packages/ui/src/styles/globals.css`）
 
-- 圆角：`rounded-xs / control / card / sheet / bubble / full`。控件和列表行用 control，卡片和气泡用 card。玻璃容器的圆角从 `GLASS_RADIUS` 取。不写 `rounded-lg/xl` 或 `rounded-[...]`。
+- 圆角：`rounded-xs / control / card / sheet / full`。控件和列表行用 control，卡片和气泡用 card。玻璃容器的圆角从 `GLASS_RADIUS` 取。不写 `rounded-lg/xl` 或 `rounded-[...]`。
 - 字号：`text-micro / xs / label / sm / body / title`。标题统一用 `text-title`。不写 `text-base/lg` 或 `text-[Npx]`。
 - 填充：`bg-fill / fill-hover / fill-pressed`；发丝线用 `border-line`；中性圆点用 `bg-muted-foreground`；遮罩用 `bg-scrim / scrim-strong / scrim-stronger`。不写 `bg-foreground/N` 或 `bg-black/N`。
 - 状态色：`brand / success / warning / danger`，以及对应的 `-soft`。失败和删除一律用 danger；`destructive` 只是 Button 的 variant 名。

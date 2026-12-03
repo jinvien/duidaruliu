@@ -11,7 +11,7 @@ const RULES = [
   {
     pattern: /rounded-\[/,
     message:
-      'rounded-[...] 不允许：用 rounded-xs/control/card/sheet/bubble/full 或 rounded-(--inner-radius)',
+      'rounded-[...] 不允许：用 rounded-xs/control/card/sheet/full 或 rounded-(--inner-radius)',
   },
   {
     pattern: /\brounded(?:-[trblse]{1,2})?-(?:sm|md|lg|xl|2xl|3xl)\b/,

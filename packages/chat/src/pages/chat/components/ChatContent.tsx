@@ -522,32 +522,25 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
         </div>
       ) : null}
       {page ? (
-        <div className="flex w-fit max-w-[85%] min-w-0 flex-col rounded-bubble bg-brand p-1 text-sm leading-relaxed text-white [corner-shape:squircle]">
-          <a
-            href={page.url}
-            target="_blank"
-            rel="noreferrer"
-            className="user-page-card flex w-full min-w-0 items-center gap-2.5 rounded-sheet border py-1.5 pr-3.5 pl-2.5 text-foreground shadow-card transition-colors duration-150 [corner-shape:squircle]"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
-              <FileText className="size-4" />
+        <a
+          href={page.url}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex w-fit max-w-[85%] min-w-0 items-center gap-1.5 rounded-card border border-line px-3 py-1.5 text-xs text-muted-foreground"
+        >
+          <FileText className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-brand" />
+          <span className="truncate underline-offset-4 transition-colors duration-150 group-hover:text-brand group-hover:underline">
+            {page.title} · {hostnameOf(page.url)}
+          </span>
+          {page.images?.length ? (
+            <span className="inline-flex shrink-0 items-center gap-0.5 transition-colors duration-150 group-hover:text-brand">
+              <ImageIcon className="size-3" />
+              {page.images.length}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{page.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {hostnameOf(page.url)}
-              </span>
-            </span>
-            {page.images?.length ? (
-              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                <ImageIcon className="size-3.5" />
-                {page.images.length}
-              </span>
-            ) : null}
-          </a>
-          {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
-        </div>
-      ) : text ? (
+          ) : null}
+        </a>
+      ) : null}
+      {text ? (
         <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>

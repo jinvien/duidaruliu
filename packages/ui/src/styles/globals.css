@@ -98,7 +98,6 @@
   --radius-control: var(--radius); /* 控件、列表行 12px */
   --radius-card: calc(var(--radius) + 4px); /* 卡片、气泡 16px */
   --radius-sheet: 1.75rem; /* 整屏浮层 28px */
-  --radius-bubble: 2rem; /* 带页面卡片的用户气泡 32px */
   /* 字号：text-xs/sm 之外补充语义档，界面不再写任意 px。 */
   --text-micro: 0.6875rem; /* 11px */
   --text-label: 0.8125rem; /* 13px */
@@ -945,14 +944,5 @@
   }
   .dark [data-sonner-toast] {
     border-color: rgba(255, 255, 255, 0.12) !important;
-  }
-
-  /* 当前网页条贴在蓝色气泡上，底色和 hover 都用不透明色，避免把蓝色透出来。 */
-  .user-page-card {
-    background-color: var(--background);
-    border-color: color-mix(in oklab, var(--foreground) 12%, var(--background));
-  }
-  .user-page-card:hover {
-    background-color: var(--fill-solid-hover);
   }
 }
