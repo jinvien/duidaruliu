@@ -46,7 +46,8 @@
     "webSearchRunning": "Buscando en la web",
     "webSearchQuery": "Buscar {{query}}",
     "webSearchVisit": "Visitar {{url}}",
-    "mcpDisconnected": "Hay un servidor MCP desconectado",
+    "mcpServerError": "{{names}} no se pudo conectar",
+    "mcpServerAuth": "{{names}} requiere inicio de sesión",
     "toolsActive": "Esta conversación enviará {{count}} herramientas. Aun así se pedirá permiso antes de cada llamada.",
     "toolsGate": {
       "switchOff": "Un servidor puede verse conectado en Ajustes, pero Entregar herramientas al modelo actual sigue apagado. Esta conversación no enviará herramientas.",

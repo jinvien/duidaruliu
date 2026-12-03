@@ -66,7 +66,8 @@
     "webSearchRunning": "Searching the web",
     "webSearchQuery": "Search {{query}}",
     "webSearchVisit": "Visit {{url}}",
-    "mcpDisconnected": "An MCP server is disconnected",
+    "mcpServerError": "{{names}} failed to connect",
+    "mcpServerAuth": "{{names}} needs sign-in",
     "toolsActive": "This chat will send {{count}} tools. You will still be asked before each call.",
     "toolsGate": {
       "switchOff": "A server can show as connected in Settings, but Give tools to the current model is still off. This chat will not send tools.",

@@ -44,6 +44,22 @@ import {
 
 type ModelEntry = { key: string; name: string };
 
+/** 聊天页只提示真正失败的服务器。连接中、未开始、stdio 不在这里出现。 */
+function listMcpProblems(
+  servers: readonly { name: string; enabled: boolean }[],
+  runtime: readonly { name: string; status: string }[]
+): { errors: string[]; auth: string[] } {
+  const errors: string[] = [];
+  const auth: string[] = [];
+  for (const server of servers) {
+    if (!server.enabled) continue;
+    const status = runtime.find((item) => item.name === server.name)?.status;
+    if (status === 'error') errors.push(server.name);
+    else if (status === 'auth') auth.push(server.name);
+  }
+  return { errors, auth };
+}
+
 const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
@@ -240,7 +256,7 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 };
 
 const ModelPicker: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const ollamaModels = useAppSelector((state) => state.ollama.listedModels);
   const customModels = useAppSelector(selectCustomModels);
@@ -250,6 +266,20 @@ const ModelPicker: React.FC = () => {
   const thinkingEnabled = useAppSelector(selectThinkingEnabled);
   const webSearchEnabled = useAppSelector(selectWebSearchEnabled);
   const mcpToolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
+  const mcpServers = useAppSelector((state) => state.mcp.servers);
+  const mcpRuntime = useSyncExternalStore(subscribeMcpRuntime, getMcpRuntime, getMcpRuntime);
+  const mcpProblems = mcpToolsEnabled ? listMcpProblems(mcpServers, mcpRuntime) : null;
+  const nameSeparator = i18n.language.toLowerCase().startsWith('zh') ? '、' : ', ';
+  const mcpProblemLabel = [
+    mcpProblems?.errors.length
+      ? t('chat.mcpServerError', { names: mcpProblems.errors.join(nameSeparator) })
+      : '',
+    mcpProblems?.auth.length
+      ? t('chat.mcpServerAuth', { names: mcpProblems.auth.join(nameSeparator) })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(nameSeparator === '、' ? '；' : '; ');
   const thinkingOn = Boolean(activeCustom?.thinking) && thinkingEnabled;
   const hasOptions = ollamaModels.length > 0 || customModels.length > 0;
   const disabled = !backendReady && !hasOptions;
@@ -264,7 +294,11 @@ const ModelPicker: React.FC = () => {
       variant="glass"
       size="sm"
       disabled={disabled}
-      aria-label={t('chat.modelPicker.title')}
+      aria-label={
+        mcpProblemLabel
+          ? `${t('chat.modelPicker.title')} ${mcpProblemLabel}`
+          : t('chat.modelPicker.title')
+      }
       aria-haspopup="listbox"
       className="max-w-44"
       onMouseDown={(event) => event.stopPropagation()}
@@ -275,7 +309,17 @@ const ModelPicker: React.FC = () => {
       <span className="truncate">{triggerText}</span>
       {thinkingOn ? <Brain className="size-3.5 shrink-0 text-muted-foreground" /> : null}
       {webSearchEnabled ? <Globe className="size-3.5 shrink-0 text-muted-foreground" /> : null}
-      {mcpToolsEnabled ? <Wrench className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+      {mcpToolsEnabled ? (
+        mcpProblemLabel ? (
+          <Tooltip content={mcpProblemLabel}>
+            <span className="inline-flex">
+              <Wrench className="size-3.5 shrink-0 text-warning" />
+            </span>
+          </Tooltip>
+        ) : (
+          <Wrench className="size-3.5 shrink-0 text-muted-foreground" />
+        )
+      ) : null}
       <ChevronDown className="size-3.5 shrink-0" />
     </Button>
   );

@@ -66,7 +66,8 @@
     "webSearchRunning": "正在联网搜索",
     "webSearchQuery": "搜索 {{query}}",
     "webSearchVisit": "访问 {{url}}",
-    "mcpDisconnected": "有 MCP 服务器未连接",
+    "mcpServerError": "{{names}} 连接失败",
+    "mcpServerAuth": "{{names}} 需要登录",
     "toolsActive": "这次对话会带上 {{count}} 个工具。调用前仍会请你允许。",
     "toolsGate": {
       "switchOff": "设置里的服务器可以显示已连接，但「把工具交给当前模型」还关着。这次对话不会带上工具。",

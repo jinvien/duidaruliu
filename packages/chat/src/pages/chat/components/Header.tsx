@@ -25,10 +25,8 @@ import {
   type ThemePreference,
 } from '../../../store/appSlice';
 import { useShellNav } from '../../../shell/ChatRoot';
-import { getMcpRuntime, subscribeMcpRuntime } from '../../../mcp/session';
 import { exportJsonArrayToFile } from '../../../utils/filesHelper';
 import store from '../../../store';
-import { Tooltip } from '@ddrl/ui';
 
 const HeaderSection: React.FC = () => {
   const { t } = useTranslation();
@@ -40,10 +38,7 @@ const HeaderSection: React.FC = () => {
   const modelLabel = useAppSelector(selectSelectedModelLabel);
   const { isViewHistoryMode, isShowHistoryPanel } = useAppSelector((state) => state.history);
   const { responseStatus } = useAppSelector((state) => state.chat);
-  const mcpToolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
-  const mcpServers = useAppSelector((state) => state.mcp.servers);
   const theme = useAppSelector((state) => state.app.theme);
-  const mcpRuntime = useSyncExternalStore(subscribeMcpRuntime, getMcpRuntime, getMcpRuntime);
 
   const titleSource = messages.find((message) => message.role === 'user') ?? messages[0];
   const title = titleSource?.content.trim() || modelLabel;
@@ -64,29 +59,6 @@ const HeaderSection: React.FC = () => {
     }
   };
 
-  const mcpDisconnected =
-    mcpToolsEnabled &&
-    mcpServers.some(
-      (server) =>
-        server.enabled &&
-        mcpRuntime.find((item) => item.name === server.name)?.status !== 'connected'
-    );
-
-  const menuButton = (
-    <Button
-      variant="glass"
-      size="icon"
-      aria-label={t('chat.openSideMenu')}
-      className="relative"
-      onClick={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
-    >
-      <MenuIcon className="size-5" />
-      {mcpDisconnected ? (
-        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning" />
-      ) : null}
-    </Button>
-  );
-
   const setTheme = (next: ThemePreference) => dispatch(setThemePreference(next));
 
   return (
@@ -94,11 +66,14 @@ const HeaderSection: React.FC = () => {
       <div className="mx-auto flex h-(--bar-h) max-w-[760px] items-center gap-2 px-3">
         <div className="pointer-events-auto">
           <GlassGroup>
-            {mcpDisconnected ? (
-              <Tooltip content={t('chat.mcpDisconnected')}>{menuButton}</Tooltip>
-            ) : (
-              menuButton
-            )}
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label={t('chat.openSideMenu')}
+              onClick={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
+            >
+              <MenuIcon className="size-5" />
+            </Button>
           </GlassGroup>
         </div>
         {title ? (

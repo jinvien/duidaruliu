@@ -46,7 +46,8 @@
     "webSearchRunning": "ウェブを検索しています",
     "webSearchQuery": "検索 {{query}}",
     "webSearchVisit": "アクセス {{url}}",
-    "mcpDisconnected": "接続されていない MCP サーバーがあります",
+    "mcpServerError": "{{names}} の接続に失敗しました",
+    "mcpServerAuth": "{{names}} はログインが必要です",
     "toolsActive": "この会話は {{count}} 個のツールを送ります。呼び出す前に許可を求めます。",
     "toolsGate": {
       "switchOff": "設定ではサーバーが接続済みでも、「ツールを現在のモデルに渡す」がオフなら、この会話はツールを送りません。",

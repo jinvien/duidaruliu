@@ -46,7 +46,8 @@
     "webSearchRunning": "웹 검색 중",
     "webSearchQuery": "검색 {{query}}",
     "webSearchVisit": "방문 {{url}}",
-    "mcpDisconnected": "연결되지 않은 MCP 서버가 있습니다",
+    "mcpServerError": "{{names}} 연결에 실패했습니다",
+    "mcpServerAuth": "{{names}} 로그인이 필요합니다",
     "toolsActive": "이 대화는 도구 {{count}}개를 보냅니다. 호출 전에 여전히 허가를 묻습니다.",
     "toolsGate": {
       "switchOff": "설정에서 서버가 연결됨으로 보여도 '도구를 현재 모델에 전달'이 꺼져 있으면 이 대화는 도구를 보내지 않습니다.",

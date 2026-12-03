@@ -46,7 +46,8 @@
     "webSearchRunning": "Recherche sur le web",
     "webSearchQuery": "Rechercher {{query}}",
     "webSearchVisit": "Consulter {{url}}",
-    "mcpDisconnected": "Un serveur MCP est déconnecté",
+    "mcpServerError": "Échec de connexion : {{names}}",
+    "mcpServerAuth": "Connexion requise : {{names}}",
     "toolsActive": "Cette conversation enverra {{count}} outils. Une autorisation sera encore demandée avant chaque appel.",
     "toolsGate": {
       "switchOff": "Un serveur peut apparaître connecté dans les réglages, mais Donner les outils au modèle actuel est encore désactivé. Cette conversation n'enverra pas d'outils.",
