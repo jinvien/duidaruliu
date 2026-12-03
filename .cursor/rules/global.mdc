@@ -31,20 +31,7 @@ alwaysApply: true
 
 ## 复用组件
 
-- 来自 `@ddrl/ui`：
-  - `Button`：浮动的图标按钮放进 `GlassGroup`，配 `variant="glass"`。
-  - `Chip`：药丸、快捷项、可切换的预设；可切换的用 `aria-pressed`。
-  - `Collapsible`：放在 `px-3` 卡片里时用 `variant="inset"`。
-  - `Card`、`Menu` / `MenuItem`（单选项用 `checked`）、`Popover`、`Sheet`、`ConfirmDialog`、`Tooltip`、`Segmented`、`Alert`。
-  - 表单：布尔项用 `Switch` / `SwitchRow`；报错和说明放进 `Field`；小号输入框用 `Input size="sm"`；装着标签的输入框用 `InputBox`。
-- 设置页（`pages/setting/components`）：
-  - 布局：`Group` / `Row` / `NavRow` / `ActionRow` / `EmptyRow` / `PageIntro`，页面根节点用 `space-y-5`。
-  - 新增、编辑弹层用 `EditSheet` 加 `useSheetDraft`。
-  - 二级页面的顶栏用 `shell/BarHeader`。
-- 聊天：
-  - 思考、联网、工具这些过程步骤统一由 `WorkGroup` 展示。
-  - 缩略图上的移除按钮用 `ThumbRemoveButton`。
-  - 复制统一调用 `copyWithNotice`。
+- 组件的种类、状态和交互以网页版画廊为准（`apps/web/src/pages/gallery`，路由 `/glass`）。接新界面或改交互时先对照这里，不要另写一套。
 
 ## 交互与反馈
 
