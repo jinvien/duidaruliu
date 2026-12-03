@@ -8,6 +8,7 @@
 
 :root {
   --radius: 0.75rem;
+  --radius-xs: 6px;
   --background: oklch(0.985 0.002 260);
   --foreground: oklch(0.18 0.01 260);
   --card: oklch(1 0 0);
@@ -36,6 +37,30 @@
   --pad: 8px;
   --ease-spring: cubic-bezier(0.2, 1.12, 0.32, 1);
   --ease-out: cubic-bezier(0.25, 0.8, 0.25, 1);
+  /* 语义 token：状态色与软底（亮色）。 */
+  --success: #047857;
+  --success-soft: rgba(5, 150, 105, 0.14);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --danger: #e0262b;
+  --danger-soft: rgba(224, 38, 43, 0.12);
+  /* 对话区卡片的 hover。不透明，避免贴在蓝色气泡上时把底色透出来。 */
+  --fill-solid-hover: color-mix(in oklab, var(--foreground) 7%, var(--background));
+  /* 动效三档与层级。 */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 380ms;
+  --z-header: 20;
+  --z-float: 30;
+  --z-overlay: 40;
+  --z-popup: 50;
+  --z-veil: 60;
+  /* 顶栏 56px，顶部玻璃渐隐 72px，会超出顶栏 16px。正文要落在渐隐之下，再留一段空隙。 */
+  --bar-h: 3.5rem;
+  --edge-h: 4.5rem;
+  --page-safe: 0.1rem;
+  --page-inset: calc(var(--edge-h) - var(--bar-h) + var(--page-safe));
+  --overlay-inset: calc(var(--edge-h) + var(--page-safe));
   color-scheme: light;
 }
 
@@ -64,14 +89,46 @@
   --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.42);
   --glass-tint-thick: rgba(30, 32, 42, 0.78);
   --glass-shadow-thick: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.5);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #ff4245;
+  --danger-soft: rgba(255, 66, 69, 0.14);
   color-scheme: dark;
 }
 
 @theme inline {
+  --radius-xs: 6px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius); /* 控件 12px */
+  --radius-xl: calc(var(--radius) + 4px); /* 卡片 16px */
+  --radius-2xl: 1.25rem; /* 浮层 20px。卡片用 rounded-xl，不要再用 2xl */
+  --radius-sheet: 1.75rem; /* 整屏浮层 28px */
+  --radius-bubble: 2rem; /* 带页面卡片的用户气泡 32px */
+  /* 字号：text-xs/sm 之外补充语义档，界面不再写任意 px。 */
+  --text-micro: 0.6875rem; /* 11px */
+  --text-label: 0.8125rem; /* 13px */
+  --text-body: 0.9375rem; /* 15px */
+  --text-title: 1.0625rem; /* 17px */
+  /* 阴影。 */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-sheet: 0 0 0 0.5px var(--border), 0 20px 50px rgb(0 0 0 / 0.18);
+  /* 填充阶梯与发丝线：不再直接写 bg-foreground/数字。 */
+  --color-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --color-fill-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --color-fill-solid-hover: var(--fill-solid-hover);
+  --color-line: color-mix(in srgb, var(--foreground) 8%, transparent);
+  /* 品牌与状态色。 */
+  --color-brand: var(--accent-blue);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -90,8 +147,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', sans-serif;
 }
 
 @layer base {
@@ -149,9 +207,9 @@
   .glass-thick {
     box-shadow: var(--glass-shadow-thick);
   }
+  /* The rim is a nine-slice tile set as border-image from script; the border itself is empty. */
   .glass-specular {
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
+    border: 0 solid transparent;
   }
   .glass-specular-dark {
     display: none;
@@ -175,31 +233,44 @@
     }
   }
 
-  .glass-surface[data-pressable] {
-    transition: transform 420ms var(--ease-spring);
+  /* Pressed glass lights up under the pointer at once and fades on release; its growth and
+   * stretch come from usePress, which sets scale and translate. */
+  .glass-surface[data-glass-press] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
-  .glass-surface[data-pressable][data-pressed='true'] {
-    transform: scale(0.97);
-    transition-duration: 160ms;
-    transition-timing-function: var(--ease-out);
-  }
-  .glass-surface[data-pressable]::after {
+  .glass-surface[data-glass-press]::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 260ms var(--ease-out);
+    transition: opacity 220ms ease-in-out;
     background: radial-gradient(
-      140px circle at var(--px, 50%) var(--py, 20%),
-      rgba(255, 255, 255, 0.5),
-      transparent 62%
+      circle 180px at var(--press-x, 50%) var(--press-y, 50%),
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0.1) 55%,
+      transparent
     );
   }
-  .glass-surface[data-pressable][data-pressed='true']::after {
+  .dark .glass-surface[data-glass-press]::after {
+    background: radial-gradient(
+      circle 180px at var(--press-x, 50%) var(--press-y, 50%),
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0.05) 55%,
+      transparent
+    );
+  }
+  .glass-surface[data-glass-press][data-glass-pressed]::after {
     opacity: 1;
-    transition-duration: 80ms;
+    transition-duration: 0s;
+  }
+  .glass-surface[data-glass-press][data-glass-pressed] > .glass-tint {
+    filter: brightness(1.06);
+  }
+  .dark .glass-surface[data-glass-press][data-glass-pressed] > .glass-tint {
+    filter: brightness(1.25);
   }
 
   .glass-surface-solid,
@@ -229,6 +300,15 @@
     .glass-tint {
       opacity: 1 !important;
     }
+    .scroll-edge > i {
+      display: none;
+    }
+    .scroll-edge::after {
+      background: linear-gradient(to bottom, var(--background) 70%, transparent);
+    }
+    .scroll-edge-bottom::after {
+      background: linear-gradient(to top, var(--background) 70%, transparent);
+    }
   }
 
   @media (prefers-contrast: more) {
@@ -239,6 +319,144 @@
     .glass-backdrop,
     .glass-refract {
       display: none;
+    }
+  }
+
+  /* ---------- Controls ----------
+   * At rest a thumb is a white knob. Held, it lifts into clear glass that bends what's under
+   * its rim (the lens filter is set from script), lit at its edge like iOS's.
+   */
+
+  .segmented-thumb,
+  .segmented-lens {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    will-change: translate, width;
+  }
+  .segmented-thumb {
+    background: var(--background);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  .dark .segmented-thumb {
+    background: color-mix(in srgb, var(--foreground) 20%, transparent);
+  }
+  .segmented-lens {
+    z-index: 2;
+    visibility: hidden;
+    background: rgba(0, 0, 0, 0.02);
+  }
+  .segmented-lens,
+  .switch-thumb {
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.16),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+      inset 1px 5px 16px rgba(0, 0, 0, 0.07),
+      inset -1px -5px 16px rgba(255, 255, 255, 0.16);
+  }
+  .dark .segmented-lens {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .switch {
+    position: relative;
+    flex: none;
+    width: 62px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  /* A finger-sized target around a 26px control. */
+  .switch::before {
+    content: '';
+    position: absolute;
+    inset: -9px -8px;
+  }
+  .switch:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-blue) 40%, transparent);
+  }
+  .switch:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .switch-track,
+  .switch-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .switch-track {
+    background: color-mix(in srgb, var(--foreground) 15%, transparent);
+  }
+  .switch-fill {
+    background: var(--accent-blue);
+    opacity: 0;
+  }
+  /* Drawn at its lifted size and scaled down to rest, so the lens filter matches its box. */
+  .switch-thumb {
+    --lift: 0;
+    --settled: calc(1 - var(--lift));
+    position: absolute;
+    top: 50%;
+    left: -8.5px;
+    width: 57px;
+    height: 36px;
+    border-radius: 999px;
+    pointer-events: none;
+    transform: translate(0, -50%) scale(0.65);
+    -webkit-backdrop-filter: blur(calc(2px * var(--settled) + 0.5px * var(--lift)))
+      brightness(calc(1 + 0.15 * var(--settled))) saturate(1.5);
+    backdrop-filter: var(
+      --lens,
+      blur(calc(2px * var(--settled) + 0.5px * var(--lift)))
+        brightness(calc(1 + 0.15 * var(--settled))) saturate(1.5)
+    );
+  }
+  .switch-face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #fff;
+  }
+  .switch[aria-checked='true'] .switch-fill {
+    opacity: 1;
+  }
+
+  /* 紧凑档：放进模型选择这类窄浮层。几何按比例缩了一档，手势逻辑不变。 */
+  .switch-sm {
+    width: 46px;
+    height: 20px;
+  }
+  .switch-sm::before {
+    inset: -7px -6px;
+  }
+  .switch-sm .switch-thumb {
+    left: -6.5px;
+    width: 42px;
+    height: 28px;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .switch-thumb {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .switch-face {
+      opacity: 1 !important;
+    }
+    .segmented-lens {
+      background: var(--background);
     }
   }
 
@@ -259,22 +477,39 @@
   .glass-pop[data-ending-style] {
     transition: transform 160ms var(--ease-out);
   }
-  .glass-pop .glass-surface {
+  :is(.glass-pop, .glass-drop) .glass-surface {
     transition: box-shadow 220ms var(--ease-out);
   }
-  .glass-pop .glass-surface > * {
+  :is(.glass-pop, .glass-drop) .glass-surface > * {
     transition: opacity 200ms var(--ease-out);
   }
-  .glass-pop[data-starting-style] .glass-surface,
-  .glass-pop[data-ending-style] .glass-surface {
+  :is(.glass-pop, .glass-drop)[data-starting-style] .glass-surface,
+  :is(.glass-pop, .glass-drop)[data-ending-style] .glass-surface {
     box-shadow: none;
   }
-  .glass-pop[data-starting-style] .glass-surface > *,
-  .glass-pop[data-ending-style] .glass-surface > * {
+  :is(.glass-pop, .glass-drop)[data-starting-style] .glass-surface > *,
+  :is(.glass-pop, .glass-drop)[data-ending-style] .glass-surface > * {
     opacity: 0 !important;
   }
-  .glass-pop[data-ending-style] .glass-surface > * {
+  :is(.glass-pop, .glass-drop)[data-ending-style] .glass-surface > * {
     transition-duration: 140ms;
+  }
+
+  /* A drop of glass grows out of its trigger (see useDroplet, which plays the transform). The
+   * glass shows almost at once; what's on it comes into view once the drop has filled out. */
+  .glass-drop {
+    transform-origin: var(--transform-origin, center);
+  }
+  .glass-drop .glass-surface > .glass-layer {
+    transition-duration: 90ms;
+  }
+  .glass-drop:not([data-ending-style]) .glass-surface > :not(.glass-layer) {
+    transition:
+      opacity 220ms var(--ease-out) 110ms,
+      filter 260ms var(--ease-out) 90ms;
+  }
+  .glass-drop[data-starting-style] .glass-surface > :not(.glass-layer) {
+    filter: blur(4px);
   }
 
   .sheet-pop {
@@ -293,7 +528,9 @@
   }
   .sheet-pop .glass-surface,
   .sheet-pop .sheet-solid {
-    transition: box-shadow 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    transition:
+      box-shadow 240ms var(--ease-out),
+      opacity 240ms var(--ease-out);
   }
   .sheet-pop .glass-surface > * {
     transition: opacity 220ms var(--ease-out);
@@ -408,9 +645,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .glass-surface[data-pressable][data-pressed='true'] {
-      transform: none;
-    }
     .glass-pop,
     .glass-pop[data-starting-style],
     .glass-pop[data-ending-style],
@@ -419,6 +653,10 @@
     .sheet-pop[data-ending-style] {
       transform: none;
       transition: none;
+    }
+    .glass-drop .glass-surface > :not(.glass-layer) {
+      filter: none !important;
+      transition-delay: 0s !important;
     }
     .glass-pop-in,
     .glass-pop-in[data-closing],
@@ -435,31 +673,77 @@
     left: 0;
     right: 0;
     z-index: 15;
-    height: 36px;
+    height: var(--edge-h);
     pointer-events: none;
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
   }
-  /* The solid part sits under the controls; only the last ~24px fades, so text never reads through a title. */
   .scroll-edge-top {
     top: 0;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--background) 86%, transparent),
-      color-mix(in srgb, var(--background) 70%, transparent) calc(100% - 24px),
-      transparent
-    );
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
   }
   .scroll-edge-bottom {
     bottom: 0;
-    background: linear-gradient(
+  }
+  /* Each blur ends sooner than the one before, so the softening eases out to nothing. */
+  .scroll-edge > i {
+    --edge-blur: 2px;
+    --edge-end: 100%;
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(var(--edge-blur));
+    backdrop-filter: blur(var(--edge-blur));
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--edge-end) - 40%),
+      transparent var(--edge-end)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(var(--edge-end) - 40%),
+      transparent var(--edge-end)
+    );
+  }
+  .scroll-edge-bottom > i {
+    -webkit-mask-image: linear-gradient(
       to top,
-      color-mix(in srgb, var(--background) 80%, transparent),
-      color-mix(in srgb, var(--background) 62%, transparent) calc(100% - 32px),
+      #000 calc(var(--edge-end) - 40%),
+      transparent var(--edge-end)
+    );
+    mask-image: linear-gradient(
+      to top,
+      #000 calc(var(--edge-end) - 40%),
+      transparent var(--edge-end)
+    );
+  }
+  .scroll-edge > i:nth-child(2) {
+    --edge-blur: 4px;
+    --edge-end: 92%;
+  }
+  .scroll-edge > i:nth-child(3) {
+    --edge-blur: 6px;
+    --edge-end: 82%;
+  }
+  .scroll-edge > i:nth-child(4) {
+    --edge-blur: 10px;
+    --edge-end: 70%;
+  }
+  /* A light wash of the canvas keeps a title legible over what softens under it. */
+  .scroll-edge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--background) 72%, transparent),
+      color-mix(in srgb, var(--background) 38%, transparent) 55%,
       transparent
     );
-    mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  }
+  .scroll-edge-bottom::after {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--background) 62%, transparent),
+      color-mix(in srgb, var(--background) 28%, transparent) 55%,
+      transparent
+    );
   }
 
   [data-bg='sky'] .chat-canvas {
@@ -489,7 +773,7 @@
    */
 
   .markdown {
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.7;
     word-break: normal;
     overflow-wrap: break-word;
@@ -565,7 +849,7 @@
   }
   .markdown img {
     max-width: 100%;
-    border-radius: 12px;
+    border-radius: var(--radius);
   }
   .markdown a {
     color: var(--accent-blue);
@@ -576,19 +860,24 @@
   .markdown code {
     font-size: 0.86em;
     padding: 0.12em 0.36em;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
   .markdown pre {
     overflow: hidden;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: calc(var(--radius) + 4px);
     background: transparent;
   }
   .markdown pre code {
     background: transparent;
     padding: 0;
+  }
+  /* 没有语言标记的代码块不走高亮，内边距和带语言的块同一套。 */
+  .markdown pre > code {
+    display: block;
+    padding: 12px 16px;
   }
   .markdown-code {
     position: relative;
@@ -610,6 +899,16 @@
       pointer-events: auto;
     }
   }
+  .markdown .markdown-table {
+    margin: 0.65em 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+  }
+  .markdown .markdown-table table {
+    margin: 0;
+    border-style: hidden;
+  }
   .markdown table {
     border-collapse: collapse;
     font-size: 14px;
@@ -617,7 +916,7 @@
   .markdown th,
   .markdown td {
     border: 1px solid var(--border);
-    padding: 6px 10px;
+    padding: 8px 12px;
     text-align: left;
   }
   .markdown th {
@@ -626,7 +925,7 @@
   }
   .markdown blockquote {
     margin-left: 0;
-    padding-left: 0.9em;
+    padding-left: 12px;
     border-left: 3px solid var(--border);
     color: var(--muted-foreground);
   }
@@ -636,18 +935,18 @@
     color: var(--foreground) !important;
     border: 1px solid color-mix(in srgb, white 45%, transparent) !important;
     backdrop-filter: blur(18px) saturate(1.4);
-    border-radius: 16px !important;
+    border-radius: calc(var(--radius) + 4px) !important;
   }
   .dark [data-sonner-toast] {
     border-color: rgba(255, 255, 255, 0.12) !important;
   }
 
-  /* 卡片落在蓝色气泡上，hover 必须是不透明底色，透明的前景色会把蓝色透出来。 */
+  /* 当前网页条贴在蓝色气泡上，底色和 hover 都用不透明色，避免把蓝色透出来。 */
   .user-page-card {
     background-color: var(--background);
     border-color: color-mix(in oklab, var(--foreground) 12%, var(--background));
   }
   .user-page-card:hover {
-    background-color: color-mix(in oklab, var(--foreground) 7%, var(--background));
+    background-color: var(--fill-solid-hover);
   }
 }

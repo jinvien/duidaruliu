@@ -66,10 +66,9 @@ function readArea(db: IDBDatabase, area: StorageArea): Promise<StorageItems> {
 }
 
 export function createIndexedDbStorage(): KeyValueStorage {
-  const listeners = new Set<
-    (changes: Record<string, StorageChange>, area: StorageArea) => void
-  >();
-  const channel = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(CHANNEL);
+  const listeners = new Set<(changes: Record<string, StorageChange>, area: StorageArea) => void>();
+  const channel =
+    typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(CHANNEL);
   channel?.addEventListener('message', (event: MessageEvent) => {
     const data = event.data as { area?: StorageArea; changes?: Record<string, StorageChange> };
     if ((data?.area !== 'local' && data?.area !== 'sync') || !data.changes) return;

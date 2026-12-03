@@ -19,12 +19,14 @@ import {
   setIsViewHistoryMode,
   storeCurrentMessagesFunc,
 } from '../../../store/historySlice';
-import { setThemePreference, type ThemePreference } from '../../../store/appSlice';
+import {
+  THEME_PREFERENCES,
+  setThemePreference,
+  type ThemePreference,
+} from '../../../store/appSlice';
 import { useShellNav } from '../../../shell/ChatRoot';
-import { getMcpRuntime, subscribeMcpRuntime } from '../../../mcp/session';
 import { exportJsonArrayToFile } from '../../../utils/filesHelper';
 import store from '../../../store';
-import { Tooltip } from '@ddrl/ui';
 
 const HeaderSection: React.FC = () => {
   const { t } = useTranslation();
@@ -36,10 +38,7 @@ const HeaderSection: React.FC = () => {
   const modelLabel = useAppSelector(selectSelectedModelLabel);
   const { isViewHistoryMode, isShowHistoryPanel } = useAppSelector((state) => state.history);
   const { responseStatus } = useAppSelector((state) => state.chat);
-  const mcpToolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
-  const mcpServers = useAppSelector((state) => state.mcp.servers);
   const theme = useAppSelector((state) => state.app.theme);
-  const mcpRuntime = useSyncExternalStore(subscribeMcpRuntime, getMcpRuntime, getMcpRuntime);
 
   const titleSource = messages.find((message) => message.role === 'user') ?? messages[0];
   const title = titleSource?.content.trim() || modelLabel;
@@ -60,45 +59,25 @@ const HeaderSection: React.FC = () => {
     }
   };
 
-  const mcpDisconnected =
-    mcpToolsEnabled &&
-    mcpServers.some(
-      (server) =>
-        server.enabled &&
-        mcpRuntime.find((item) => item.name === server.name)?.status !== 'connected',
-    );
-
-  const menuButton = (
-    <Button
-      variant="glass"
-      size="icon"
-      aria-label={t('chat.openSideMenu')}
-      className="relative"
-      onClick={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
-    >
-      <MenuIcon className="size-5" />
-      {mcpDisconnected ? (
-        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-amber-500" />
-      ) : null}
-    </Button>
-  );
-
   const setTheme = (next: ThemePreference) => dispatch(setThemePreference(next));
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
-      <div className="mx-auto flex h-14 max-w-[760px] items-center gap-2 px-3">
+      <div className="mx-auto flex h-(--bar-h) max-w-[760px] items-center gap-2 px-3">
         <div className="pointer-events-auto">
           <GlassGroup>
-            {mcpDisconnected ? (
-              <Tooltip content={t('chat.mcpDisconnected')}>{menuButton}</Tooltip>
-            ) : (
-              menuButton
-            )}
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label={t('chat.openSideMenu')}
+              onClick={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
+            >
+              <MenuIcon className="size-5" />
+            </Button>
           </GlassGroup>
         </div>
         {title ? (
-          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-[15px] font-semibold">
+          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-body font-semibold">
             {title}
           </div>
         ) : (
@@ -106,7 +85,12 @@ const HeaderSection: React.FC = () => {
         )}
         <div className="pointer-events-auto">
           <GlassGroup>
-            <Button variant="glass" size="icon" aria-label={t('chat.newChat')} onClick={() => void createNewChat()}>
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label={t('chat.newChat')}
+              onClick={() => void createNewChat()}
+            >
               <Plus className="size-5" />
             </Button>
             <Menu
@@ -117,7 +101,9 @@ const HeaderSection: React.FC = () => {
                 </Button>
               }
             >
-              <MenuItem onClick={() => push({ name: 'settings' })}>{t('chat.settingsTitle')}</MenuItem>
+              <MenuItem onClick={() => push({ name: 'settings' })}>
+                {t('chat.settingsTitle')}
+              </MenuItem>
               <MenuItem
                 disabled={!messages.length}
                 onClick={() => {
@@ -131,7 +117,7 @@ const HeaderSection: React.FC = () => {
                         lastModel: current[current.length - 1]?.model ?? '',
                       },
                     ],
-                    `ddrl_chat_${dayjs().format('YYYY_MM_DD')}.json`,
+                    `ddrl_chat_${dayjs().format('YYYY_MM_DD')}.json`
                   );
                   notify.success(t('chat.exportSuccess'));
                 }}
@@ -139,8 +125,13 @@ const HeaderSection: React.FC = () => {
                 {t('chat.exportThis')}
               </MenuItem>
               <MenuSeparator />
-              {(['system', 'light', 'dark'] as const).map((item) => (
-                <MenuItem key={item} checked={theme === item} closeOnClick={false} onClick={() => setTheme(item)}>
+              {THEME_PREFERENCES.map((item) => (
+                <MenuItem
+                  key={item}
+                  checked={theme === item}
+                  closeOnClick={false}
+                  onClick={() => setTheme(item)}
+                >
                   {t(`appearance.${item}`)}
                 </MenuItem>
               ))}

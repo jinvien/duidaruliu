@@ -14,6 +14,7 @@ import {
   CommandGroup,
   CommandItem,
   CommandList,
+  GLASS_RADIUS,
   GlassSurface,
   Menu,
   MenuItem,
@@ -29,15 +30,33 @@ import { composerCanSend, composerEnterAction, composerStopVisible } from '../co
 import store from '../../../store';
 import { setIsViewHistoryMode } from '../../../store/historySlice';
 import { addMessage } from '../../../store/chatSlice';
-import { discardPage, loadPageRef } from '../../../store/pageSlice';
+import {
+  disablePageImages,
+  discardPage,
+  enablePageImages,
+  loadPageRef,
+  pageImageRemoved,
+} from '../../../store/pageSlice';
 import { getChatHost } from '../../../host';
 import { selectContextLimit } from '../../../page/contextLimit';
 import { useChat } from '../../../hooks/useChat';
 import { ChatImageError, MAX_CHAT_IMAGES, fileToChatImage } from '../../../utils/chatImage';
 import { modelCapabilityMark, modelHasVision } from '../../../utils/modelCapability';
-import { selectBackendReady, selectCombinedModels, selectSelectedModelKey } from '../../../models/selection';
-import { hasModelSetupIssue, hasNoSelectableModels, selectModelReadiness } from '../../../models/readiness';
-import { articleCommands, findQuickCommand, toSuggestionOptions } from '../../../utils/quickCommand';
+import {
+  selectBackendReady,
+  selectCombinedModels,
+  selectSelectedModelKey,
+} from '../../../models/selection';
+import {
+  hasModelSetupIssue,
+  hasNoSelectableModels,
+  selectModelReadiness,
+} from '../../../models/readiness';
+import {
+  articleCommands,
+  findQuickCommand,
+  toSuggestionOptions,
+} from '../../../utils/quickCommand';
 
 import ModelPicker from './ModelPicker';
 import ModelStatusCard from './ModelStatusCard';
@@ -77,15 +96,32 @@ const ChatSender: React.FC = () => {
   const capabilityMark = modelCapabilityMark(
     allModels,
     selectedKey,
-    modelsStatus === 'idle' ? 'loading' : modelsStatus,
+    modelsStatus === 'idle' ? 'loading' : modelsStatus
   );
   const visionEnabled = backendReady && modelHasVision(allModels, selectedKey);
-  const showAttach = backendReady && (visionEnabled || capabilityMark === 'pending' || capabilityMark === 'unknown');
+  const showAttach =
+    backendReady && (visionEnabled || capabilityMark === 'pending' || capabilityMark === 'unknown');
   visionEnabledRef.current = visionEnabled;
 
   useEffect(() => {
     if (!visionEnabled) setPendingImages([]);
   }, [visionEnabled]);
+
+  const pageImagesActive = page.imageStatus !== 'off';
+  useEffect(() => {
+    if (!visionEnabled && pageImagesActive) disablePageImages(dispatch);
+  }, [dispatch, pageImagesActive, visionEnabled]);
+
+  const togglePageImages = useCallback(async () => {
+    const { ref, imageStatus } = store.getState().page;
+    if (!ref || imageStatus === 'loading') return;
+    if (imageStatus === 'on') {
+      disablePageImages(dispatch);
+      return;
+    }
+    const count = await enablePageImages(dispatch, ref);
+    if (count === 0) notify.warning(t('chat.page.imagesNone'));
+  }, [dispatch, t]);
 
   useLayoutEffect(() => {
     const pos = caretRef.current;
@@ -131,7 +167,7 @@ const ChatSender: React.FC = () => {
       if (!next.length || !visionEnabledRef.current) return;
       setPendingImages((current) => [...current, ...next].slice(0, MAX_CHAT_IMAGES));
     },
-    [pendingImages.length, t],
+    [pendingImages.length, t]
   );
 
   const streaming = agentIsStreaming();
@@ -142,8 +178,11 @@ const ChatSender: React.FC = () => {
     (content: string = userContent) => {
       const status = store.getState().chat.responseStatus;
       if (!composerCanSend(status, agentIsStreaming(), content.length > 0, backendReady)) return;
+      if (store.getState().page.imageStatus === 'loading') return;
       const images: ChatImage[] | undefined =
-        visionEnabled && pendingImages.length ? pendingImages.map(({ dataUrl }) => ({ dataUrl })) : undefined;
+        visionEnabled && pendingImages.length
+          ? pendingImages.map(({ dataUrl }) => ({ dataUrl }))
+          : undefined;
       const pageRef = store.getState().page.ref;
       dispatch(setIsViewHistoryMode(false));
       if (content === userContent) setUserContent('');
@@ -155,7 +194,7 @@ const ChatSender: React.FC = () => {
       dispatch(addMessage(userMessage));
       sendMessage();
     },
-    [dispatch, backendReady, pendingImages, sendMessage, userContent, visionEnabled],
+    [dispatch, backendReady, pendingImages, sendMessage, userContent, visionEnabled]
   );
 
   const pageChips: PageChip[] = articleCommands(quickCategories).map((command) => ({
@@ -176,7 +215,8 @@ const ChatSender: React.FC = () => {
       ? t('chat.imageLimit', { count: MAX_CHAT_IMAGES })
       : t('chat.attachImage');
 
-  const slashOpen = userContent.startsWith('/') && !userContent.includes('\n') && quickOptions.length > 0;
+  const slashOpen =
+    userContent.startsWith('/') && !userContent.includes('\n') && quickOptions.length > 0;
   const slashQuery = slashOpen ? userContent.slice(1).trim().toLowerCase() : '';
   const slashItems = useMemo(() => {
     if (!slashOpen) return [];
@@ -186,9 +226,9 @@ const ChatSender: React.FC = () => {
           (command) =>
             !slashQuery ||
             command.title.toLowerCase().includes(slashQuery) ||
-            category.name.toLowerCase().includes(slashQuery),
+            category.name.toLowerCase().includes(slashQuery)
         )
-        .map((command) => ({ ...command, category: category.name })),
+        .map((command) => ({ ...command, category: category.name }))
     );
   }, [quickCategories, slashOpen, slashQuery]);
 
@@ -196,7 +236,10 @@ const ChatSender: React.FC = () => {
     setHighlight(0);
   }, [slashQuery, slashOpen]);
 
-  const canSend = composerCanSend(responseStatus, agentIsStreaming(), userContent.length > 0, backendReady);
+  const pageImagesLoading = page.imageStatus === 'loading';
+  const canSend =
+    composerCanSend(responseStatus, agentIsStreaming(), userContent.length > 0, backendReady) &&
+    !pageImagesLoading;
   const slashPanel = usePresence(slashOpen && slashItems.length > 0, 160);
   const lastSlashItems = useRef(slashItems);
   if (slashItems.length) lastSlashItems.current = slashItems;
@@ -204,7 +247,9 @@ const ChatSender: React.FC = () => {
 
   return (
     <div className="space-y-2">
-      {page.status === 'loading' ? <PageStatusCard state="loading" text={t('chat.page.loading')} /> : null}
+      {page.status === 'loading' ? (
+        <PageStatusCard state="loading" text={t('chat.page.loading')} />
+      ) : null}
       {pageErrorText ? (
         <PageStatusCard state="error" text={pageErrorText} onClose={() => discardPage(dispatch)} />
       ) : null}
@@ -213,21 +258,29 @@ const ChatSender: React.FC = () => {
           page={page.ref}
           chips={pageChips}
           contextLimit={contextLimit}
-          disabled={!composerCanSend(responseStatus, streaming, true, backendReady)}
+          disabled={
+            !composerCanSend(responseStatus, streaming, true, backendReady) || pageImagesLoading
+          }
+          imageStatus={page.imageStatus}
+          imagesBlockedHint={visionEnabled ? undefined : t('chat.page.imagesNoVision')}
           onRemove={() => discardPage(dispatch)}
           onChip={(text) => handleSubmit(text)}
+          onToggleImages={() => void togglePageImages()}
+          onRemoveImage={(url) => dispatch(pageImageRemoved(url))}
         />
       ) : null}
       {visionEnabled && pendingImages.length > 0 ? (
         <div className="flex gap-2">
           {pendingImages.map((image) => (
-            <div key={image.id} className="relative size-14 overflow-hidden rounded-xl">
+            <div key={image.id} className="relative size-14 overflow-hidden rounded-lg">
               <img src={image.dataUrl} alt="" className="size-full object-cover" />
               <button
                 type="button"
                 className="absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75"
                 aria-label={t('chat.removeImage')}
-                onClick={() => setPendingImages((current) => current.filter((item) => item.id !== image.id))}
+                onClick={() =>
+                  setPendingImages((current) => current.filter((item) => item.id !== image.id))
+                }
               >
                 <X className="size-3" />
               </button>
@@ -248,7 +301,9 @@ const ChatSender: React.FC = () => {
         }}
       />
       <ToolApprovalCard />
-      {hasModelSetupIssue(readiness) ? <ModelStatusCard readiness={readiness} variant="inline" /> : null}
+      {hasModelSetupIssue(readiness) ? (
+        <ModelStatusCard readiness={readiness} variant="inline" />
+      ) : null}
       {hasNoSelectableModels(readiness) ? null : (
         <div className="relative">
           {slashPanel.mounted ? (
@@ -257,7 +312,7 @@ const ChatSender: React.FC = () => {
               data-closing={slashPanel.closing ? '' : undefined}
             >
               <GlassSurface
-                radius={18}
+                radius={GLASS_RADIUS.popover}
                 refraction="always"
                 variant="regular"
                 pad={4}
@@ -267,19 +322,23 @@ const ChatSender: React.FC = () => {
                   <CommandList>
                     <CommandEmpty>{t('quickCommandSetting.emptyCategory')}</CommandEmpty>
                     {quickCategories.map((category) => {
-                      const commands = shownSlashItems.filter((item) => item.category === category.name);
+                      const commands = shownSlashItems.filter(
+                        (item) => item.category === category.name
+                      );
                       if (!commands.length) return null;
                       return (
                         <CommandGroup key={category.id} heading={category.name}>
                           {commands.map((command) => {
-                            const index = shownSlashItems.findIndex((item) => item.id === command.id);
+                            const index = shownSlashItems.findIndex(
+                              (item) => item.id === command.id
+                            );
                             return (
                               <CommandItem
                                 key={command.id}
                                 value={command.id}
                                 data-selected={index === highlight}
-                                className={`cursor-default rounded-[14px] px-3 py-2 transition-colors duration-150 ${
-                                  index === highlight ? 'bg-foreground/8' : ''
+                                className={`cursor-default rounded-(--inner-radius) px-3 py-2 transition-colors duration-150 ${
+                                  index === highlight ? 'bg-fill-hover' : ''
                                 }`}
                                 onMouseMove={() => {
                                   if (index !== highlight) setHighlight(index);
@@ -301,17 +360,23 @@ const ChatSender: React.FC = () => {
               </GlassSurface>
             </div>
           ) : null}
-          <GlassSurface radius={26} refraction="interactive" variant="regular" pad={6} className="p-2">
+          <GlassSurface
+            radius={GLASS_RADIUS.composer}
+            refraction="interactive"
+            variant="regular"
+            pad={6}
+            className="p-2"
+          >
             <textarea
               ref={composerInputRef}
               value={userContent}
               rows={1}
-              className="max-h-40 w-full resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
+              className="max-h-40 w-full resize-none bg-transparent px-2 py-1.5 text-body outline-none"
               onChange={(event) => setUserContent(event.target.value)}
               onPaste={(event) => {
                 if (!visionEnabled || turnBusy) return;
                 const files = Array.from(event.clipboardData?.files ?? []).filter((file) =>
-                  file.type.startsWith('image/'),
+                  file.type.startsWith('image/')
                 );
                 if (!files.length) return;
                 const text = event.clipboardData?.getData('text') ?? '';
@@ -385,7 +450,10 @@ const ChatSender: React.FC = () => {
                     </MenuItem>
                   ) : null}
                   {canCapturePage ? (
-                    <MenuItem disabled={page.status === 'loading'} onClick={() => void loadPageRef(dispatch)}>
+                    <MenuItem
+                      disabled={page.status === 'loading'}
+                      onClick={() => void loadPageRef(dispatch)}
+                    >
                       <FileText className="size-4" />
                       {t('chat.page.attach')}
                     </MenuItem>

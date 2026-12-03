@@ -106,9 +106,8 @@ async function main() {
   const { addMessage, setMessages } = await import('../src/store/chatSlice.ts');
   const { setOllamaModelParams, setOllamaUrl } = await import('../src/store/ollamaSlice.ts');
   const { normalizeConversation } = await import('../src/store/historySlice.ts');
-  const { answerModelName, groupChatBlocks, lastAnswerModel } = await import(
-    '../src/utils/chatView.ts'
-  );
+  const { answerModelName, groupChatBlocks, lastAnswerModel } =
+    await import('../src/utils/chatView.ts');
   const runtime = await import('../src/agent/runtime.ts');
 
   const reported: unknown[] = [];

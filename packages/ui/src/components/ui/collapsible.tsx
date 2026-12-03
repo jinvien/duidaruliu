@@ -2,18 +2,23 @@ import { useState } from 'react';
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
 import { ChevronRight } from 'lucide-react';
 
+import { cn } from '../../lib/utils';
+
 function Collapsible({
   title,
   children,
   defaultOpen = false,
   open,
   onOpenChange,
+  triggerClassName,
 }: {
   title: React.ReactNode;
   children: React.ReactNode;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** 标题行的额外内边距。默认贴着容器左缘，卡片行自己补 12px。 */
+  triggerClassName?: string;
 }) {
   const [inner, setInner] = useState(defaultOpen);
   const isOpen = open ?? inner;
@@ -25,13 +30,18 @@ function Collapsible({
         onOpenChange?.(next);
       }}
     >
-      <CollapsiblePrimitive.Trigger className="flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left text-sm transition-colors hover:bg-foreground/5">
+      <CollapsiblePrimitive.Trigger
+        className={cn(
+          'flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm transition-colors hover:bg-fill',
+          triggerClassName
+        )}
+      >
         <ChevronRight
-          className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out ${isOpen ? 'rotate-90' : ''}`}
+          className={`size-4 shrink-0 text-muted-foreground transition-transform duration-220 ease-out ${isOpen ? 'rotate-90' : ''}`}
         />
         <span className="min-w-0 flex-1">{title}</span>
       </CollapsiblePrimitive.Trigger>
-      <CollapsiblePrimitive.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-250 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none">
+      <CollapsiblePrimitive.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-220 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none">
         {children}
       </CollapsiblePrimitive.Panel>
     </CollapsiblePrimitive.Root>

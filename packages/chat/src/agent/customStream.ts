@@ -4,7 +4,12 @@ import { effectiveProtocol, type CustomModel, type CustomProtocol } from '../mod
 import { buildChatCompletionsBody, handleChatCompletionsEvent } from './custom/chatCompletions';
 import { createStreamCore, type ProtocolHandler } from './custom/core';
 import { buildMessagesBody, handleMessagesEvent } from './custom/messages';
-import { neutralTools, toNeutralMessages, type CustomStreamRequest } from './custom/neutral';
+import {
+  neutralTools,
+  toNeutralMessages,
+  withoutLinkedImages,
+  type CustomStreamRequest,
+} from './custom/neutral';
 import { buildResponsesBody, handleResponsesEvent } from './custom/responses';
 
 import type { AssistantMessageEventStream } from '@earendil-works/pi-ai/utils/event-stream';
@@ -77,6 +82,11 @@ export function customPiModel(model: CustomModel): Model<Api> {
   } as Model<Api>;
 }
 
+/** 请求内容被拒。鉴权、限流和 5xx 换内容也没用，不在此列。 */
+function isRequestRejected(error: unknown): boolean {
+  return error instanceof Error && /^HTTP (400|413|415|422)\b/.test(error.message);
+}
+
 /**
  * 立刻返回事件流，请求与解析在流内部完成。失败写入 error 事件，不向外抛。
  */
@@ -87,6 +97,7 @@ export function streamCustomChat(
   request: CustomStreamRequest
 ): AssistantMessageEventStream {
   const { stream, sink } = createStreamCore(piModel, request.model.model, options?.signal);
+  if (request.onWebSearch) sink.webSearch = request.onWebSearch;
   const protocol = effectiveProtocol(request.model);
   const adapter = ADAPTERS[protocol];
 
@@ -94,17 +105,27 @@ export function streamCustomChat(
     try {
       const messages = toNeutralMessages(context.messages, request);
       const tools = neutralTools(context.messages, request);
-      await sseFetch(
-        {
-          url: request.model.url,
-          method: 'POST',
-          headers: buildCustomHeaders(request, protocol),
-          body: JSON.stringify(adapter.build(messages, tools, request)),
-          signal: options?.signal,
-          fetchImpl: request.fetchImpl,
-        },
-        (event) => adapter.handle(event, sink)
-      );
+      const send = (list: readonly NeutralMessage[]) =>
+        sseFetch(
+          {
+            url: request.model.url,
+            method: 'POST',
+            headers: buildCustomHeaders(request, protocol),
+            body: JSON.stringify(adapter.build(list, tools, request)),
+            signal: options?.signal,
+            fetchImpl: request.fetchImpl,
+          },
+          (event) => adapter.handle(event, sink)
+        );
+      try {
+        await send(messages);
+      } catch (error) {
+        // 服务端取不到链接图（防盗链、内网、过期签名）时整条请求会被拒。
+        // 非 2xx 在读流之前就抛出，此时还没有输出，去掉链接图重发一次是安全的。
+        const fallback = withoutLinkedImages(messages);
+        if (fallback === messages || !isRequestRejected(error)) throw error;
+        await send(fallback);
+      }
       // 多数协议有明确的结束事件，没有时以连接正常结束为准。
       sink.finish();
     } catch (error) {

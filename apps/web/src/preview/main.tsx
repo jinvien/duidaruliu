@@ -1,12 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import {
-  ChatRoot,
-  OPEN_SETTINGS_EVENT,
-  installChatHost,
-  setServiceFetch,
-  store,
-} from '@ddrl/chat';
+import { ChatRoot, OPEN_SETTINGS_EVENT, installChatHost, setServiceFetch, store } from '@ddrl/chat';
 import { createWebServiceFetch } from '../dev/serviceFetch';
 import { createIndexedDbStorage } from './idbStorage';
 
@@ -30,7 +24,7 @@ setServiceFetch(
   createWebServiceFetch(() => {
     const state = store.getState();
     return { ollamaUrl: state.ollama.ollamaUrl, servers: state.mcp.servers };
-  }),
+  })
 );
 
 const Preview = () => (
@@ -50,5 +44,5 @@ const Preview = () => (
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <Preview />
-  </React.StrictMode>,
+  </React.StrictMode>
 );

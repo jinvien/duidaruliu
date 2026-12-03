@@ -11,7 +11,9 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
-function server(partial: Partial<McpServerRecord> & { name: string; url: string }): McpServerRecord {
+function server(
+  partial: Partial<McpServerRecord> & { name: string; url: string }
+): McpServerRecord {
   return {
     headers: [],
     enabled: true,
@@ -41,23 +43,23 @@ function main() {
 
   assert(
     requestNeedsOriginRewrite(`${ollama}/api/chat`, ollama, [remote]),
-    'ollama origin is always rewritten',
+    'ollama origin is always rewritten'
   );
   assert(
     !requestNeedsOriginRewrite('http://127.0.0.1:9/api/chat', ollama, []),
-    'another port on the same host is not the ollama rule',
+    'another port on the same host is not the ollama rule'
   );
   assert(
     requestNeedsOriginRewrite('http://localhost:3001/mcp', ollama, [local, remote, skipped]),
-    'enabled localhost MCP with rewriteOrigin is rewritten',
+    'enabled localhost MCP with rewriteOrigin is rewritten'
   );
   assert(
     !requestNeedsOriginRewrite('https://example.com/mcp', ollama, [local, remote]),
-    'remote MCP without rewriteOrigin is left alone',
+    'remote MCP without rewriteOrigin is left alone'
   );
   assert(
     !requestNeedsOriginRewrite('http://127.0.0.1:4000/mcp', ollama, [skipped]),
-    'rewriteOrigin false does not rewrite a loopback MCP',
+    'rewriteOrigin false does not rewrite a loopback MCP'
   );
 
   if (failed) {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Field, Input, Sheet } from '@ddrl/ui';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -40,46 +40,61 @@ const CustomLink: React.FC = () => {
             onClick={() => setEditing({ ...link, index })}
           />
         ))}
-        <ActionRow icon={<Plus className="size-4" />} onClick={() => setEditing({ title: '', url: '' })}>
+        <ActionRow
+          icon={<Plus className="size-4" />}
+          onClick={() => setEditing({ title: '', url: '' })}
+        >
           {t('customLinkSetting.addLink')}
         </ActionRow>
       </Group>
-      {editing ? (
-        <LinkSheet
-          draft={editing}
-          onClose={() => setEditing(null)}
-          onSave={(draft) => {
-            const item = { title: draft.title.trim(), url: draft.url.trim() };
-            persist(
-              draft.index == null ? [...links, item] : links.map((link, index) => (index === draft.index ? item : link)),
-            );
-            setEditing(null);
-          }}
-          onRemove={(draft) => {
-            persist(links.filter((_, index) => index !== draft.index));
-            setEditing(null);
-          }}
-        />
-      ) : null}
+      <LinkSheet
+        open={editing != null}
+        draft={editing}
+        onClose={() => setEditing(null)}
+        onSave={(draft) => {
+          const item = { title: draft.title.trim(), url: draft.url.trim() };
+          persist(
+            draft.index == null
+              ? [...links, item]
+              : links.map((link, index) => (index === draft.index ? item : link))
+          );
+          setEditing(null);
+        }}
+        onRemove={(draft) => {
+          persist(links.filter((_, index) => index !== draft.index));
+          setEditing(null);
+        }}
+      />
     </div>
   );
 };
 
 function LinkSheet({
+  open,
   draft,
   onClose,
   onSave,
   onRemove,
 }: {
-  draft: LinkDraft;
+  open: boolean;
+  draft: LinkDraft | null;
   onClose: () => void;
   onSave: (draft: LinkDraft) => void;
   onRemove: (draft: LinkDraft) => void;
 }) {
   const { t } = useTranslation();
-  const [title, setTitle] = useState(draft.title);
-  const [url, setUrl] = useState(draft.url);
+  const held = useRef(draft);
+  if (draft) held.current = draft;
+  const current = held.current ?? { title: '', url: '' };
+  const [title, setTitle] = useState(current.title);
+  const [url, setUrl] = useState(current.url);
   const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!open || !draft) return;
+    setTitle(draft.title);
+    setUrl(draft.url);
+    setTouched(false);
+  }, [open, draft]);
   const titleError = touched && !title.trim() ? t('customLinkSetting.inputTitle') : undefined;
   const urlError = !touched
     ? undefined
@@ -91,21 +106,25 @@ function LinkSheet({
   const submit = () => {
     setTouched(true);
     if (!title.trim() || !URL_PATTERN.test(url.trim())) return;
-    onSave({ ...draft, title, url });
+    onSave({ ...current, title, url });
   };
-  const isEdit = draft.index != null;
+  const isEdit = current.index != null;
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
       title={t(isEdit ? 'customLinkSetting.editLink' : 'customLinkSetting.addLink')}
       closeLabel={t('formAction.close')}
       footer={
         <>
           {isEdit ? (
-            <Button variant="ghost" className="mr-auto text-destructive" onClick={() => onRemove(draft)}>
+            <Button
+              variant="ghost"
+              className="mr-auto text-destructive"
+              onClick={() => onRemove(current)}
+            >
               {t('formAction.delete')}
             </Button>
           ) : null}

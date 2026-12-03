@@ -1,6 +1,8 @@
 import { Button, GlassGroup, ScrollEdge } from '@ddrl/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+
+import { Group, NavRow } from './components/list';
 
 import { useChatLayout, useMinWidth } from '../../shell/layout';
 import { useShellNav } from '../../shell/ChatRoot';
@@ -33,8 +35,8 @@ function PageBody({ page }: { page: SettingsPage }) {
 function BarHeader({ title, onBack }: { title: string; onBack?: () => void }) {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2.5 px-3">
-      <ScrollEdge edge="top" className="z-0 h-[72px]" />
+    <header className="sticky top-0 z-10 flex h-(--bar-h) shrink-0 items-center gap-2.5 px-3">
+      <ScrollEdge edge="top" className="z-0" />
       {onBack ? (
         <GlassGroup className="relative">
           <Button variant="glass" size="icon" aria-label={t('chat.backToChat')} onClick={onBack}>
@@ -42,7 +44,7 @@ function BarHeader({ title, onBack }: { title: string; onBack?: () => void }) {
           </Button>
         </GlassGroup>
       ) : null}
-      <h1 className="relative min-w-0 truncate text-[17px] font-semibold">{title}</h1>
+      <h1 className="relative min-w-0 truncate text-title font-semibold">{title}</h1>
     </header>
   );
 }
@@ -57,34 +59,32 @@ const SettingsPageView: React.FC = () => {
   const pageTitle = t(PAGES.find((item) => item.id === page)?.label ?? 'chat.settingsTitle');
 
   const list = (
-    <div className="space-y-5 px-3 pt-1 pb-6">
+    <div className="space-y-5 px-3 pt-(--page-inset) pb-6">
       {(['general', 'model', 'extension'] as const).map((group) => (
-        <section key={group}>
-          <div className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">
-            {t(group === 'general' ? 'appearance.general' : group === 'model' ? 'appearance.models' : 'appearance.extensions')}
-          </div>
-          <div className="overflow-hidden rounded-2xl bg-foreground/5">
-            {PAGES.filter((item) => item.group === group).map((item) => {
-              const current = split && page === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={current ? 'page' : undefined}
-                  className={`flex h-12 w-full items-center justify-between border-b border-foreground/6 px-3 text-left text-[15px] outline-none transition-colors duration-150 last:border-0 hover:bg-foreground/5 focus-visible:bg-foreground/5 active:bg-foreground/8 ${
-                    current ? 'bg-foreground/8' : ''
-                  }`}
-                  onClick={() => {
-                    if (!current) push({ name: 'detail', page: item.id });
-                  }}
-                >
-                  <span>{t(item.label)}</span>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <Group
+          key={group}
+          label={t(
+            group === 'general'
+              ? 'appearance.general'
+              : group === 'model'
+                ? 'appearance.models'
+                : 'appearance.extensions'
+          )}
+        >
+          {PAGES.filter((item) => item.group === group).map((item) => {
+            const current = split && page === item.id;
+            return (
+              <NavRow
+                key={item.id}
+                title={t(item.label)}
+                current={current}
+                onClick={() => {
+                  if (!current) push({ name: 'detail', page: item.id });
+                }}
+              />
+            );
+          })}
+        </Group>
       ))}
     </div>
   );
@@ -92,7 +92,7 @@ const SettingsPageView: React.FC = () => {
   const detail = (
     <div className="relative min-h-0 flex-1 overflow-y-auto">
       <BarHeader title={pageTitle} onBack={back} />
-      <div className="mx-auto max-w-[880px] px-4 pt-1 pb-10">
+      <div className="mx-auto max-w-[880px] px-4 pt-(--page-inset) pb-10">
         <PageBody page={page} />
       </div>
     </div>
@@ -101,7 +101,7 @@ const SettingsPageView: React.FC = () => {
   if (split) {
     return (
       <div className="flex h-full bg-background">
-        <aside className="relative w-64 shrink-0 overflow-y-auto border-r border-foreground/8">
+        <aside className="relative w-64 shrink-0 overflow-y-auto border-r border-line">
           <BarHeader title={t('chat.settingsTitle')} />
           {list}
         </aside>
@@ -110,7 +110,8 @@ const SettingsPageView: React.FC = () => {
     );
   }
 
-  if (view.name === 'detail') return <div className="flex h-full flex-col bg-background">{detail}</div>;
+  if (view.name === 'detail')
+    return <div className="flex h-full flex-col bg-background">{detail}</div>;
 
   return (
     <div className="flex h-full flex-col bg-background">

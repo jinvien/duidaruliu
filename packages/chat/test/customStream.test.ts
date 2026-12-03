@@ -6,6 +6,7 @@ import {
   streamCustomChat,
   testCustomModelConnection,
 } from '../src/agent/customStream';
+import { LINKED_IMAGE_MIME } from '../src/utils/chatImage';
 
 import type { AssistantMessageEvent, Message, ToolCall } from '@earendil-works/pi-ai';
 import type { CustomStreamRequest } from '../src/agent/customStream';
@@ -69,6 +70,7 @@ function model(overrides: Partial<CustomModel> = {}): CustomModel {
     tools: true,
     vision: false,
     thinking: false,
+    webSearch: false,
     customProtocol: false,
     protocol: 'chat_completions',
     sessionHeaders: false,
@@ -146,6 +148,85 @@ const tool = {
   description: 'Echo a question',
   parameters: { type: 'object', properties: { q: { type: 'string' } } },
 };
+
+/** 页面图片下载失败时以链接发送；服务端拒收时去掉链接图重发一次。 */
+async function linkedImages() {
+  const withLink: Message[] = [
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: '看图' },
+        { type: 'image', data: 'QUJD', mimeType: 'image/png' },
+        { type: 'image', data: 'https://img.example.com/a.jpg', mimeType: LINKED_IMAGE_MIME },
+      ],
+      timestamp: 1,
+    },
+  ];
+  const done = [{ data: { choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] } }];
+
+  const chat = await run(withLink, done, model({ vision: true }));
+  equal(
+    chat.captured.body.messages[0].content.slice(1),
+    [
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,QUJD' } },
+      { type: 'image_url', image_url: { url: 'https://img.example.com/a.jpg' } },
+    ],
+    'chat completions: linked image goes as plain url'
+  );
+
+  const responses = await run(
+    withLink,
+    [
+      {
+        event: 'response.completed',
+        data: { type: 'response.completed', response: { status: 'completed' } },
+      },
+    ],
+    model({ vision: true, protocol: 'responses', url: 'https://gateway.example.com/v1/responses' })
+  );
+  equal(
+    responses.captured.body.input[0].content[2],
+    { type: 'input_image', image_url: 'https://img.example.com/a.jpg' },
+    'responses: linked image goes as plain url'
+  );
+
+  const messages = await run(
+    withLink,
+    [{ event: 'message_stop', data: { type: 'message_stop' } }],
+    model({ vision: true, protocol: 'messages', url: 'https://gateway.example.com/v1/messages' })
+  );
+  equal(
+    messages.captured.body.messages[0].content[2],
+    { type: 'image', source: { type: 'url', url: 'https://img.example.com/a.jpg' } },
+    'messages: linked image uses url source'
+  );
+
+  // 第一次 400（服务端拉不到图），第二次去掉链接图后成功。
+  const bodies: Record<string, any>[] = [];
+  const retryFetch: typeof fetch = async (_input, init) => {
+    bodies.push(JSON.parse(String(init?.body ?? '{}')));
+    if (bodies.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Failed to download image' } }), {
+        status: 400,
+      });
+    }
+    return new Response(sse(done), { status: 200 });
+  };
+  const retried = await run(withLink, done, model({ vision: true }), { fetchImpl: retryFetch });
+  equal(bodies.length, 2, 'retries once without linked images');
+  equal(bodies[1].messages[0].content.length, 2, 'retry keeps text and embedded image');
+  equal(textOf(retried.events), 'ok', 'retry output reaches the stream');
+
+  // 没有链接图、或者是鉴权错误时不重试。
+  let calls = 0;
+  const authFetch: typeof fetch = async () => {
+    calls += 1;
+    return new Response('{"error":{"message":"bad key"}}', { status: 401 });
+  };
+  const denied = await run(withLink, done, model({ vision: true }), { fetchImpl: authFetch });
+  equal(calls, 1, 'no retry on auth error');
+  equal(terminal(denied.events)?.type, 'error', 'auth error surfaces');
+}
 
 async function chatCompletions() {
   // 文本 + 思考，role 只在首包，结尾带 usage 包，以 [DONE] 收尾。
@@ -767,6 +848,186 @@ async function responsesProtocol() {
       'responses replays tool calls and images'
     );
   }
+
+  // 混元内置 web_search 在服务端执行，不能变成客户端工具调用。
+  {
+    const seen: Array<Record<string, unknown>> = [];
+    const hy = model({
+      url: 'https://api.taiji.woa.com/openapi/v2/responses',
+      webSearch: true,
+      protocol: 'responses',
+    });
+    const { events, captured } = await run(
+      [user('新闻')],
+      [
+        {
+          data: {
+            type: 'response.output_item.added',
+            output_index: 0,
+            item: { type: 'web_search_call', id: 'ws_1', status: 'in_progress' },
+          },
+        },
+        {
+          data: {
+            type: 'response.web_search_call.searching',
+            output_index: 0,
+            item_id: 'ws_1',
+          },
+        },
+        {
+          data: {
+            type: 'response.output_item.done',
+            output_index: 0,
+            item: {
+              type: 'web_search_call',
+              id: 'ws_1',
+              status: 'completed',
+              action: { type: 'search', query: '今天新闻', queries: ['今天新闻', 'today news'] },
+              results: [
+                {
+                  title: '甲',
+                  url: 'https://a.example/1',
+                  site_name: '甲站',
+                  summary: '很长的摘要不进界面',
+                },
+                { title: '', url: 'https://a.example/2' },
+              ],
+            },
+          },
+        },
+        {
+          data: {
+            type: 'response.output_item.done',
+            output_index: 1,
+            item: {
+              type: 'web_search_call',
+              id: 'ws_2',
+              status: 'completed',
+              action: { type: 'visit', url: ['https://a.example/1'], goal: '核对' },
+            },
+          },
+        },
+        { data: { type: 'response.output_text.delta', delta: '答案' } },
+        {
+          data: {
+            type: 'response.completed',
+            response: {
+              status: 'completed',
+              output: [
+                {
+                  type: 'web_search_call',
+                  id: 'ws_1',
+                  status: 'completed',
+                  action: { type: 'search', query: '今天新闻' },
+                  results: [{ title: '甲', url: 'https://a.example/1' }],
+                },
+              ],
+            },
+          },
+        },
+      ],
+      hy,
+      { onWebSearch: (step) => seen.push(step) }
+    );
+    equal(captured.body.tools, [{ type: 'web_search' }], 'web search tool is declared alone');
+    equal(captured.body.include, ['web_search_call.results'], 'search results are requested');
+    equal(doneMessage(events)?.stopReason, 'stop', 'built-in search is not a client tool call');
+    equal(toolCallsOf(events), [], 'built-in search does not become a tool call');
+    equal(textOf(events), '答案', 'answer still streams after search');
+    equal(
+      seen.find(
+        (step) => step.id === 'ws_1' && Array.isArray(step.results) && step.results.length === 2
+      ),
+      {
+        id: 'ws_1',
+        status: 'done',
+        action: 'search',
+        query: '今天新闻 / today news',
+        results: [
+          { title: '甲', url: 'https://a.example/1', siteName: '甲站' },
+          { title: 'https://a.example/2', url: 'https://a.example/2' },
+        ],
+      },
+      'search query and links are kept, summaries are not'
+    );
+    equal(
+      seen.find((step) => step.id === 'ws_2'),
+      {
+        id: 'ws_2',
+        status: 'done',
+        action: 'visit',
+        urls: ['https://a.example/1'],
+        goal: '核对',
+      },
+      'visit action keeps the url and goal'
+    );
+  }
+
+  {
+    const seen: Array<Record<string, unknown>> = [];
+    const { captured } = await run(
+      [user('x')],
+      [
+        {
+          data: {
+            type: 'response.completed',
+            response: {
+              output: [
+                {
+                  type: 'web_search_call',
+                  id: 'ws_9',
+                  status: 'completed',
+                  action: { type: 'search', queries: ['仅完成事件'] },
+                },
+              ],
+            },
+          },
+        },
+      ],
+      model({
+        url: 'https://api.taiji.woa.com/openapi/v2/responses',
+        webSearch: true,
+        protocol: 'responses',
+      }),
+      { onWebSearch: (step) => seen.push(step) }
+    );
+    equal(
+      seen,
+      [{ id: 'ws_9', status: 'done', action: 'search', query: '仅完成事件' }],
+      'completed output is enough'
+    );
+    equal(captured.body.tools?.[0]?.type, 'web_search', 'completed-only run still sends the tool');
+  }
+
+  // 聊天里的联网开关关掉时：服务声明了支持也不带 web_search。
+  {
+    const { captured } = await run(
+      [user('x')],
+      [
+        {
+          data: { type: 'response.completed', response: { status: 'completed', output: [] } },
+        },
+      ],
+      model({
+        url: 'https://api.taiji.woa.com/openapi/v2/responses',
+        webSearch: true,
+        protocol: 'responses',
+      }),
+      { webSearchEnabled: false }
+    );
+    equal(captured.body.tools, undefined, 'switched-off web search sends no tool');
+    equal(captured.body.include, undefined, 'switched-off web search requests no results');
+  }
+
+  {
+    const { captured } = await run(
+      [user('x')],
+      [{ data: { type: 'response.completed', response: {} } }],
+      model({ url: 'https://api.taiji.woa.com/openapi/v2/responses', protocol: 'responses' })
+    );
+    equal(captured.body.tools, undefined, 'search stays off by default');
+    equal(captured.body.include, undefined, 'include stays off by default');
+  }
 }
 
 async function claudeMessages() {
@@ -1267,6 +1528,7 @@ async function main() {
   await claudeMessages();
   await connectionTest();
   await agentLoop();
+  await linkedImages();
   if (failed) throw new Error(`${failed} assertion(s) failed`);
   console.log('custom stream fixtures passed');
 }

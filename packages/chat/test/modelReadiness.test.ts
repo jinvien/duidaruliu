@@ -76,7 +76,10 @@ function main() {
     'unreachable ollama without custom models'
   );
   assert(hasModelSetupIssue(unreachable), 'unreachable is an issue');
-  assert(hasNoSelectableModels(unreachable), 'unreachable without custom models has no selectable models');
+  assert(
+    hasNoSelectableModels(unreachable),
+    'unreachable without custom models has no selectable models'
+  );
 
   const retryingUnreachable = resolveModelReadiness({ ...base, serviceStatus: 'checking' });
   assert(
@@ -209,8 +212,16 @@ function main() {
   );
 
   // 设置页 tab 解析。
-  equal(settingTabFromLocation('?appMode=setting&tab=customModel'), 'customModel', 'parses customModel tab');
-  equal(settingTabFromLocation('?appMode=setting&tab=ollamaSetting'), 'ollamaSetting', 'parses ollamaSetting tab');
+  equal(
+    settingTabFromLocation('?appMode=setting&tab=customModel'),
+    'customModel',
+    'parses customModel tab'
+  );
+  equal(
+    settingTabFromLocation('?appMode=setting&tab=ollamaSetting'),
+    'ollamaSetting',
+    'parses ollamaSetting tab'
+  );
   equal(settingTabFromLocation('?appMode=setting&tab=unknown'), null, 'ignores unknown tab');
   equal(settingTabFromLocation('?appMode=setting'), null, 'missing tab returns null');
 

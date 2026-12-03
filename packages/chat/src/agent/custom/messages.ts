@@ -5,14 +5,7 @@ import {
   type NeutralMessage,
   type NeutralTool,
 } from './neutral';
-import {
-  obj,
-  parseEventData,
-  str,
-  usageNumber,
-  type ChunkSink,
-  type FinishReason,
-} from './core';
+import { obj, parseEventData, str, usageNumber, type ChunkSink, type FinishReason } from './core';
 
 import type { SseEvent } from '../../utils/sseFetch';
 
@@ -42,7 +35,10 @@ function wireMessages(messages: readonly NeutralMessage[], request: CustomStream
       for (const image of message.images) {
         blocks.push({
           type: 'image',
-          source: { type: 'base64', media_type: image.mimeType, data: image.data },
+          source:
+            'url' in image
+              ? { type: 'url', url: image.url }
+              : { type: 'base64', media_type: image.mimeType, data: image.data },
         });
       }
       append(list, 'user', blocks);

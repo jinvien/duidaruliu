@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 
+import { GLASS_RADIUS } from '../../lib/tokens';
 import { cn } from '../../lib/utils';
 import { GlassSurface } from '../glass/GlassSurface';
 
@@ -15,7 +16,7 @@ function Sheet({
   bare = false,
   dim = true,
   label,
-  closeLabel = 'Close',
+  closeLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -31,7 +32,8 @@ function Sheet({
   dim?: boolean;
   /** Accessible name when there is no visible title. */
   label?: string;
-  closeLabel?: string;
+  /** 关闭按钮的 aria 文案，必传，调用方负责走 i18n。 */
+  closeLabel: string;
 }) {
   const position =
     side === 'full'
@@ -59,12 +61,12 @@ function Sheet({
           className={cn('sheet-pop fixed z-50 flex flex-col outline-none', position)}
         >
           {opaque ? (
-            <div className="sheet-solid flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-background shadow-[0_0_0_0.5px_var(--border),0_20px_50px_rgba(0,0,0,0.18)]">
+            <div className="sheet-solid flex min-h-0 flex-1 flex-col overflow-hidden rounded-sheet bg-background shadow-sheet">
               {body}
             </div>
           ) : (
             <GlassSurface
-              radius={28}
+              radius={GLASS_RADIUS.sheet}
               refraction="always"
               variant={side === 'left' ? 'thick' : 'regular'}
               pad={8}
@@ -95,28 +97,30 @@ function SheetBody({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {title ? (
-        <div className="flex shrink-0 items-start gap-3 border-b border-foreground/8 px-4 pt-3.5 pb-3">
+        <div className="flex shrink-0 items-start gap-3 border-b border-line px-4 pt-3.5 pb-3">
           <div className="min-w-0 flex-1 pt-0.5">
-            <DialogPrimitive.Title className="line-clamp-2 text-[17px] leading-snug font-semibold">
+            <DialogPrimitive.Title className="line-clamp-2 text-title leading-snug font-semibold">
               {title}
             </DialogPrimitive.Title>
             {description ? (
-              <DialogPrimitive.Description className="mt-0.5 truncate text-[13px] text-muted-foreground">
+              <DialogPrimitive.Description className="mt-0.5 truncate text-label text-muted-foreground">
                 {description}
               </DialogPrimitive.Description>
             ) : null}
           </div>
           <DialogPrimitive.Close
             aria-label={closeLabel}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/8 text-muted-foreground outline-none transition-[background-color,color,scale] duration-150 hover:bg-foreground/12 hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40 active:scale-[0.92]"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-hover text-muted-foreground outline-none transition-[background-color,color,scale] duration-150 hover:bg-fill-pressed hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[0.92]"
           >
             <X className="size-4" />
           </DialogPrimitive.Close>
         </div>
       ) : null}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">
+        {children}
+      </div>
       {footer ? (
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-foreground/8 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-3">
           {footer}
         </div>
       ) : null}

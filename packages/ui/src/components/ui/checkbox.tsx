@@ -7,8 +7,8 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        'inline-flex size-4 items-center justify-center rounded-[5px] border bg-background data-[checked]:border-[var(--accent-blue)] data-[checked]:bg-[var(--accent-blue)] data-[checked]:text-white',
-        className,
+        'inline-flex size-4 items-center justify-center rounded-xs border bg-background data-[checked]:border-brand data-[checked]:bg-brand data-[checked]:text-white',
+        className
       )}
       {...props}
     >

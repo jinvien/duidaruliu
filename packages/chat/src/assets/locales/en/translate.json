@@ -53,6 +53,7 @@
     "imageReadFailed": "Failed to read image",
     "imageLimit": "Up to {{count}} images",
     "tools": "Tools",
+    "web": "Web",
     "toolsChecking": "Checking tools",
     "toolsUnknown": "Tools unknown",
     "toolAllowOnce": "Allow once",
@@ -61,7 +62,12 @@
     "toolParams": "Parameters",
     "toolResult": "Tool result",
     "toolRunning": "{{name}} running",
-    "mcpDisconnected": "An MCP server is disconnected",
+    "webSearch": "Web search",
+    "webSearchRunning": "Searching the web",
+    "webSearchQuery": "Search {{query}}",
+    "webSearchVisit": "Visit {{url}}",
+    "mcpServerError": "{{names}} failed to connect",
+    "mcpServerAuth": "{{names}} needs sign-in",
     "toolsActive": "This chat will send {{count}} tools. You will still be asked before each call.",
     "toolsGate": {
       "switchOff": "A server can show as connected in Settings, but Give tools to the current model is still off. This chat will not send tools.",
@@ -82,7 +88,16 @@
       "tokens": "About {{count}} tokens",
       "overContext": "Exceeds the context window ({{limit}} tokens); the model may not see the full text",
       "truncated": "Content too long, truncated",
-      "sourceLabel": "Quoted page"
+      "sourceLabel": "Quoted page",
+      "imagesOff": "Include images",
+      "imagesOn": "{{count}} images included",
+      "imagesLoading": "Loading images",
+      "imagesHint": "Download images from the article and send them to the model",
+      "imagesTurnOff": "Stop including images",
+      "imagesNone": "No usable images in the article; they may all be small icons",
+      "imagesNoVision": "The current model does not support or declare image input",
+      "imageIndex": "Image {{index}}",
+      "imagesLinked": "{{count}} images could not be downloaded and will be sent as links for the model service to fetch. Hotlink protection may block them, and Ollama skips them"
     },
     "modelPicker": {
       "title": "Select model",
@@ -95,7 +110,13 @@
       "thinkingUndeclared": "This service has not declared thinking mode, so requests carry no thinking parameter. Enable \"Thinking mode\" in settings to switch it here.",
       "context": "Context window",
       "contextUnset": "Not set",
-      "contextHint": "Client-side context budget used to check whether a referenced page is too long. It is not sent to the model API"
+      "contextHint": "Client-side context budget used to check whether a referenced page is too long. It is not sent to the model API",
+      "sessionTitle": "This chat",
+      "webSearch": "Web search",
+      "webSearchHint": "Built-in search; the model decides when to search",
+      "tools": "Tools",
+      "toolsNone": "No connected tools yet",
+      "toolsOffHint": "Turn on to let the model call connected tools"
     },
     "setup": {
       "unreachableTitle": "Cannot reach local Ollama",
@@ -121,7 +142,25 @@
     "deleteConversation": "Delete chat",
     "renameConversation": "Rename",
     "send": "Send",
-    "noHistory": "No conversations yet"
+    "noHistory": "No conversations yet",
+    "activity": {
+      "thinkingRunning": "Thinking",
+      "thinkingDone": "Thought",
+      "searchRunning": "Searching the web",
+      "searchDone": "Searched the web",
+      "searchResults": "{{count}} results",
+      "toolRunning": "Calling {{name}}",
+      "toolDone": "Called {{name}}",
+      "toolFailed": "{{name}} failed",
+      "copyOutput": "Copy output"
+    },
+    "capability": {
+      "vision": "Vision",
+      "tools": "Tools",
+      "thinking": "Thinking",
+      "web": "Web search",
+      "unconfirmed": "unconfirmed"
+    }
   },
   "links": {
     "shortCut": "Quick links"
@@ -236,6 +275,7 @@
     "save": "Save",
     "clear": "Clear",
     "saveSuccess": "Saved successfully",
+    "cancel": "Cancel",
     "close": "Close",
     "autoSaveHint": "Changes are saved automatically"
   },
@@ -263,7 +303,7 @@
   "customModel": {
     "group": "Custom models",
     "title": "Custom models",
-    "description": "Configure the endpoint and key once per service, then add as many models as you need. Supports OpenAI Chat Completions, Responses and Claude Messages. API keys stay on this device and are not synced with your account.",
+    "description": "Configure the endpoint and key once per service, then add as many models as you need. Supports OpenAI Chat Completions, Responses and Claude Messages. Responses can enable built-in web search. API keys stay on this device and are not synced with your account.",
     "add": "Add model",
     "edit": "Edit model",
     "editAction": "Edit",
@@ -283,6 +323,8 @@
     "toolCalling": "Tool calling",
     "imageInput": "Image input",
     "thinking": "Thinking",
+    "webSearch": "Web search",
+    "webSearchExtra": "Responses only. The request includes the built-in web_search tool, and the model decides when to search.",
     "customProtocol": "Custom protocol",
     "protocol": "Protocol",
     "sessionHeaders": "Send session identifiers",
@@ -290,7 +332,6 @@
     "output": "Output",
     "providerDefault": "Use provider default",
     "outputExtra": "Max tokens per reply",
-    "cancel": "Cancel",
     "save": "Save",
     "saved": "Saved",
     "deleted": "Deleted",
@@ -300,7 +341,8 @@
     "sharedHint": "These settings apply to every model of this service. Add models with different capabilities separately.",
     "context": "Context window",
     "contextExtra": "Enter several values separated by Enter, such as 300K, 600K, 960K. Switch between them in the model picker. This is a client-side budget and is not sent to the model API",
-    "contextPlaceholder": "e.g. 300K, 600K, 960K"
+    "contextPlaceholder": "e.g. 300K, 600K, 960K",
+    "capabilities": "Capabilities"
   },
   "appearance": {
     "theme": "Appearance",

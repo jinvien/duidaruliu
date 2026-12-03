@@ -1,6 +1,8 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { Check } from 'lucide-react';
 
+import { useDroplet } from '../../lib/droplet';
+import { GLASS_RADIUS } from '../../lib/tokens';
 import { cn } from '../../lib/utils';
 import { GlassSurface } from '../glass/GlassSurface';
 
@@ -15,13 +17,25 @@ function Menu({
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
 }) {
+  const drop = useDroplet<HTMLDivElement>();
   return (
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger render={trigger} />
       <MenuPrimitive.Portal>
-        <MenuPrimitive.Positioner side={side} align={align} sideOffset={8} className="z-50 outline-none">
-          <MenuPrimitive.Popup className="glass-pop outline-none">
-            <GlassSurface radius={18} refraction="always" variant="regular" pad={4} className="min-w-48 p-1">
+        <MenuPrimitive.Positioner
+          side={side}
+          align={align}
+          sideOffset={8}
+          className="z-50 outline-none"
+        >
+          <MenuPrimitive.Popup ref={drop} className="glass-drop outline-none">
+            <GlassSurface
+              radius={GLASS_RADIUS.menu}
+              refraction="always"
+              variant="regular"
+              pad={4}
+              className="min-w-48 p-1"
+            >
               {children}
             </GlassSurface>
           </MenuPrimitive.Popup>
@@ -40,8 +54,8 @@ function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        'flex cursor-default items-center gap-2 rounded-[14px] px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-foreground/8',
-        className,
+        'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-fill-hover',
+        className
       )}
       {...props}
     >
@@ -54,11 +68,11 @@ function MenuItem({
 }
 
 function MenuSeparator() {
-  return <div className="mx-2 my-1 h-px bg-foreground/10" />;
+  return <div className="mx-2 my-1 h-px bg-fill-hover" />;
 }
 
 function MenuLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-3 py-1 text-[11px] font-medium text-muted-foreground">{children}</div>;
+  return <div className="px-3 py-1 text-micro font-medium text-muted-foreground">{children}</div>;
 }
 
 export { Menu, MenuItem, MenuLabel, MenuSeparator };

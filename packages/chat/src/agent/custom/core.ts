@@ -9,6 +9,7 @@ import type {
   ThinkingContent,
   ToolCall,
 } from '@earendil-works/pi-ai';
+import type { WebSearchStep } from './webSearch';
 import type { SseEvent } from '../../utils/sseFetch';
 
 const EMPTY_USAGE: AssistantMessage['usage'] = {
@@ -51,6 +52,8 @@ export type ChunkSink = {
   /** 已经拿到完整参数，字符串按 JSON 解析。 */
   toolArgsFull(key: string, args: unknown): void;
   toolEnd(key: string): void;
+  /** 服务端内置搜索。不记成 toolCall，避免本地循环再去执行一次。 */
+  webSearch?(step: WebSearchStep): void;
   stopReason(reason: FinishReason): void;
   usage(report: UsageReport): void;
   finish(): void;

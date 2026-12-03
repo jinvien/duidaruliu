@@ -1,7 +1,9 @@
 import type { Message, MessageUsage } from '../store/chatSlice';
 
+import type { WebSearchStep } from '../agent/custom/webSearch';
+
 export type AssistantSegment =
-  | { type: 'text'; text: string; thinking?: string }
+  | { type: 'text'; text: string; thinking?: string; searches?: WebSearchStep[] }
   | { type: 'tool'; name: string; content: string; isError?: boolean; pending?: boolean };
 
 export type ChatBlock =
@@ -94,7 +96,7 @@ export function groupChatBlocks(messages: readonly Message[], selectedModel = ''
 function toAssistantBlock(
   messages: Message[],
   lastIndex: number,
-  selectedModel: string,
+  selectedModel: string
 ): Extract<ChatBlock, { kind: 'assistant' }> {
   const model = usableModel(
     messages.find((message) => message.role === 'assistant' && usableModel(message.model, ''))
@@ -108,11 +110,13 @@ function toAssistantBlock(
   for (const message of messages) {
     if (message.role === 'assistant') {
       if (message.usage) usages.push(message.usage);
-      if (!message.content.trim() && !message.thinking?.trim()) continue;
+      const searches = message.searches?.length ? message.searches : undefined;
+      if (!message.content.trim() && !message.thinking?.trim() && !searches) continue;
       segments.push({
         type: 'text',
         text: message.content,
         ...(message.thinking ? { thinking: message.thinking } : {}),
+        ...(searches ? { searches } : {}),
       });
       if (message.content.trim()) answers.push(message.content.trim());
       continue;

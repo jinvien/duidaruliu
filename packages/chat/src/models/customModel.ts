@@ -28,6 +28,11 @@ export type CustomService = {
   vision: boolean;
   /** 请求里显式带上思考参数，并回填历史思考内容。 */
   thinking: boolean;
+  /**
+   * Responses 协议的内置联网搜索。请求会带上 `{ type: "web_search" }`，
+   * 由模型自行决定是否搜索。其它协议忽略这项。
+   */
+  webSearch: boolean;
   /** 关闭时按 URL 末尾路径推断协议。 */
   customProtocol: boolean;
   /** 只有 customProtocol 打开时才生效。 */
@@ -88,6 +93,7 @@ export function emptyCustomServiceDraft(): CustomServiceDraft {
     tools: true,
     vision: false,
     thinking: false,
+    webSearch: false,
     customProtocol: false,
     protocol: 'chat_completions',
     sessionHeaders: false,
@@ -219,6 +225,7 @@ export function normalizeCustomService(raw: unknown): CustomService | null {
     tools: flag(value.tools, true),
     vision: flag(value.vision, false),
     thinking: flag(value.thinking, false),
+    webSearch: flag(value.webSearch, false),
     customProtocol: flag(value.customProtocol, false),
     protocol,
     sessionHeaders: flag(value.sessionHeaders, false),
@@ -253,6 +260,7 @@ export function draftToCustomService(draft: CustomServiceDraft): CustomService {
     tools: draft.tools,
     vision: draft.vision,
     thinking: draft.thinking,
+    webSearch: draft.webSearch,
     customProtocol: draft.customProtocol,
     protocol: draft.protocol,
     // 会话头只在自定义协议面板里配置，关掉面板时一并关掉，避免看不见的行为。

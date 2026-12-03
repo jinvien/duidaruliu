@@ -11,7 +11,7 @@ export type KeyValueStorage = {
   get(area: StorageArea, keys?: string | string[] | null): Promise<StorageItems>;
   set(area: StorageArea, items: StorageItems): Promise<void>;
   subscribe(
-    listener: (changes: Record<string, StorageChange>, area: StorageArea) => void,
+    listener: (changes: Record<string, StorageChange>, area: StorageArea) => void
   ): () => void;
 };
 
@@ -23,12 +23,7 @@ export type McpRuntimeListener = (runtime: unknown[]) => void;
 
 export type ChatLayout = 'compact' | 'desktop';
 
-export type SettingTab =
-  | 'ollamaSetting'
-  | 'customModel'
-  | 'mcp'
-  | 'quickCommand'
-  | 'customLink';
+export type SettingTab = 'ollamaSetting' | 'customModel' | 'mcp' | 'quickCommand' | 'customLink';
 
 export type ChatHost = {
   storage: KeyValueStorage;
@@ -82,9 +77,7 @@ export function createMemoryStorage(initial?: {
     local: { ...(initial?.local ?? {}) },
     sync: { ...(initial?.sync ?? {}) },
   };
-  const listeners = new Set<
-    (changes: Record<string, StorageChange>, area: StorageArea) => void
-  >();
+  const listeners = new Set<(changes: Record<string, StorageChange>, area: StorageArea) => void>();
   return {
     async get(area, keys) {
       const source = areas[area];

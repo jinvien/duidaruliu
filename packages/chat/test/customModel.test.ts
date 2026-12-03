@@ -193,9 +193,14 @@ equal(cleanModelNames('a'), [], 'non-array');
   equal(services[0].models, ['m', 'n'], 'model names are cleaned');
   equal(services[0].protocol, 'chat_completions', 'unknown protocol falls back');
   equal(
-    [services[0].tools, services[0].vision, services[0].thinking],
-    [false, true, false],
+    [services[0].tools, services[0].vision, services[0].thinking, services[0].webSearch],
+    [false, true, false, false],
     'flags are kept or defaulted'
+  );
+  equal(
+    normalizeCustomService({ ...good, id: 'search', webSearch: true })?.webSearch,
+    true,
+    'web search flag is kept'
   );
   equal(normalizeStoredCustomServices(undefined), [], 'missing storage');
   equal(normalizeStoredCustomServices({}), [], 'non-array storage');

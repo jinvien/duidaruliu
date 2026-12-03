@@ -115,6 +115,23 @@ function main() {
     message({ role: 'assistant', content: '旧回答', model: 'qwen2.5' }),
     message({ role: 'assistant', content: '跟进', model: 'unknown' }),
   ];
+  const searching = groupChatBlocks([
+    message({ role: 'user', content: '问' }),
+    message({
+      role: 'assistant',
+      content: '',
+      searches: [{ id: 'ws_1', status: 'running', action: 'search', query: '新闻' }],
+    }),
+  ]);
+  const searchTurn = searching[1];
+  assert(
+    searchTurn?.kind === 'assistant' &&
+      searchTurn.segments[0]?.type === 'text' &&
+      searchTurn.segments[0].searches?.[0]?.query === '新闻' &&
+      searchTurn.copyText === '',
+    'search progress shows before the answer and is not copied'
+  );
+
   assert(lastAnswerModel(historyMessages, 'unknown') === 'qwen2.5', 'tag skips a trailing unknown');
   assert(
     lastAnswerModel(

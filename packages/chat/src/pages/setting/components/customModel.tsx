@@ -1,7 +1,19 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button, Checkbox, Collapsible, ConfirmDialog, Field, Input, Select, Sheet, notify } from '@ddrl/ui';
-import { Check, Plus, X } from 'lucide-react';
+import {
+  Button,
+  Card,
+  Chip,
+  Collapsible,
+  ConfirmDialog,
+  Field,
+  Input,
+  Select,
+  Sheet,
+  SwitchRow,
+  notify,
+} from '@ddrl/ui';
+import { Check, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { fetchRemoteModelIds, testCustomModelConnection } from '../../../agent/customStream';
@@ -23,7 +35,11 @@ import {
   type CustomServiceDraft,
 } from '../../../models/customModel';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
-import { removeCustomService, saveCustomService, setActiveCustomModel } from '../../../store/customModelSlice';
+import {
+  removeCustomService,
+  saveCustomService,
+  setActiveCustomModel,
+} from '../../../store/customModelSlice';
 import { ActionRow, EmptyRow, Group } from './list';
 
 const PROTOCOL_LABEL: Record<CustomProtocol, string> = {
@@ -58,24 +74,25 @@ function TagsField({
 }) {
   const [draft, setDraft] = useState('');
   const commit = (raw: string) => {
-    const parts = raw.split(/[,，\s\n]+/).map((item) => item.trim()).filter(Boolean);
+    const parts = raw
+      .split(/[,，\s\n]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
     if (!parts.length) return;
     onChange(cleanModelNames([...value, ...parts]));
     setDraft('');
   };
   return (
-    <div className="rounded-xl border bg-background px-2 py-1" onFocus={onFocus}>
+    <div className="rounded-lg border bg-background px-3 py-2" onFocus={onFocus}>
       <div className="flex flex-wrap gap-1">
         {value.map((item) => (
-          <button
+          <Chip
             key={item}
-            type="button"
-            className="inline-flex h-6 items-center gap-1 rounded-full bg-foreground/8 pr-1.5 pl-2.5 text-xs transition-colors hover:bg-foreground/12"
-            onClick={() => onChange(value.filter((entry) => entry !== item))}
+            size="sm"
+            onRemove={() => onChange(value.filter((entry) => entry !== item))}
           >
             {item}
-            <X className="size-3 text-muted-foreground" />
-          </button>
+          </Chip>
         ))}
         <input
           className="min-w-24 flex-1 bg-transparent py-1 text-sm outline-none"
@@ -97,7 +114,12 @@ function TagsField({
             .filter((item) => !value.includes(item))
             .slice(0, 8)
             .map((item) => (
-              <button key={item} type="button" className="text-xs text-[var(--accent-blue)]" onClick={() => onChange(cleanModelNames([...value, item]))}>
+              <button
+                key={item}
+                type="button"
+                className="text-xs text-brand"
+                onClick={() => onChange(cleanModelNames([...value, item]))}
+              >
                 {item}
               </button>
             ))}
@@ -107,10 +129,21 @@ function TagsField({
   );
 }
 
-const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }> = ({ draft, onClose }) => {
+const ServiceDialog: React.FC<{
+  open: boolean;
+  draft: CustomServiceDraft | null;
+  onClose: () => void;
+  onRemove: (service: CustomService) => void;
+}> = ({ open, draft, onClose, onRemove }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const form = useForm<CustomServiceDraft>({ defaultValues: draft });
+  const held = useRef<CustomServiceDraft | null>(draft);
+  if (draft) held.current = draft;
+  const current = held.current ?? emptyCustomServiceDraft();
+  const form = useForm<CustomServiceDraft>({ defaultValues: current });
+  useEffect(() => {
+    if (open && draft) form.reset(draft);
+  }, [open, draft, form]);
   const customProtocol = form.watch('customProtocol');
   const models = form.watch('models') ?? [];
   const contextWindows = form.watch('contextWindows') ?? [];
@@ -118,7 +151,7 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
   const [saving, setSaving] = useState(false);
   const [remoteModels, setRemoteModels] = useState<string[]>([]);
   const fetchedFor = useRef('');
-  const isEdit = Boolean(draft.id);
+  const isEdit = Boolean(current.id);
   const maxOutputTokens = form.watch('maxOutputTokens');
   const protocol = form.watch('protocol');
   const advancedSummary = [
@@ -150,9 +183,11 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
         expandCustomService(draftToCustomService(values)).map(async (model) => ({
           name: model.model,
           result: await testCustomModelConnection(model),
-        })),
+        }))
       );
-      const failures = results.flatMap(({ name, result }) => (result.ok ? [] : [`${name}: ${result.error}`]));
+      const failures = results.flatMap(({ name, result }) =>
+        result.ok ? [] : [`${name}: ${result.error}`]
+      );
       if (failures.length) {
         notify.error(t('customModel.testFailed', { detail: failures.join('; ') }));
         return;
@@ -176,7 +211,11 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
     }
     setSaving(true);
     try {
-      await dispatch(saveCustomService(draftToCustomService({ ...draft, ...values, models: cleanModelNames(values.models) })));
+      await dispatch(
+        saveCustomService(
+          draftToCustomService({ ...current, ...values, models: cleanModelNames(values.models) })
+        )
+      );
       notify.success(t('customModel.saved'));
       onClose();
     } finally {
@@ -186,16 +225,28 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
 
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !saving) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose();
       }}
       title={t(isEdit ? 'customModel.edit' : 'customModel.add')}
       closeLabel={t('formAction.close')}
       side="bottom"
       footer={
         <>
-          <Button variant="secondary" className="mr-auto" disabled={testing} onClick={() => void testConnection()}>
+          {isEdit ? (
+            <Button
+              variant="ghost"
+              className="mr-auto text-destructive"
+              onClick={() => {
+                onRemove(draftToCustomService(current));
+                onClose();
+              }}
+            >
+              {t('formAction.delete')}
+            </Button>
+          ) : null}
+          <Button variant="secondary" disabled={testing} onClick={() => void testConnection()}>
             {t('customModel.testConnection')}
           </Button>
           <Button variant="prominent" disabled={saving} onClick={() => void save()}>
@@ -205,18 +256,33 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
       }
     >
       <form className="space-y-4" onSubmit={(event) => void save(event)}>
-        <Field label="URL" hint={t('customModel.urlExtra')} error={form.formState.errors.url?.message}>
+        <Field
+          label="URL"
+          hint={t('customModel.urlExtra')}
+          error={form.formState.errors.url?.message}
+        >
           <Input
             placeholder="https://api.example.com/v1/chat/completions"
             autoComplete="off"
             spellCheck={false}
-            {...form.register('url', { validate: (value) => isValidModelUrl(value) || t('customModel.urlInvalid') })}
+            {...form.register('url', {
+              validate: (value) => isValidModelUrl(value) || t('customModel.urlInvalid'),
+            })}
           />
         </Field>
         <Field label="API Key">
-          <Input type="password" autoComplete="off" placeholder={t('customModel.apiKeyPlaceholder')} {...form.register('apiKey')} />
+          <Input
+            type="password"
+            autoComplete="off"
+            placeholder={t('customModel.apiKeyPlaceholder')}
+            {...form.register('apiKey')}
+          />
         </Field>
-        <Field label={t('customModel.modelName')} hint={t('customModel.modelNameExtra')} error={form.formState.errors.models?.message}>
+        <Field
+          label={t('customModel.modelName')}
+          hint={t('customModel.modelNameExtra')}
+          error={form.formState.errors.models?.message}
+        >
           <TagsField
             value={models}
             placeholder={t('customModel.modelNamePlaceholder')}
@@ -225,26 +291,34 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
             onChange={(next) => form.setValue('models', next, { shouldValidate: true })}
           />
         </Field>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-foreground/5 px-3 py-3 text-sm">
+        <Card className="px-3 py-1">
+          <div className="px-1 pt-1.5 pb-1 text-xs font-semibold text-muted-foreground">
+            {t('customModel.capabilities')}
+          </div>
           {(
             [
               ['tools', t('customModel.toolCalling')],
               ['vision', t('customModel.imageInput')],
               ['thinking', t('customModel.thinking')],
+              ['webSearch', t('customModel.webSearch')],
             ] as const
           ).map(([name, label]) => (
-            <label key={name} className="flex items-center gap-2">
-              <Checkbox
-                checked={Boolean(form.watch(name))}
-                onCheckedChange={(checked) => form.setValue(name, checked)}
-              />
-              {label}
-            </label>
+            <SwitchRow
+              key={name}
+              label={label}
+              aria-label={label}
+              checked={Boolean(form.watch(name))}
+              onCheckedChange={(checked) => form.setValue(name, checked)}
+            />
           ))}
-        </div>
-        <p className="-mt-2 text-xs text-muted-foreground">{t('customModel.sharedHint')}</p>
-        <div className="rounded-xl bg-foreground/5 px-2 py-1">
+        </Card>
+        <p className="text-xs text-muted-foreground">{t('customModel.sharedHint')}</p>
+        {form.watch('webSearch') ? (
+          <p className="-mt-2 text-xs text-muted-foreground">{t('customModel.webSearchExtra')}</p>
+        ) : null}
+        <Card className="overflow-hidden px-3">
           <Collapsible
+            triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
             title={
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="shrink-0">{t('customModel.advanced')}</span>
@@ -254,16 +328,15 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
               </span>
             }
           >
-            <div className="space-y-4 pt-1 pr-1 pb-3">
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={Boolean(customProtocol)}
-                  onCheckedChange={(checked) => form.setValue('customProtocol', checked)}
-                />
-                {t('customModel.customProtocol')}
-              </label>
+            <div className="space-y-4 pt-1 pb-3">
+              <SwitchRow
+                label={t('customModel.customProtocol')}
+                aria-label={t('customModel.customProtocol')}
+                checked={Boolean(customProtocol)}
+                onCheckedChange={(checked) => form.setValue('customProtocol', checked)}
+              />
               {customProtocol ? (
-                <div className="space-y-2 rounded-xl bg-foreground/5 p-3">
+                <Card className="space-y-2 p-3">
                   <Field label={t('customModel.protocol')}>
                     <Select className="w-full" {...form.register('protocol')}>
                       {(Object.keys(PROTOCOL_LABEL) as CustomProtocol[]).map((value) => (
@@ -273,21 +346,27 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
                       ))}
                     </Select>
                   </Field>
-                  <label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={Boolean(form.watch('sessionHeaders'))}
-                      onCheckedChange={(checked) => form.setValue('sessionHeaders', checked)}
-                    />
-                    {t('customModel.sessionHeaders')}
-                  </label>
-                  <p className="text-xs text-muted-foreground">{t('customModel.sessionHeadersExtra')}</p>
-                </div>
+                  <SwitchRow
+                    label={t('customModel.sessionHeaders')}
+                    aria-label={t('customModel.sessionHeaders')}
+                    checked={Boolean(form.watch('sessionHeaders'))}
+                    onCheckedChange={(checked) => form.setValue('sessionHeaders', checked)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t('customModel.sessionHeadersExtra')}
+                  </p>
+                </Card>
               ) : null}
               <Field label={t('customModel.context')} hint={t('customModel.contextExtra')}>
                 <TagsField
                   value={contextWindows.map(formatTokens)}
                   placeholder={t('customModel.contextPlaceholder')}
-                  onChange={(items) => form.setValue('contextWindows', cleanContextWindows(items.map((item) => parseTokenCount(item))))}
+                  onChange={(items) =>
+                    form.setValue(
+                      'contextWindows',
+                      cleanContextWindows(items.map((item) => parseTokenCount(item)))
+                    )
+                  }
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {CONTEXT_CHIPS.map((value) => (
@@ -301,7 +380,9 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
                         const picked = cleanContextWindows(form.getValues('contextWindows'));
                         form.setValue(
                           'contextWindows',
-                          picked.includes(tokens) ? picked.filter((item) => item !== tokens) : cleanContextWindows([...picked, tokens]),
+                          picked.includes(tokens)
+                            ? picked.filter((item) => item !== tokens)
+                            : cleanContextWindows([...picked, tokens])
                         );
                       }}
                     >
@@ -323,7 +404,13 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {OUTPUT_CHIPS.map((value) => (
-                    <Button key={value} type="button" size="sm" variant="ghost" onClick={() => form.setValue('maxOutputTokens', value * TOKEN_K)}>
+                    <Button
+                      key={value}
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => form.setValue('maxOutputTokens', value * TOKEN_K)}
+                    >
                       {value}K
                     </Button>
                   ))}
@@ -331,7 +418,7 @@ const ServiceDialog: React.FC<{ draft: CustomServiceDraft; onClose: () => void }
               </Field>
             </div>
           </Collapsible>
-        </div>
+        </Card>
       </form>
     </Sheet>
   );
@@ -347,62 +434,69 @@ const CustomModelSetting: React.FC = () => {
 
   return (
     <section className="space-y-4">
-      <p className="px-1 text-[13px] leading-relaxed text-muted-foreground">{t('customModel.description')}</p>
+      <p className="px-1 text-label leading-relaxed text-muted-foreground">
+        {t('customModel.description')}
+      </p>
       {services.map((service) => {
         const summary = [
           PROTOCOL_LABEL[effectiveProtocol(service)],
           service.tools ? t('chat.tools') : '',
           service.vision ? t('chat.vision') : '',
           service.thinking ? t('customModel.thinking') : '',
+          service.webSearch ? t('customModel.webSearch') : '',
           service.contextWindows.length
             ? `${t('customModel.context')} ${service.contextWindows.map(formatTokens).join(' / ')}`
             : '',
-          service.maxOutputTokens ? `${t('customModel.output')} ${formatTokens(service.maxOutputTokens)}` : '',
+          service.maxOutputTokens
+            ? `${t('customModel.output')} ${formatTokens(service.maxOutputTokens)}`
+            : '',
         ].filter(Boolean);
         return (
-          <article key={service.id} className="rounded-2xl bg-foreground/5 px-3.5 pt-3 pb-2.5">
-            <div className="truncate text-[15px] font-semibold">{serviceTitle(service.url)}</div>
+          <Card key={service.id} className="p-3">
+            <div className="truncate text-body font-semibold">{serviceTitle(service.url)}</div>
             <div className="truncate text-xs text-muted-foreground">{service.url}</div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {expandCustomService(service).map((model) => {
                 const active = model.id === activeId;
                 return (
-                  <button
+                  <Chip
                     key={model.id}
-                    type="button"
-                    aria-pressed={active}
-                    className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40 ${
-                      active
-                        ? 'bg-[var(--accent-blue)] text-white'
-                        : 'bg-background shadow-[0_0_0_0.5px_var(--border)] hover:bg-foreground/4'
-                    }`}
+                    selected={active}
+                    icon={active ? <Check className="size-3.5" /> : undefined}
+                    className={active ? '' : 'bg-background shadow-[0_0_0_0.5px_var(--border)]'}
                     onClick={() => void dispatch(setActiveCustomModel(model.id))}
                   >
-                    {active ? <Check className="size-3.5" /> : null}
                     {model.model}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">{summary.join(' · ')}</p>
-            <div className="mt-2.5 flex justify-end gap-1 border-t border-foreground/8 pt-2.5">
-              <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setRemoving(service)}>
-                {t('formAction.delete')}
-              </Button>
+            <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+              {summary.join(' · ')}
+            </p>
+            <div className="mt-2.5 flex justify-end border-t border-line pt-2.5">
               <Button size="sm" variant="secondary" onClick={() => setEditing({ ...service })}>
                 {t('customModel.editAction')}
               </Button>
             </div>
-          </article>
+          </Card>
         );
       })}
       <Group>
         {services.length === 0 ? <EmptyRow>{t('customModel.empty')}</EmptyRow> : null}
-        <ActionRow icon={<Plus className="size-4" />} onClick={() => setEditing(emptyCustomServiceDraft())}>
+        <ActionRow
+          icon={<Plus className="size-4" />}
+          onClick={() => setEditing(emptyCustomServiceDraft())}
+        >
           {t('customModel.add')}
         </ActionRow>
       </Group>
-      {editing ? <ServiceDialog key={editing.id ?? 'new'} draft={editing} onClose={() => setEditing(null)} /> : null}
+      <ServiceDialog
+        open={editing != null}
+        draft={editing}
+        onClose={() => setEditing(null)}
+        onRemove={setRemoving}
+      />
       <ConfirmDialog
         open={Boolean(removing)}
         onOpenChange={(open) => {
@@ -410,7 +504,7 @@ const CustomModelSetting: React.FC = () => {
         }}
         title={t('customModel.deleteConfirm', { name: removing ? serviceTitle(removing.url) : '' })}
         confirmLabel={t('formAction.delete')}
-        cancelLabel={t('customModel.cancel')}
+        cancelLabel={t('formAction.cancel')}
         destructive
         onConfirm={() => {
           if (!removing) return;

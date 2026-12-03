@@ -4,6 +4,7 @@ import { AssistantMessageEventStream } from '@earendil-works/pi-ai/utils/event-s
 
 import type { OllamaModelParams } from '../hooks/useOllama';
 import { streamingFetch } from '../utils/streamFetch';
+import { LINKED_IMAGE_MIME } from '../utils/chatImage';
 import {
   OLLAMA_TOOL_IMAGE_NOTE,
   toOllamaWireMessage,
@@ -103,7 +104,9 @@ function stringField(value: unknown): string | undefined {
 function userImages(message: Message): OllamaWireImage[] {
   if (message.role !== 'user' || typeof message.content === 'string') return [];
   return message.content
-    .filter((part): part is ImageContent => part.type === 'image')
+    .filter(
+      (part): part is ImageContent => part.type === 'image' && part.mimeType !== LINKED_IMAGE_MIME
+    )
     .map((part) => ({ data: part.data }));
 }
 
@@ -143,12 +146,10 @@ function wireMessage(
     };
     if (thinking) wire.thinking = thinking;
     if (calls.length) {
-      wire.tool_calls = calls.map(
-        (call): OllamaFunctionCall => ({
-          type: 'function',
-          function: { name: call.name, arguments: call.arguments },
-        })
-      );
+      wire.tool_calls = calls.map((call): OllamaFunctionCall => ({
+        type: 'function',
+        function: { name: call.name, arguments: call.arguments },
+      }));
     }
     return wire;
   }

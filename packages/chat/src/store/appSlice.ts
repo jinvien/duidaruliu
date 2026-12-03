@@ -3,6 +3,8 @@ import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import i18n from '../i18n';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+/** 主题选项只此一份：Header 的菜单和设置页的 Segmented 都引用它。 */
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 export type GlassPreference = 'clear' | 'regular' | 'solid';
 export type ChatBackground = 'none' | 'sky' | 'aurora' | 'dusk';
 export type GlassMaterialPreference = 'regular' | 'clear';
@@ -43,10 +45,14 @@ export function normalizeAppSettings(raw: Partial<AppState> | null | undefined):
           ? 'dark'
           : 'light'
         : 'system';
-  const glass: GlassPreference = raw?.glass === 'clear' || raw?.glass === 'solid' ? raw.glass : 'regular';
-  const glassMaterial: GlassMaterialPreference = raw?.glassMaterial === 'clear' ? 'clear' : 'regular';
+  const glass: GlassPreference =
+    raw?.glass === 'clear' || raw?.glass === 'solid' ? raw.glass : 'regular';
+  const glassMaterial: GlassMaterialPreference =
+    raw?.glassMaterial === 'clear' ? 'clear' : 'regular';
   const glassRefraction: GlassRefractionPreference =
-    raw?.glassRefraction === 'rest' || raw?.glassRefraction === 'always' ? raw.glassRefraction : 'interactive';
+    raw?.glassRefraction === 'rest' || raw?.glassRefraction === 'always'
+      ? raw.glassRefraction
+      : 'interactive';
   const background: ChatBackground =
     raw?.background === 'sky' || raw?.background === 'aurora' || raw?.background === 'dusk'
       ? raw.background

@@ -33,6 +33,7 @@
     "imageReadFailed": "画像の読み込みに失敗しました",
     "imageLimit": "画像は最大 {{count}} 枚までです",
     "tools": "ツール",
+    "web": "ウェブ",
     "toolsChecking": "ツールを確認中",
     "toolsUnknown": "ツール不明",
     "toolAllowOnce": "一度だけ許可",
@@ -41,7 +42,12 @@
     "toolParams": "パラメータ",
     "toolResult": "ツールの結果",
     "toolRunning": "{{name}} を実行中",
-    "mcpDisconnected": "接続されていない MCP サーバーがあります",
+    "webSearch": "ウェブ検索",
+    "webSearchRunning": "ウェブを検索しています",
+    "webSearchQuery": "検索 {{query}}",
+    "webSearchVisit": "アクセス {{url}}",
+    "mcpServerError": "{{names}} の接続に失敗しました",
+    "mcpServerAuth": "{{names}} はログインが必要です",
     "toolsActive": "この会話は {{count}} 個のツールを送ります。呼び出す前に許可を求めます。",
     "toolsGate": {
       "switchOff": "設定ではサーバーが接続済みでも、「ツールを現在のモデルに渡す」がオフなら、この会話はツールを送りません。",
@@ -62,7 +68,16 @@
       "tokens": "約 {{count}} トークン",
       "overContext": "コンテキストウィンドウ（{{limit}} トークン）を超えています。モデルが全文を参照できない可能性があります",
       "truncated": "本文が長すぎるため切り詰めました",
-      "sourceLabel": "引用ページ"
+      "sourceLabel": "引用ページ",
+      "imagesOff": "画像を含める",
+      "imagesOn": "画像 {{count}} 枚を含めます",
+      "imagesLoading": "画像を読み込み中",
+      "imagesHint": "本文の画像をダウンロードしてモデルに送ります",
+      "imagesTurnOff": "画像を含めない",
+      "imagesNone": "本文に使える画像がありません。小さなアイコンのみの可能性があります",
+      "imagesNoVision": "現在のモデルは画像入力に対応していないか、対応を宣言していません",
+      "imageIndex": "画像 {{index}}",
+      "imagesLinked": "{{count}} 枚の画像をダウンロードできなかったため、元のリンクを送りモデル側で取得します。直リンク制限で失敗することがあり、Ollama ではスキップされます"
     },
     "modelPicker": {
       "title": "モデルを選択",
@@ -75,7 +90,13 @@
       "thinkingUndeclared": "このサービスは思考モードを宣言していないため、リクエストに思考パラメータは含まれません。設定で「思考モード」を有効にすると、ここで切り替えられます。",
       "context": "コンテキストウィンドウ",
       "contextUnset": "未設定",
-      "contextHint": "参照ページが長すぎないか判定するためのクライアント側の予算です。モデル API には送信されません"
+      "contextHint": "参照ページが長すぎないか判定するためのクライアント側の予算です。モデル API には送信されません",
+      "sessionTitle": "この会話",
+      "webSearch": "ウェブ検索",
+      "webSearchHint": "内蔵検索。検索するかはモデルが判断します",
+      "tools": "ツール",
+      "toolsNone": "接続済みのツールはまだありません",
+      "toolsOffHint": "オンにすると接続済みツールを呼び出せます"
     },
     "setup": {
       "unreachableTitle": "ローカルの Ollama に接続できません",
@@ -101,7 +122,45 @@
     "deleteConversation": "会話を削除",
     "renameConversation": "名前を変更",
     "send": "送信",
-    "noHistory": "まだ会話はありません"
+    "noHistory": "まだ会話はありません",
+    "activity": {
+      "thinkingRunning": "思考中",
+      "thinkingDone": "思考済み",
+      "searchRunning": "ウェブ検索中",
+      "searchDone": "ウェブ検索完了",
+      "searchResults": "{{count}}件の結果",
+      "toolRunning": "{{name}}を実行中",
+      "toolDone": "{{name}}を実行済み",
+      "toolFailed": "{{name}}が失敗しました",
+      "copyOutput": "結果をコピー"
+    },
+    "capability": {
+      "vision": "画像認識",
+      "tools": "ツール",
+      "thinking": "思考",
+      "web": "ウェブ検索",
+      "unconfirmed": "未確認"
+    },
+    "backToChat": "チャットに戻る",
+    "modelsLoadFailed": "{{url}} からモデルを読み込めませんでした",
+    "regenerate": "再生成",
+    "serviceRetry": "再試行",
+    "serviceUnreachable": "{{url}} に接続できません",
+    "serviceUnreachableDetail": "{{url}} に接続できません：{{detail}}",
+    "settingsTitle": "設定",
+    "thinkDone": "思考",
+    "usage": {
+      "cached": "キャッシュヒット",
+      "calls": "モデル呼び出し",
+      "context": "コンテキスト",
+      "detail": "この回答の使用量",
+      "hitRate": "キャッシュヒット率",
+      "input": "入力",
+      "label": "使用量",
+      "output": "出力",
+      "total": "合計",
+      "unit": "トークン"
+    }
   },
   "links": {
     "shortCut": "クイックリンク"
@@ -110,7 +169,8 @@
     "ollamaSetting": "Ollama設定",
     "quickCommandSetting": "クイックコマンド",
     "customLinkSetting": "クイックリンク設定",
-    "mcp": "ツール / MCP"
+    "mcp": "ツール / MCP",
+    "customModel": "カスタムモデル"
   },
   "mcpSetting": {
     "title": "ツール / MCP",
@@ -215,6 +275,7 @@
     "save": "保存",
     "clear": "クリア",
     "saveSuccess": "正常に保存されました",
+    "cancel": "キャンセル",
     "close": "閉じる",
     "autoSaveHint": "変更は自動で保存されます"
   },
@@ -266,5 +327,49 @@
     "glassLevelNote": "透明度：「塗り」にするとガラス効果をオフにし、不透明な背景を使います。",
     "glassMaterialNote": "素材：「薄め」は背後の内容がより透けて見え、背景と組み合わせると効果的です。",
     "glassRefractionNote": "屈折：「オフ」はすりガラスとハイライトのみ、「操作時」はホバー・押下・メニュー表示中に屈折、「常時」はすべてのガラスが常に屈折し、電力を多く使います。屈折は Chromium 系ブラウザでのみ有効です。"
+  },
+  "customModel": {
+    "capabilities": "機能",
+    "add": "モデルを追加",
+    "advanced": "詳細設定",
+    "apiKeyPlaceholder": "APIキーを入力",
+    "context": "コンテキストウィンドウ",
+    "contextExtra": "300K、600K、960K のように Enter で区切って複数入力できます。モデル選択で切り替えます。これはクライアント側の予算で、モデル API には送信されません",
+    "contextPlaceholder": "例：300K、600K、960K",
+    "customProtocol": "プロトコルを指定",
+    "deleteConfirm": "サービス {{name}} とそのすべてのモデルを削除しますか？",
+    "deleted": "削除しました",
+    "description": "サービスごとにエンドポイントとキーを一度だけ設定し、必要なだけモデルを追加できます。OpenAI Chat Completions、Responses、Claude Messages に対応し、Responses では内蔵ウェブ検索を有効にできます。APIキーはこの端末にのみ保存され、アカウントとは同期されません。",
+    "edit": "モデルを編集",
+    "editAction": "編集",
+    "empty": "カスタムモデルはまだありません。",
+    "group": "カスタムモデル",
+    "imageInput": "画像入力",
+    "inUse": "使用中",
+    "listHint": "モデル名をクリックすると切り替わります",
+    "modelName": "モデル名",
+    "modelNameExtra": "Enter で複数追加できます。URL とキーを入力すると、サービスのモデル一覧から選べます。",
+    "modelNamePlaceholder": "例：gpt-4o または openai/gpt-4o",
+    "modelRequired": "モデル名を1つ以上入力してください",
+    "output": "出力上限",
+    "outputExtra": "1 回の回答あたりの最大トークン数",
+    "protocol": "プロトコル",
+    "providerDefault": "プロバイダーの既定値を使用",
+    "save": "保存",
+    "saved": "保存しました",
+    "sessionHeaders": "セッション識別子を送信",
+    "sessionHeadersExtra": "X-Session-Id、X-QA-Id、X-Model-Request-Id ヘッダーと prompt_cache_key を送信し、セッションの親和性とキャッシュヒットを高めます。サービスが対応していない場合はオフのままにしてください。",
+    "sharedHint": "これらの設定はこのサービスのすべてのモデルに適用されます。能力が異なるモデルは別々に追加してください。",
+    "testConnection": "接続をテスト",
+    "testFailed": "接続に失敗しました：{{detail}}",
+    "testNeedFields": "先に有効な URL とモデル名を入力してください",
+    "testOk": "接続しました（{{count}} モデル）。最遅の初回応答：{{ms}} ms",
+    "thinking": "思考",
+    "title": "カスタムモデル",
+    "toolCalling": "ツール呼び出し",
+    "urlExtra": "エンドポイントの完全な URL。プロトコルはパスから自動判別されます。",
+    "urlInvalid": "http:// または https:// で始まる完全な URL を入力してください",
+    "webSearch": "ウェブ検索",
+    "webSearchExtra": "Responses のみ有効。リクエストに内蔵 web_search が含まれ、検索するかはモデルが判断します。"
   }
 }

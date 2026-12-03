@@ -1,19 +1,12 @@
 import {
-  dataUrl,
+  imageUrl,
   isOfficialOpenAi,
   thinkingMode,
   type CustomStreamRequest,
   type NeutralMessage,
   type NeutralTool,
 } from './neutral';
-import {
-  obj,
-  parseEventData,
-  str,
-  usageNumber,
-  type ChunkSink,
-  type FinishReason,
-} from './core';
+import { obj, parseEventData, str, usageNumber, type ChunkSink, type FinishReason } from './core';
 
 import type { SseEvent } from '../../utils/sseFetch';
 
@@ -28,7 +21,7 @@ function wireMessage(message: NeutralMessage, request: CustomStreamRequest) {
         ...(message.text ? [{ type: 'text', text: message.text }] : []),
         ...message.images.map((image) => ({
           type: 'image_url',
-          image_url: { url: dataUrl(image) },
+          image_url: { url: imageUrl(image) },
         })),
       ],
     };

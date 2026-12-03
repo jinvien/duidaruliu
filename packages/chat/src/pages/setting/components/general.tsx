@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
 import {
+  THEME_PREFERENCES,
   setChatBackground,
   setGlassMaterial,
   setGlassPreference,
@@ -35,7 +36,9 @@ const LANGS = [
 const GeneralSetting: React.FC = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const { theme, glass, glassMaterial, glassRefraction, background, lang } = useAppSelector((state) => state.app);
+  const { theme, glass, glassMaterial, glassRefraction, background, lang } = useAppSelector(
+    (state) => state.app
+  );
   const conversations = useAppSelector((state) => state.history.conversations);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -51,11 +54,10 @@ const GeneralSetting: React.FC = () => {
           <Segmented
             value={theme}
             onChange={(value) => dispatch(setThemePreference(value as ThemePreference))}
-            options={[
-              { value: 'system', label: t('appearance.system') },
-              { value: 'light', label: t('appearance.light') },
-              { value: 'dark', label: t('appearance.dark') },
-            ]}
+            options={THEME_PREFERENCES.map((value) => ({
+              value,
+              label: t(`appearance.${value}`),
+            }))}
           />
         </Row>
         <Row label={t('appearance.background')}>
@@ -165,7 +167,10 @@ const GeneralSetting: React.FC = () => {
         <ActionRow
           icon={<Download className="size-4" />}
           onClick={() => {
-            exportJsonArrayToFile(conversations, `ddrl_history_${dayjs().format('YYYY_MM_DD')}.json`);
+            exportJsonArrayToFile(
+              conversations,
+              `ddrl_history_${dayjs().format('YYYY_MM_DD')}.json`
+            );
             notify.success(t('chat.exportSuccess'));
           }}
         >

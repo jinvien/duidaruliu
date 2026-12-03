@@ -55,7 +55,8 @@ function ndjson(lines: unknown[]) {
 
 function textResponse(content: string, done = true) {
   const lines: unknown[] = [{ message: { role: 'assistant', content } }];
-  if (done) lines.push({ message: { role: 'assistant', content: '' }, done: true, done_reason: 'stop' });
+  if (done)
+    lines.push({ message: { role: 'assistant', content: '' }, done: true, done_reason: 'stop' });
   return new Response(ndjson(lines), { status: 200 });
 }
 
@@ -67,9 +68,8 @@ async function settled(runtime: typeof import('../src/agent/runtime')) {
 async function main() {
   const { default: store } = await import('../src/store/index.ts');
   const { setMessages } = await import('../src/store/chatSlice.ts');
-  const { checkOllamaStatus, setOllamaModelParams, setOllamaUrl } = await import(
-    '../src/store/ollamaSlice.ts'
-  );
+  const { checkOllamaStatus, setOllamaModelParams, setOllamaUrl } =
+    await import('../src/store/ollamaSlice.ts');
   const runtime = await import('../src/agent/runtime.ts');
 
   store.dispatch(setOllamaUrl('http://127.0.0.1:11434'));
@@ -95,7 +95,7 @@ async function main() {
   assert(!store.getState().ollama.ollamaIsRunning, 'a refused connection is not running');
   assert(
     store.getState().ollama.serviceError.includes('ECONNREFUSED'),
-    `error detail is kept, got ${store.getState().ollama.serviceError}`,
+    `error detail is kept, got ${store.getState().ollama.serviceError}`
   );
 
   globalThis.fetch = (async () => textResponse('你好')) as typeof fetch;
@@ -113,7 +113,7 @@ async function main() {
   assert(store.getState().chat.responseStatus === 'end', 'a closed body without done still ends');
   assert(
     store.getState().chat.messages.at(-1)?.content.includes('没有协议结束'),
-    'text before a missing done is kept',
+    'text before a missing done is kept'
   );
   assert(!composerStopVisible('end'), 'stop stays hidden when the protocol omitted done');
 
@@ -132,7 +132,7 @@ async function main() {
       new ReadableStream({
         start(controller) {
           controller.enqueue(
-            encoder.encode('{"message":{"role":"assistant","content":"已经出来"}}\n'),
+            encoder.encode('{"message":{"role":"assistant","content":"已经出来"}}\n')
           );
           const fail = () => {
             controller.error(Object.assign(new Error('aborted'), { name: 'AbortError' }));
@@ -141,15 +141,16 @@ async function main() {
           else init?.signal?.addEventListener('abort', fail, { once: true });
         },
       }),
-      { status: 200 },
+      { status: 200 }
     );
   }) as typeof fetch;
   store.dispatch(setMessages({ messages: [{ role: 'user', content: '挂', createdAt: 4 }] }));
   const hanging = runtime.startAssistantTurn();
-  await waitFor(() =>
-    (store.getState().chat.messages.at(-1)?.content ?? '').includes('已经出来'),
+  await waitFor(() => (store.getState().chat.messages.at(-1)?.content ?? '').includes('已经出来'));
+  assert(
+    composerStopVisible(store.getState().chat.responseStatus),
+    'stop is available while the body is open'
   );
-  assert(composerStopVisible(store.getState().chat.responseStatus), 'stop is available while the body is open');
   runtime.abortAgent();
   hangStops += 1;
   runtime.abortAgent();
@@ -160,7 +161,7 @@ async function main() {
   assert(store.getState().chat.responseStatus === 'end', 'abort ends a hung stream');
   assert(
     store.getState().chat.messages.at(-1)?.content.includes('已经出来'),
-    'abort keeps the text that already arrived',
+    'abort keeps the text that already arrived'
   );
   assert(!composerStopVisible(store.getState().chat.responseStatus), 'stop hides after abort');
 
@@ -172,11 +173,14 @@ async function main() {
         { role: 'assistant', content: '已经出来', createdAt: 5 },
         { role: 'user', content: '再来', createdAt: 6 },
       ],
-    }),
+    })
   );
   await withTimeout(runtime.startAssistantTurn());
   await settled(runtime);
-  assert(store.getState().chat.messages.at(-1)?.content.includes('下一轮'), 'the next turn still runs');
+  assert(
+    store.getState().chat.messages.at(-1)?.content.includes('下一轮'),
+    'the next turn still runs'
+  );
   assert(store.getState().chat.responseStatus === 'end', 'the next turn ends');
 
   if (failed) throw new Error(`${failed} assertion(s) failed`);

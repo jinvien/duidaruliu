@@ -34,5 +34,5 @@ const ChromeShell = () => {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ChromeShell />
-  </React.StrictMode>,
+  </React.StrictMode>
 );

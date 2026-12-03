@@ -16,10 +16,10 @@ import { initializeQuickCommands, setQuickCommands } from '../store/quickCommand
 import { initializeOllama, setOllamaModelParams, setOllamaUrl } from '../store/ollamaSlice';
 import {
   ACTIVE_CUSTOM_MODEL_STORAGE_KEY,
-  CUSTOM_SERVICES_STORAGE_KEY,
-  hydrateCustomModels,
-  THINKING_OFF_STORAGE_KEY,
   CONTEXT_CHOICE_STORAGE_KEY,
+  CUSTOM_SERVICES_STORAGE_KEY,
+  MODEL_TOGGLES_STORAGE_KEY,
+  hydrateCustomModels,
   initializeCustomModels,
 } from '../store/customModelSlice';
 import { selectCombinedModels, selectSelectedModelKey } from '../models/selection';
@@ -78,20 +78,20 @@ const SidePanelMain: React.FC = () => {
       if (area === 'local') {
         const services = changes[CUSTOM_SERVICES_STORAGE_KEY];
         const active = changes[ACTIVE_CUSTOM_MODEL_STORAGE_KEY];
-        const thinkingOff = changes[THINKING_OFF_STORAGE_KEY];
+        const toggles = changes[MODEL_TOGGLES_STORAGE_KEY];
         const contextChoice = changes[CONTEXT_CHOICE_STORAGE_KEY];
-        if (services || active || thinkingOff || contextChoice) {
+        if (services || active || toggles || contextChoice) {
           dispatch(
             hydrateCustomModels({
               services: services?.newValue,
               activeId: active?.newValue,
-              thinkingOff: thinkingOff?.newValue,
+              modelToggles: toggles?.newValue,
               hasServices: Boolean(services),
               hasActive: Boolean(active),
-              hasThinkingOff: Boolean(thinkingOff),
+              hasToggles: Boolean(toggles),
               contextChoice: contextChoice?.newValue,
               hasContextChoice: Boolean(contextChoice),
-            }),
+            })
           );
         }
         return;
@@ -143,7 +143,7 @@ function pageKey(view: ShellView, splitSettings: boolean) {
 const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
   const dispatch = useAppDispatch();
   const { isDarkMode, glass, glassMaterial, glassRefraction, background, lang } = useAppSelector(
-    (state) => state.app,
+    (state) => state.app
   );
   const [view, setView] = useState<ShellView>(() => {
     const stored = history.state?.ddrlView;
