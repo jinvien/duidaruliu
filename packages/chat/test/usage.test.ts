@@ -48,6 +48,7 @@ function model(protocol: CustomProtocol): CustomModel {
     tools: false,
     vision: false,
     thinking: false,
+    webSearch: false,
     customProtocol: true,
     protocol,
     sessionHeaders: false,
@@ -160,8 +161,20 @@ async function protocols() {
 }
 
 function helpers() {
-  const a: MessageUsage = { input: 1000, output: 100, cached: 500, total: 1100, contextLimit: 4000 };
-  const b: MessageUsage = { input: 1200, output: 50, cached: 1000, total: 1250, contextLimit: 4000 };
+  const a: MessageUsage = {
+    input: 1000,
+    output: 100,
+    cached: 500,
+    total: 1100,
+    contextLimit: 4000,
+  };
+  const b: MessageUsage = {
+    input: 1200,
+    output: 50,
+    cached: 1000,
+    total: 1250,
+    contextLimit: 4000,
+  };
   const summary = summarizeUsage([a, b]);
   equal(summary?.input, 2200, 'inputs add up');
   equal(summary?.total, 2350, 'totals add up');
@@ -190,7 +203,13 @@ function helpers() {
 
   equal(
     usageFromAssistant(
-      { input: 100, output: 20, cacheRead: 900, cacheWrite: 0, totalTokens: 0 } as AssistantMessage['usage'],
+      {
+        input: 100,
+        output: 20,
+        cacheRead: 900,
+        cacheWrite: 0,
+        totalTokens: 0,
+      } as AssistantMessage['usage'],
       null
     ),
     { input: 1000, output: 20, cached: 900, total: 1020 },
@@ -208,8 +227,11 @@ function storage() {
     'broken usage is dropped'
   );
   equal(
-    normalizeStoredMessage({ role: 'assistant', content: 'x', usage: { input: 5, output: 1, cached: 99 } })
-      ?.usage?.cached,
+    normalizeStoredMessage({
+      role: 'assistant',
+      content: 'x',
+      usage: { input: 5, output: 1, cached: 99 },
+    })?.usage?.cached,
     5,
     'cached never exceeds input'
   );
@@ -244,6 +266,34 @@ function storage() {
     'page ref tolerates wrong field types'
   );
 
+  equal(
+    normalizeStoredMessage({
+      role: 'assistant',
+      content: '答',
+      searches: [
+        {
+          id: 'ws_1',
+          status: 'done',
+          action: 'search',
+          query: '新闻',
+          results: [{ title: '甲', url: 'https://a.example', siteName: '甲站', summary: '丢掉' }],
+        },
+        { id: '', status: 'done' },
+        { id: 'bad', status: 'maybe' },
+      ],
+    })?.searches,
+    [
+      {
+        id: 'ws_1',
+        status: 'done',
+        action: 'search',
+        query: '新闻',
+        results: [{ title: '甲', url: 'https://a.example', siteName: '甲站' }],
+      },
+    ],
+    'search steps survive history and drop unknown fields'
+  );
+
   const blocks = groupChatBlocks([
     { role: 'user', content: 'q', createdAt: 1 },
     { role: 'assistant', content: 'a', createdAt: 2, usage },
@@ -251,7 +301,11 @@ function storage() {
     { role: 'assistant', content: 'b', createdAt: 4, usage },
   ]);
   const turn = blocks[1];
-  equal(turn?.kind === 'assistant' ? turn.usages.length : -1, 2, 'a tool loop keeps each call usage');
+  equal(
+    turn?.kind === 'assistant' ? turn.usages.length : -1,
+    2,
+    'a tool loop keeps each call usage'
+  );
   equal(turn?.kind === 'assistant' ? turn.createdAt : -1, 2, 'time is when the answer started');
 }
 

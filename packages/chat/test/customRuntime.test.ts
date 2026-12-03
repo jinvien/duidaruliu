@@ -150,6 +150,7 @@ async function main() {
     tools: true,
     vision: false,
     thinking: false,
+    webSearch: false,
     customProtocol: true,
     protocol: 'chat_completions' as const,
     sessionHeaders: true,

@@ -19,9 +19,20 @@ function Menu({
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger render={trigger} />
       <MenuPrimitive.Portal>
-        <MenuPrimitive.Positioner side={side} align={align} sideOffset={8} className="z-50 outline-none">
+        <MenuPrimitive.Positioner
+          side={side}
+          align={align}
+          sideOffset={8}
+          className="z-50 outline-none"
+        >
           <MenuPrimitive.Popup className="glass-pop outline-none">
-            <GlassSurface radius={18} refraction="always" variant="regular" pad={4} className="min-w-48 p-1">
+            <GlassSurface
+              radius={20}
+              refraction="always"
+              variant="regular"
+              pad={4}
+              className="min-w-48 p-1"
+            >
               {children}
             </GlassSurface>
           </MenuPrimitive.Popup>
@@ -40,8 +51,8 @@ function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        'flex cursor-default items-center gap-2 rounded-[14px] px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-foreground/8',
-        className,
+        'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-foreground/8',
+        className
       )}
       {...props}
     >

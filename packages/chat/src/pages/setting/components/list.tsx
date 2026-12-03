@@ -19,12 +19,16 @@ export function Group({
     <section>
       {label || action ? (
         <div className="flex min-h-7 items-center gap-2 px-3 pb-1">
-          <div className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">{label}</div>
+          <div className="min-w-0 flex-1 truncate text-xs font-semibold text-muted-foreground">
+            {label}
+          </div>
           {action}
         </div>
       ) : null}
-      <div className="overflow-hidden rounded-2xl bg-foreground/5">{children}</div>
-      {note ? <p className="px-3 pt-1.5 text-xs leading-relaxed text-muted-foreground">{note}</p> : null}
+      <div className="overflow-hidden rounded-xl bg-foreground/5">{children}</div>
+      {note ? (
+        <p className="px-3 pt-1.5 text-xs leading-relaxed text-muted-foreground">{note}</p>
+      ) : null}
     </section>
   );
 }
@@ -35,7 +39,9 @@ const rowPress =
 
 export function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className={`flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2 ${rowLine}`}>
+    <div
+      className={`flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2 ${rowLine}`}
+    >
       <span className="text-[15px]">{label}</span>
       {children}
     </div>
@@ -46,20 +52,29 @@ export function NavRow({
   title,
   subtitle,
   onClick,
+  current = false,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   onClick: () => void;
+  current?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={`flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left ${rowLine} ${rowPress}`}
+      aria-current={current ? 'page' : undefined}
+      className={`flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left ${rowLine} ${rowPress} ${
+        current ? 'bg-foreground/8' : ''
+      }`}
       onClick={onClick}
     >
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px]">{title}</span>
-        {subtitle ? <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{subtitle}</span> : null}
+        {subtitle ? (
+          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+            {subtitle}
+          </span>
+        ) : null}
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
     </button>

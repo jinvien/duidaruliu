@@ -33,6 +33,7 @@
     "imageReadFailed": "画像の読み込みに失敗しました",
     "imageLimit": "画像は最大 {{count}} 枚までです",
     "tools": "ツール",
+    "web": "ウェブ",
     "toolsChecking": "ツールを確認中",
     "toolsUnknown": "ツール不明",
     "toolAllowOnce": "一度だけ許可",
@@ -41,6 +42,10 @@
     "toolParams": "パラメータ",
     "toolResult": "ツールの結果",
     "toolRunning": "{{name}} を実行中",
+    "webSearch": "ウェブ検索",
+    "webSearchRunning": "ウェブを検索しています",
+    "webSearchQuery": "検索 {{query}}",
+    "webSearchVisit": "アクセス {{url}}",
     "mcpDisconnected": "接続されていない MCP サーバーがあります",
     "toolsActive": "この会話は {{count}} 個のツールを送ります。呼び出す前に許可を求めます。",
     "toolsGate": {
@@ -62,7 +67,16 @@
       "tokens": "約 {{count}} トークン",
       "overContext": "コンテキストウィンドウ（{{limit}} トークン）を超えています。モデルが全文を参照できない可能性があります",
       "truncated": "本文が長すぎるため切り詰めました",
-      "sourceLabel": "引用ページ"
+      "sourceLabel": "引用ページ",
+      "imagesOff": "画像を含める",
+      "imagesOn": "画像 {{count}} 枚を含めます",
+      "imagesLoading": "画像を読み込み中",
+      "imagesHint": "本文の画像をダウンロードしてモデルに送ります",
+      "imagesTurnOff": "画像を含めない",
+      "imagesNone": "本文に使える画像がありません。小さなアイコンのみの可能性があります",
+      "imagesNoVision": "現在のモデルは画像入力に対応していないか、対応を宣言していません",
+      "imageIndex": "画像 {{index}}",
+      "imagesLinked": "{{count}} 枚の画像をダウンロードできなかったため、元のリンクを送りモデル側で取得します。直リンク制限で失敗することがあり、Ollama ではスキップされます"
     },
     "modelPicker": {
       "title": "モデルを選択",

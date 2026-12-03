@@ -8,10 +8,10 @@ import {
   setResponseStatus,
   updateLastMessage,
 } from '../store/chatSlice';
-import { imageDataUrlToBase64 } from '../utils/chatImage';
+import { LINKED_IMAGE_MIME, imageDataUrlToBase64 } from '../utils/chatImage';
 import { usageFromAssistant } from '../utils/usage';
 import { selectContextLimit } from '../page/contextLimit';
-import { formatPageForModel } from '../page/format';
+import { formatPageForModel, pageImageLayout } from '../page/format';
 import { shouldExposeTools } from '../mcp/toolGate';
 import { modelHasTools, modelHasVision } from '../utils/modelCapability';
 import {
@@ -41,6 +41,7 @@ import type { AssistantMessage, ImageContent, TextContent, ToolCall } from '@ear
 import type { OllamaModelParams } from '../hooks/useOllama';
 import type { CustomModel } from '../models/customModel';
 import type { Message } from '../store/chatSlice';
+import type { WebSearchStep } from './custom/webSearch';
 
 const EMPTY_USAGE: AssistantMessage['usage'] = {
   input: 0,
@@ -65,6 +66,8 @@ let streamingPaintTimer: ReturnType<typeof setTimeout> | undefined;
 let streamingPaintFrame = 0;
 let thinkingText = '';
 let visibleText = '';
+/** 当前这次模型调用里的内置搜索。每次发起请求前清空，避免跟进回复带上上一轮的搜索。 */
+let webSearches: WebSearchStep[] = [];
 /** 每次换会话或重新开跑都会增加。过期的流式事件不能再改界面。 */
 let epoch = 0;
 /** 当前这次 continue 对应的 epoch。0 表示还没有跑过。 */
@@ -78,7 +81,17 @@ function mimeTypeFromDataUrl(dataUrl: string): string {
   return DATA_URL_MIME.exec(dataUrl)?.[1] || 'image/png';
 }
 
+function embeddedImage(dataUrl: string): ImageContent {
+  return {
+    type: 'image',
+    data: imageDataUrlToBase64(dataUrl),
+    mimeType: mimeTypeFromDataUrl(dataUrl),
+  };
+}
+
 function toAgentMessages(messages: Message[]): AgentMessage[] {
+  // Ollama 只收 base64，只有自定义服务能按链接取图。
+  const linkImages = Boolean(findActiveCustomModel(store.getState()));
   return messages.map((message): AgentMessage => {
     if (message.role === 'system') {
       return { role: 'system', content: message.content, timestamp: message.createdAt };
@@ -86,12 +99,17 @@ function toAgentMessages(messages: Message[]): AgentMessage[] {
 
     if (message.role === 'user') {
       // 页面引用在这里拼进文本，Ollama 和自定义模型都从这里取消息。
-      const text = message.page ? formatPageForModel(message.page, message.content) : message.content;
-      const images: ImageContent[] = (message.images ?? []).map((image) => ({
-        type: 'image',
-        data: imageDataUrlToBase64(image.dataUrl),
-        mimeType: mimeTypeFromDataUrl(image.dataUrl),
-      }));
+      const userImages = message.images ?? [];
+      const text = message.page
+        ? formatPageForModel(message.page, message.content, { linkImages, userImageCount: userImages.length })
+        : message.content;
+      // 顺序要和 formatPageForModel 里的 [图N] 编号一致。
+      const layout = message.page ? pageImageLayout(message.page, linkImages) : { embedded: [], linked: [] };
+      const images: ImageContent[] = [
+        ...layout.embedded.map((image) => embeddedImage(image.dataUrl)),
+        ...userImages.map((image) => embeddedImage(image.dataUrl)),
+        ...layout.linked.map((image): ImageContent => ({ type: 'image', data: image.url, mimeType: LINKED_IMAGE_MIME })),
+      ];
       if (!images.length) {
         return { role: 'user', content: text, timestamp: message.createdAt };
       }
@@ -154,8 +172,40 @@ function currentRequest(): OllamaStreamRequest {
   };
 }
 
+function mergeWebSearch(prev: WebSearchStep | undefined, next: WebSearchStep): WebSearchStep {
+  if (!prev) return next;
+  const results = next.results?.length ? next.results : prev.results;
+  const urls = next.urls?.length ? next.urls : prev.urls;
+  return {
+    id: next.id,
+    status: next.status === 'done' || prev.status === 'done' ? 'done' : 'running',
+    ...(next.action || prev.action ? { action: next.action ?? prev.action } : {}),
+    ...(next.query || prev.query ? { query: next.query || prev.query } : {}),
+    ...(urls?.length ? { urls } : {}),
+    ...(next.goal || prev.goal ? { goal: next.goal || prev.goal } : {}),
+    ...(results?.length ? { results } : {}),
+  };
+}
+
+function publishWebSearches() {
+  if (!runIsCurrent()) return;
+  ensureStreamingAssistant();
+  clearLoadingTimer();
+  store.dispatch(setResponseStatus('outputting'));
+  store.dispatch(
+    patchLastAssistant({
+      searches: webSearches.map((step) => ({
+        ...step,
+        ...(step.urls ? { urls: [...step.urls] } : {}),
+        ...(step.results ? { results: step.results.map((hit) => ({ ...hit })) } : {}),
+      })),
+    })
+  );
+}
+
 function currentCustomRequest(custom: CustomModel): CustomStreamRequest {
   const state = store.getState();
+  webSearches = [];
   return {
     model: custom,
     includeImages: custom.vision,
@@ -167,6 +217,14 @@ function currentCustomRequest(custom: CustomModel): CustomStreamRequest {
     temperature: modelParamsOverride?.options?.temperature,
     thinkingEnabled: !state.customModel.thinkingOff.includes(custom.id),
     tracking: { sessionId, qaId },
+    onWebSearch(step) {
+      if (!runIsCurrent()) return;
+      const index = webSearches.findIndex((item) => item.id === step.id);
+      const merged = mergeWebSearch(index >= 0 ? webSearches[index] : undefined, step);
+      if (index >= 0) webSearches[index] = merged;
+      else webSearches.push(merged);
+      publishWebSearches();
+    },
   };
 }
 
@@ -378,6 +436,7 @@ agent.subscribe((event) => {
     cancelStreamingPaint();
     thinkingText = '';
     visibleText = '';
+    webSearches = [];
     clearLoadingTimer();
     const scheduledEpoch = epoch;
     loadingTimer = setTimeout(() => {
@@ -426,6 +485,7 @@ agent.subscribe((event) => {
       patchLastAssistant({
         ...(thinking ? { thinking } : {}),
         toolCalls,
+        ...(webSearches.length ? { searches: webSearches } : {}),
         ...(usage ? { usage } : {}),
       })
     );

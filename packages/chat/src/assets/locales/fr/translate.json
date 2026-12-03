@@ -33,6 +33,7 @@
     "imageReadFailed": "Échec de la lecture de l'image",
     "imageLimit": "{{count}} images maximum",
     "tools": "Outils",
+    "web": "Web",
     "toolsChecking": "Vérification des outils",
     "toolsUnknown": "Outils inconnus",
     "toolAllowOnce": "Autoriser une fois",
@@ -41,6 +42,10 @@
     "toolParams": "Paramètres",
     "toolResult": "Résultat de l'outil",
     "toolRunning": "{{name}} en cours",
+    "webSearch": "Recherche web",
+    "webSearchRunning": "Recherche sur le web",
+    "webSearchQuery": "Rechercher {{query}}",
+    "webSearchVisit": "Consulter {{url}}",
     "mcpDisconnected": "Un serveur MCP est déconnecté",
     "toolsActive": "Cette conversation enverra {{count}} outils. Une autorisation sera encore demandée avant chaque appel.",
     "toolsGate": {
@@ -62,7 +67,16 @@
       "tokens": "Environ {{count}} tokens",
       "overContext": "Dépasse la fenêtre de contexte ({{limit}} tokens) ; le modèle risque de ne pas voir le texte complet",
       "truncated": "Contenu trop long, tronqué",
-      "sourceLabel": "Page citée"
+      "sourceLabel": "Page citée",
+      "imagesOff": "Inclure les images",
+      "imagesOn": "{{count}} images incluses",
+      "imagesLoading": "Chargement des images",
+      "imagesHint": "Télécharger les images de l’article et les envoyer au modèle",
+      "imagesTurnOff": "Ne plus inclure les images",
+      "imagesNone": "Aucune image utilisable dans l’article ; il ne s’agit peut-être que de petites icônes",
+      "imagesNoVision": "Le modèle actuel ne prend pas en charge ou ne déclare pas l’entrée d’images",
+      "imageIndex": "Image {{index}}",
+      "imagesLinked": "{{count}} images n’ont pas pu être téléchargées et seront envoyées sous forme de liens que le service du modèle récupérera. La protection anti-hotlink peut les bloquer, et Ollama les ignore"
     },
     "modelPicker": {
       "title": "Choisir un modèle",

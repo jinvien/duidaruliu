@@ -33,6 +33,7 @@
     "imageReadFailed": "이미지를 읽지 못했습니다",
     "imageLimit": "이미지는 최대 {{count}}장까지 추가할 수 있습니다",
     "tools": "도구",
+    "web": "웹",
     "toolsChecking": "도구 확인 중",
     "toolsUnknown": "도구 알 수 없음",
     "toolAllowOnce": "한 번 허용",
@@ -41,6 +42,10 @@
     "toolParams": "매개변수",
     "toolResult": "도구 결과",
     "toolRunning": "{{name}} 실행 중",
+    "webSearch": "웹 검색",
+    "webSearchRunning": "웹 검색 중",
+    "webSearchQuery": "검색 {{query}}",
+    "webSearchVisit": "방문 {{url}}",
     "mcpDisconnected": "연결되지 않은 MCP 서버가 있습니다",
     "toolsActive": "이 대화는 도구 {{count}}개를 보냅니다. 호출 전에 여전히 허가를 묻습니다.",
     "toolsGate": {
@@ -62,7 +67,16 @@
       "tokens": "약 {{count}} 토큰",
       "overContext": "컨텍스트 창({{limit}} 토큰)을 초과했습니다. 모델이 전문을 보지 못할 수 있습니다",
       "truncated": "본문이 너무 길어 잘렸습니다",
-      "sourceLabel": "인용 페이지"
+      "sourceLabel": "인용 페이지",
+      "imagesOff": "이미지 포함",
+      "imagesOn": "이미지 {{count}}장 포함",
+      "imagesLoading": "이미지를 불러오는 중",
+      "imagesHint": "본문 이미지를 내려받아 모델에 함께 보냅니다",
+      "imagesTurnOff": "이미지 포함 안 함",
+      "imagesNone": "본문에 사용할 수 있는 이미지가 없습니다. 작은 아이콘뿐일 수 있습니다",
+      "imagesNoVision": "현재 모델은 이미지 입력을 지원하지 않거나 지원 여부를 밝히지 않았습니다",
+      "imageIndex": "이미지 {{index}}",
+      "imagesLinked": "이미지 {{count}}장을 내려받지 못해 원본 링크를 보내 모델 서비스가 직접 가져오게 합니다. 핫링크 차단으로 실패할 수 있으며 Ollama는 건너뜁니다"
     },
     "modelPicker": {
       "title": "모델 선택",

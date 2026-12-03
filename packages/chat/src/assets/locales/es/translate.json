@@ -33,6 +33,7 @@
     "imageReadFailed": "No se pudo leer la imagen",
     "imageLimit": "Como máximo {{count}} imágenes",
     "tools": "Herramientas",
+    "web": "Web",
     "toolsChecking": "Comprobando herramientas",
     "toolsUnknown": "Herramientas desconocidas",
     "toolAllowOnce": "Permitir una vez",
@@ -41,6 +42,10 @@
     "toolParams": "Parámetros",
     "toolResult": "Resultado de la herramienta",
     "toolRunning": "{{name}} en ejecución",
+    "webSearch": "Búsqueda web",
+    "webSearchRunning": "Buscando en la web",
+    "webSearchQuery": "Buscar {{query}}",
+    "webSearchVisit": "Visitar {{url}}",
     "mcpDisconnected": "Hay un servidor MCP desconectado",
     "toolsActive": "Esta conversación enviará {{count}} herramientas. Aun así se pedirá permiso antes de cada llamada.",
     "toolsGate": {
@@ -62,7 +67,16 @@
       "tokens": "Aprox. {{count}} tokens",
       "overContext": "Supera la ventana de contexto ({{limit}} tokens); el modelo puede no ver el texto completo",
       "truncated": "Contenido demasiado largo, truncado",
-      "sourceLabel": "Página citada"
+      "sourceLabel": "Página citada",
+      "imagesOff": "Incluir imágenes",
+      "imagesOn": "{{count}} imágenes incluidas",
+      "imagesLoading": "Cargando imágenes",
+      "imagesHint": "Descargar las imágenes del artículo y enviarlas al modelo",
+      "imagesTurnOff": "Dejar de incluir imágenes",
+      "imagesNone": "No hay imágenes utilizables en el artículo; puede que solo haya iconos pequeños",
+      "imagesNoVision": "El modelo actual no admite o no declara entrada de imágenes",
+      "imageIndex": "Imagen {{index}}",
+      "imagesLinked": "{{count}} imágenes no se pudieron descargar y se enviarán como enlaces para que el servicio del modelo las obtenga. La protección contra hotlinking puede bloquearlas y Ollama las omite"
     },
     "modelPicker": {
       "title": "Seleccionar modelo",

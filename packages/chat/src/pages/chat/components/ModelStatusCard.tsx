@@ -38,7 +38,8 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
             : t('chat.setup.noModelSelectedDesc');
     const canRetry = readiness.kind !== 'noModelSelected';
     const retrying = canRetry && readiness.retrying;
-    const retryLabel = readiness.kind === 'noModels' ? t('chat.setup.refreshModels') : t('chat.serviceRetry');
+    const retryLabel =
+      readiness.kind === 'noModels' ? t('chat.setup.refreshModels') : t('chat.serviceRetry');
     return (
       <div className="flex items-center gap-2 text-sm" role="status">
         <span className="min-w-0 flex-1 text-muted-foreground">{stripText}</span>
@@ -53,7 +54,8 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
   }
 
   const isNoModels = readiness.kind === 'noModels';
-  const showOllamaSettings = readiness.kind === 'ollamaUnreachable' || readiness.kind === 'modelsLoadFailed';
+  const showOllamaSettings =
+    readiness.kind === 'ollamaUnreachable' || readiness.kind === 'modelsLoadFailed';
   const retrying = readiness.kind !== 'noModelSelected' && readiness.retrying;
   const title =
     readiness.kind === 'ollamaUnreachable'
@@ -115,7 +117,7 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
   }
 
   return (
-    <div className="rounded-2xl bg-foreground/5 p-3" role="status">
+    <div className="rounded-xl bg-foreground/5 p-3" role="status">
       <div className="flex flex-col items-start gap-2">{body}</div>
     </div>
   );

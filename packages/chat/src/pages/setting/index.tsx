@@ -1,6 +1,8 @@
 import { Button, GlassGroup, ScrollEdge } from '@ddrl/ui';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+
+import { Group, NavRow } from './components/list';
 
 import { useChatLayout, useMinWidth } from '../../shell/layout';
 import { useShellNav } from '../../shell/ChatRoot';
@@ -59,32 +61,30 @@ const SettingsPageView: React.FC = () => {
   const list = (
     <div className="space-y-5 px-3 pt-1 pb-6">
       {(['general', 'model', 'extension'] as const).map((group) => (
-        <section key={group}>
-          <div className="px-3 pb-1.5 text-xs font-medium text-muted-foreground">
-            {t(group === 'general' ? 'appearance.general' : group === 'model' ? 'appearance.models' : 'appearance.extensions')}
-          </div>
-          <div className="overflow-hidden rounded-2xl bg-foreground/5">
-            {PAGES.filter((item) => item.group === group).map((item) => {
-              const current = split && page === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={current ? 'page' : undefined}
-                  className={`flex h-12 w-full items-center justify-between border-b border-foreground/6 px-3 text-left text-[15px] outline-none transition-colors duration-150 last:border-0 hover:bg-foreground/5 focus-visible:bg-foreground/5 active:bg-foreground/8 ${
-                    current ? 'bg-foreground/8' : ''
-                  }`}
-                  onClick={() => {
-                    if (!current) push({ name: 'detail', page: item.id });
-                  }}
-                >
-                  <span>{t(item.label)}</span>
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <Group
+          key={group}
+          label={t(
+            group === 'general'
+              ? 'appearance.general'
+              : group === 'model'
+                ? 'appearance.models'
+                : 'appearance.extensions'
+          )}
+        >
+          {PAGES.filter((item) => item.group === group).map((item) => {
+            const current = split && page === item.id;
+            return (
+              <NavRow
+                key={item.id}
+                title={t(item.label)}
+                current={current}
+                onClick={() => {
+                  if (!current) push({ name: 'detail', page: item.id });
+                }}
+              />
+            );
+          })}
+        </Group>
       ))}
     </div>
   );
@@ -110,7 +110,8 @@ const SettingsPageView: React.FC = () => {
     );
   }
 
-  if (view.name === 'detail') return <div className="flex h-full flex-col bg-background">{detail}</div>;
+  if (view.name === 'detail')
+    return <div className="flex h-full flex-col bg-background">{detail}</div>;
 
   return (
     <div className="flex h-full flex-col bg-background">

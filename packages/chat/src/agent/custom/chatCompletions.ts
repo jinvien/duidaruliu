@@ -1,5 +1,5 @@
 import {
-  dataUrl,
+  imageUrl,
   isOfficialOpenAi,
   thinkingMode,
   type CustomStreamRequest,
@@ -28,7 +28,7 @@ function wireMessage(message: NeutralMessage, request: CustomStreamRequest) {
         ...(message.text ? [{ type: 'text', text: message.text }] : []),
         ...message.images.map((image) => ({
           type: 'image_url',
-          image_url: { url: dataUrl(image) },
+          image_url: { url: imageUrl(image) },
         })),
       ],
     };

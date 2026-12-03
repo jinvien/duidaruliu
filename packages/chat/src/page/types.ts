@@ -13,6 +13,14 @@ export type PageSnapshot = {
   html: string;
 };
 
+/** 正文里的一张图片。 */
+export type PageImage = {
+  /** 和正文 Markdown 里 `![alt](url)` 的 url 完全一致，用来回填编号。 */
+  url: string;
+  /** 下载并压缩成功时才有。没有时只能把原链接交给模型服务自己去取。 */
+  dataUrl?: string;
+};
+
 /** 提取后的页面引用，会随消息一起保存到历史。 */
 export type PageRef = {
   url: string;
@@ -22,6 +30,8 @@ export type PageRef = {
   content: string;
   truncated: boolean;
   siteName?: string;
+  /** 用户在卡片上开启图片后才有，按正文出现顺序排列。 */
+  images?: PageImage[];
 };
 
 export type PageCaptureErrorCode = 'unsupported' | 'failed';

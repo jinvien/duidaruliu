@@ -18,11 +18,19 @@ function Alert({
         ? 'bg-amber-500/12'
         : 'bg-foreground/6';
   return (
-    <div className={cn('flex items-start gap-2 rounded-2xl px-3 py-2 text-sm', toneClass)} role="status">
+    <div
+      className={cn('flex items-start gap-2 rounded-xl px-3 py-2 text-sm', toneClass)}
+      role="status"
+    >
       <div className="min-w-0 flex-1">{children}</div>
       {action}
       {onClose ? (
-        <button type="button" className="text-xs text-muted-foreground" onClick={onClose} aria-label="close">
+        <button
+          type="button"
+          className="text-xs text-muted-foreground"
+          onClick={onClose}
+          aria-label="close"
+        >
           ×
         </button>
       ) : null}

@@ -19,6 +19,8 @@ const STRIP_SELECTOR = [
   '[aria-hidden="true"]',
 ].join(',');
 
+const LAZY_IMAGE_ATTRS = ['src', 'data-src', 'data-original', 'data-lazy-src', 'data-actualsrc'];
+
 function resolveUrl(raw: string | null | undefined, base: string): string {
   const value = raw?.trim();
   if (!value || value.startsWith('#') || /^(javascript|data|blob):/i.test(value)) return '';
@@ -67,10 +69,8 @@ async function htmlToMarkdown(html: string, baseUrl: string): Promise<string> {
     filter: 'img',
     replacement: (_content, node) => {
       const element = node as Element;
-      const src = resolveUrl(
-        element.getAttribute('src') || element.getAttribute('data-src'),
-        baseUrl,
-      );
+      // 懒加载的图 src 常是 data: 占位图，真实地址在 data-* 里。
+      const src = LAZY_IMAGE_ATTRS.map((name) => resolveUrl(element.getAttribute(name), baseUrl)).find(Boolean);
       if (!src) return '';
       const alt = (element.getAttribute('alt') ?? '').replace(/[\[\]\n]/g, ' ').trim();
       return `![${alt}](${escapeUrl(src)})`;

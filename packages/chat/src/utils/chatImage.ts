@@ -1,7 +1,14 @@
+import type { WebSearchHit, WebSearchStep } from '../agent/custom/webSearch';
 import type { Message, MessageUsage, RoleType, ToolCallRecord } from '../store/chatSlice';
-import type { PageRef } from '../page/types';
+import type { PageImage, PageRef } from '../page/types';
 
 export const MAX_CHAT_IMAGES = 4;
+
+/**
+ * pi 的 ImageContent 只能装 base64。mimeType 是这个值时，data 里放的是图片 URL，
+ * 只交给能自己取图的协议，其他链路必须跳过。
+ */
+export const LINKED_IMAGE_MIME = 'text/uri-list';
 
 const MAX_IMAGE_EDGE = 1280;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
@@ -59,6 +66,16 @@ function normalizePageRef(raw: unknown): PageRef | undefined {
     truncated: value.truncated === true,
   };
   if (typeof value.siteName === 'string' && value.siteName) page.siteName = value.siteName;
+  if (Array.isArray(value.images)) {
+    const images = value.images.flatMap((item: unknown): PageImage[] => {
+      if (!item || typeof item !== 'object') return [];
+      const { url, dataUrl } = item as { url?: unknown; dataUrl?: unknown };
+      if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return [];
+      if (dataUrl === undefined) return [{ url }];
+      return isChatImage(item) ? [{ url, dataUrl: item.dataUrl }] : [];
+    });
+    if (images.length) page.images = images;
+  }
   return page;
 }
 
@@ -88,6 +105,8 @@ export function normalizeStoredMessage(raw: unknown): Message | null {
   const page = normalizePageRef(value.page);
   if (page) message.page = page;
   if (typeof value.thinking === 'string' && value.thinking) message.thinking = value.thinking;
+  const searches = normalizeSearches(value.searches);
+  if (searches) message.searches = searches;
   const toolCalls = normalizeToolCalls(value.toolCalls);
   if (toolCalls) message.toolCalls = toolCalls;
   if (typeof value.toolCallId === 'string') message.toolCallId = value.toolCallId;
@@ -120,6 +139,42 @@ function normalizeUsage(raw: unknown): MessageUsage | undefined {
   };
 }
 
+function normalizeSearches(raw: unknown): WebSearchStep[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const steps = raw.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const value = item as Record<string, unknown>;
+    if (typeof value.id !== 'string' || !value.id) return [];
+    if (value.status !== 'running' && value.status !== 'done') return [];
+    const step: WebSearchStep = { id: value.id, status: value.status };
+    if (value.action === 'search' || value.action === 'visit') step.action = value.action;
+    if (typeof value.query === 'string' && value.query) step.query = value.query;
+    if (typeof value.goal === 'string' && value.goal) step.goal = value.goal;
+    if (Array.isArray(value.urls)) {
+      const urls = value.urls
+        .filter((url): url is string => typeof url === 'string' && url.length > 0)
+        .slice(0, 8);
+      if (urls.length) step.urls = urls;
+    }
+    if (Array.isArray(value.results)) {
+      const results = value.results
+        .flatMap((hit): WebSearchHit[] => {
+          if (!hit || typeof hit !== 'object') return [];
+          const row = hit as Record<string, unknown>;
+          if (typeof row.url !== 'string' || !row.url) return [];
+          const title = typeof row.title === 'string' && row.title ? row.title : row.url;
+          const siteName =
+            typeof row.siteName === 'string' && row.siteName ? row.siteName : undefined;
+          return [siteName ? { title, url: row.url, siteName } : { title, url: row.url }];
+        })
+        .slice(0, 8);
+      if (results.length) step.results = results;
+    }
+    return [step];
+  });
+  return steps.length ? steps : undefined;
+}
+
 function normalizeToolCalls(raw: unknown): ToolCallRecord[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const calls = raw.flatMap((item) => {
@@ -140,7 +195,7 @@ function resolveImageType(file: File): string | null {
   return EXT_TYPE[ext] ?? null;
 }
 
-function readFileAsDataUrl(file: File): Promise<string> {
+function readFileAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -174,21 +229,19 @@ function renderJpeg(image: HTMLImageElement, maxEdge: number, quality: number): 
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) throw new ChatImageError('readFailed');
+  // JPEG 没有透明通道，不垫底色的话透明 PNG 会变成黑底。
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-async function maybeCompress(dataUrl: string, mediaType: string): Promise<string> {
-  if (mediaType !== 'image/gif' && dataUrl.length <= TARGET_DATA_URL_CHARS) return dataUrl;
-
-  const image = await loadImage(dataUrl);
-  if (!image.width || !image.height) throw new ChatImageError('readFailed');
-
+function shrinkToJpeg(image: HTMLImageElement, target: number): string {
   let edge = Math.min(MAX_IMAGE_EDGE, Math.max(image.width, image.height));
   let quality = 0.8;
   let best = renderJpeg(image, edge, quality);
 
-  for (let attempt = 0; attempt < 8 && best.length > TARGET_DATA_URL_CHARS; attempt += 1) {
+  for (let attempt = 0; attempt < 8 && best.length > target; attempt += 1) {
     if (quality > 0.5) {
       quality = Math.round((quality - 0.12) * 100) / 100;
     } else if (edge > 480) {
@@ -199,9 +252,54 @@ async function maybeCompress(dataUrl: string, mediaType: string): Promise<string
     const next = renderJpeg(image, edge, quality);
     if (next.length < best.length) best = next;
   }
+  return best;
+}
 
+async function maybeCompress(dataUrl: string, mediaType: string): Promise<string> {
+  if (mediaType !== 'image/gif' && dataUrl.length <= TARGET_DATA_URL_CHARS) return dataUrl;
+
+  const image = await loadImage(dataUrl);
+  if (!image.width || !image.height) throw new ChatImageError('readFailed');
+
+  const best = shrinkToJpeg(image, TARGET_DATA_URL_CHARS);
   if (mediaType !== 'image/gif' && dataUrl.length < best.length) return dataUrl;
   return best;
+}
+
+/** 网页图片一条消息可能带好几张，单张压得比手动添加的更小。 */
+const PAGE_IMAGE_TARGET_CHARS = 240 * 1024;
+/** 短边或长边低于这个尺寸的多半是图标、头像、分隔线。 */
+const PAGE_IMAGE_MIN_SHORT_EDGE = 48;
+const PAGE_IMAGE_MIN_LONG_EDGE = 160;
+
+/**
+ * 把从网页下载到的图片转成可以发给模型的 data URL。
+ * 太小的装饰图返回 null；解不出来的格式抛 ChatImageError。
+ */
+export async function pageBlobToDataUrl(blob: Blob): Promise<string | null> {
+  if (blob.size > MAX_IMAGE_BYTES) throw new ChatImageError('tooLarge');
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const image = await loadImage(objectUrl);
+    const { width, height } = image;
+    if (Math.min(width, height) < PAGE_IMAGE_MIN_SHORT_EDGE) return null;
+    if (Math.max(width, height) < PAGE_IMAGE_MIN_LONG_EDGE) return null;
+
+    const mediaType = EXT_TYPE[blob.type.replace('image/', '')];
+    // base64 比原文件大约多三分之一，原图足够小就不重新编码。
+    const fitsAsIs =
+      mediaType &&
+      mediaType !== 'image/gif' &&
+      Math.max(width, height) <= MAX_IMAGE_EDGE &&
+      blob.size * 1.34 <= PAGE_IMAGE_TARGET_CHARS;
+    const dataUrl = fitsAsIs
+      ? `data:${mediaType};base64,${imageDataUrlToBase64(await readFileAsDataUrl(blob))}`
+      : shrinkToJpeg(image, PAGE_IMAGE_TARGET_CHARS);
+    if (!isChatImage({ dataUrl })) throw new ChatImageError('readFailed');
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export async function fileToChatImage(file: File): Promise<{ dataUrl: string }> {

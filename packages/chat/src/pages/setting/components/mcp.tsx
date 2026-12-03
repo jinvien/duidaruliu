@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import { getChatHost, storageSet } from '../../../host';
 import { getMcpRuntime, subscribeMcpRuntime, type McpServerRuntime } from '../../../mcp/session';
-import { parseMcpServersDocument, serversToMcpDocument, type McpConfigIssue } from '../../../mcp/jsonConfig';
+import {
+  parseMcpServersDocument,
+  serversToMcpDocument,
+  type McpConfigIssue,
+} from '../../../mcp/jsonConfig';
 import { summarizeSavedServer, type SavedServerStatus } from '../../../mcp/serverSummary';
 import { MCP_MODEL_TOOL_CAP } from '../../../mcp/tools';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
@@ -79,13 +83,14 @@ const McpSetting: React.FC = () => {
     if (status === 'connected') return t('mcpSetting.statusConnected');
     if (status === 'auth') return t('mcpSetting.authRequired');
     if (status === 'stdio') return t('mcpSetting.stdioOnly');
-    if (status === 'error') return detail ? t('mcpSetting.statusErrorDetail', { detail }) : t('mcpSetting.statusError');
+    if (status === 'error')
+      return detail ? t('mcpSetting.statusErrorDetail', { detail }) : t('mcpSetting.statusError');
     return t('mcpSetting.statusIdle');
   };
 
   const connectedToolCount = runtime.reduce(
     (count, server) => (server.status === 'connected' ? count + server.tools.length : count),
-    0,
+    0
   );
 
   return (
@@ -110,7 +115,7 @@ const McpSetting: React.FC = () => {
           const summary = summarizeSavedServer(server, current);
           const tools = summary.status === 'connected' ? (current?.tools ?? []) : [];
           return (
-            <div key={server.name} className="border-b border-foreground/6 px-2 py-1 last:border-0">
+            <div key={server.name} className="border-b border-foreground/6 px-3 last:border-0">
               <Collapsible
                 title={
                   <span className="flex min-w-0 items-center gap-2">
@@ -133,7 +138,9 @@ const McpSetting: React.FC = () => {
                         <div key={tool.name} className="py-1">
                           <div className="text-sm">{tool.name}</div>
                           {tool.description ? (
-                            <p className="line-clamp-2 text-xs text-muted-foreground">{tool.description}</p>
+                            <p className="line-clamp-2 text-xs text-muted-foreground">
+                              {tool.description}
+                            </p>
                           ) : null}
                         </div>
                       ))
@@ -199,11 +206,15 @@ const McpSetting: React.FC = () => {
         </Alert>
       ) : null}
 
-      <div className="rounded-2xl bg-foreground/5 px-2 py-1">
+      <div className="rounded-xl bg-foreground/5 px-3">
         <Collapsible title={<span className="text-[15px]">{t('mcpSetting.helpTitle')}</span>}>
-          <div className="pr-1 pb-2">
-            <p className="text-xs leading-relaxed text-muted-foreground">{t('mcpSetting.jsonHelp')}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('mcpSetting.jsonExamples')}</p>
+          <div className="pb-3">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t('mcpSetting.jsonHelp')}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {t('mcpSetting.jsonExamples')}
+            </p>
           </div>
         </Collapsible>
       </div>

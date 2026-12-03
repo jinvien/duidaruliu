@@ -3,7 +3,7 @@ import { ChevronsUpDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const fieldClass =
-  'w-full rounded-xl border bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-[var(--accent-blue)]/50 focus-visible:ring-3 focus-visible:ring-[var(--accent-blue)]/15';
+  'w-full rounded-lg border bg-background px-3 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-[var(--accent-blue)]/50 focus-visible:ring-3 focus-visible:ring-[var(--accent-blue)]/15';
 
 function Input({ className, ...props }: React.ComponentProps<'input'>) {
   return <input className={cn('h-10', fieldClass, className)} {...props} />;

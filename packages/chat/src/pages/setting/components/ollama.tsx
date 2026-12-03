@@ -26,7 +26,10 @@ const ADVANCED: ParamKey[] = [
 const URL_PATTERN = /^https?:\/\/\S+$/i;
 
 function readParam(params: Params, key: ParamKey): string {
-  const value = key === 'keep_alive' ? params.keep_alive : (params.options as Record<string, unknown> | undefined)?.[key];
+  const value =
+    key === 'keep_alive'
+      ? params.keep_alive
+      : (params.options as Record<string, unknown> | undefined)?.[key];
   return value == null ? '' : String(value);
 }
 
@@ -71,7 +74,9 @@ function ParamRow({
     <label className="flex items-center gap-3 border-b border-foreground/6 px-3 py-2.5 last:border-0">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px]">{label}</span>
-        {hint ? <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{hint}</span> : null}
+        {hint ? (
+          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{hint}</span>
+        ) : null}
       </span>
       <Input
         value={draft}
@@ -100,11 +105,17 @@ const OllamaSetting: React.FC = () => {
 
   useEffect(() => {
     void (async () => {
-      const { ollamaSettings, ollamaModelParams } = await storageGet('sync', ['ollamaSettings', 'ollamaModelParams']);
+      const { ollamaSettings, ollamaModelParams } = await storageGet('sync', [
+        'ollamaSettings',
+        'ollamaModelParams',
+      ]);
       const stored = ollamaSettings?.url || DEFAULT_OLLAMA_URL;
       setUrl(stored);
       setSavedUrl(stored);
-      setParams({ keep_alive: ollamaModelParams?.keep_alive, options: ollamaModelParams?.options ?? {} });
+      setParams({
+        keep_alive: ollamaModelParams?.keep_alive,
+        options: ollamaModelParams?.options ?? {},
+      });
     })();
   }, []);
 
@@ -132,18 +143,34 @@ const OllamaSetting: React.FC = () => {
     await storageSet('sync', { ollamaModelParams: merged });
   };
 
-  const commit = (key: ParamKey) => (raw: string) => void saveParams(writeParam(params, key, parseParam(key, raw)));
+  const commit = (key: ParamKey) => (raw: string) =>
+    void saveParams(writeParam(params, key, parseParam(key, raw)));
 
   const basic: { key: ParamKey; label: string; hint: string }[] = [
-    { key: 'keep_alive', label: t('ollamaSetting.keepAliveLabel'), hint: t('ollamaSetting.keepAliveExtra') },
-    { key: 'temperature', label: t('ollamaSetting.temperatureLabel'), hint: t('ollamaSetting.temperatureExtra') },
+    {
+      key: 'keep_alive',
+      label: t('ollamaSetting.keepAliveLabel'),
+      hint: t('ollamaSetting.keepAliveExtra'),
+    },
+    {
+      key: 'temperature',
+      label: t('ollamaSetting.temperatureLabel'),
+      hint: t('ollamaSetting.temperatureExtra'),
+    },
     { key: 'num_ctx', label: t('ollamaSetting.numCtxLabel'), hint: t('ollamaSetting.numCtxExtra') },
-    { key: 'num_predict', label: t('ollamaSetting.numPredictLabel'), hint: t('ollamaSetting.numPredictExtra') },
+    {
+      key: 'num_predict',
+      label: t('ollamaSetting.numPredictLabel'),
+      hint: t('ollamaSetting.numPredictExtra'),
+    },
   ];
 
   return (
     <div className="space-y-5">
-      <Group label={t('ollamaSetting.baseSetting')} note={urlError ? <span className="text-destructive">{urlError}</span> : null}>
+      <Group
+        label={t('ollamaSetting.baseSetting')}
+        note={urlError ? <span className="text-destructive">{urlError}</span> : null}
+      >
         <div className="border-b border-foreground/6 px-3 py-2.5 last:border-0">
           <Input
             aria-label="Ollama URL"
@@ -159,7 +186,10 @@ const OllamaSetting: React.FC = () => {
           />
         </div>
         {savedUrl !== DEFAULT_OLLAMA_URL ? (
-          <ActionRow icon={<RotateCcw className="size-4" />} onClick={() => void saveUrl(DEFAULT_OLLAMA_URL)}>
+          <ActionRow
+            icon={<RotateCcw className="size-4" />}
+            onClick={() => void saveUrl(DEFAULT_OLLAMA_URL)}
+          >
             {t('ollamaSetting.resetUrl')}
           </ActionRow>
         ) : null}
@@ -194,19 +224,36 @@ const OllamaSetting: React.FC = () => {
         ))}
       </Group>
 
-      <div className="rounded-2xl bg-foreground/5 px-2 py-1">
-        <Collapsible title={<span className="text-[15px]">{t('ollamaSetting.moreParams')}</span>}>
-          <div className="-ml-6 pb-1">
+      <div className="overflow-hidden rounded-xl bg-foreground/5">
+        <Collapsible
+          triggerClassName="px-3"
+          title={<span className="text-[15px]">{t('ollamaSetting.moreParams')}</span>}
+        >
+          <div className="-ml-6 w-[calc(100%+1.5rem)] pb-1">
             {ADVANCED.map((key) => (
-              <ParamRow key={key} label={key} value={readParam(params, key)} onCommit={commit(key)} />
+              <ParamRow
+                key={key}
+                label={key}
+                value={readParam(params, key)}
+                onCommit={commit(key)}
+              />
             ))}
-            <ParamRow label="stop" wide value={readParam(params, 'stop')} onCommit={commit('stop')} />
+            <ParamRow
+              label="stop"
+              wide
+              value={readParam(params, 'stop')}
+              onCommit={commit('stop')}
+            />
           </div>
         </Collapsible>
       </div>
 
       <Group>
-        <ActionRow tone="destructive" icon={<Trash2 className="size-4" />} onClick={() => setClearing(true)}>
+        <ActionRow
+          tone="destructive"
+          icon={<Trash2 className="size-4" />}
+          onClick={() => setClearing(true)}
+        >
           {t('ollamaSetting.clearParams')}
         </ActionRow>
       </Group>

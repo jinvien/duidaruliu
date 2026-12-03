@@ -1,14 +1,17 @@
 import { contentText, resolveTranscriptTools } from '@earendil-works/pi-ai';
 
 import { LANG_FULLNAME } from '../ollamaStream';
+import { LINKED_IMAGE_MIME } from '../../utils/chatImage';
 
 import type { ImageContent, Message, ToolCall } from '@earendil-works/pi-ai';
+import type { WebSearchStep } from './webSearch';
 import type { CustomModel } from '../../models/customModel';
 
 /** 工具结果里的图片不会再发给模型，只留一句说明。 */
 export const CUSTOM_TOOL_IMAGE_NOTE = '这是一张图片，当前对话不会把工具返回的图片发给模型。';
 
-export type NeutralImage = { mimeType: string; data: string };
+/** 内嵌图带 base64；链接图只有 url，由模型服务自己去取。 */
+export type NeutralImage = { mimeType: string; data: string } | { url: string };
 
 export type NeutralToolCall = { id: string; name: string; arguments: Record<string, unknown> };
 
@@ -40,6 +43,8 @@ export type CustomStreamRequest = {
   thinkingEnabled?: boolean;
   /** 会话与提问标识。只有模型打开 sessionHeaders 时才会写进请求。 */
   tracking?: Tracking;
+  /** 内置联网搜索的进度。由调用方写进当前这条助手消息。 */
+  onWebSearch?: (step: WebSearchStep) => void;
   fetchImpl?: typeof fetch;
 };
 
@@ -68,8 +73,27 @@ function userImages(message: Message): NeutralImage[] {
   if (message.role !== 'user' || typeof message.content === 'string') return [];
   return message.content
     .filter((part): part is ImageContent => part.type === 'image')
-    .map((part) => ({ mimeType: part.mimeType || 'image/png', data: part.data.replace(/\s/g, '') }))
-    .filter((image) => image.data.length > 0);
+    .flatMap((part): NeutralImage[] => {
+      if (part.mimeType === LINKED_IMAGE_MIME) return part.data ? [{ url: part.data }] : [];
+      const data = part.data.replace(/\s/g, '');
+      return data ? [{ mimeType: part.mimeType || 'image/png', data }] : [];
+    });
+}
+
+/** 去掉链接图。没有链接图时原样返回同一个数组，方便调用方判断要不要重试。 */
+export function withoutLinkedImages(messages: NeutralMessage[]): NeutralMessage[] {
+  if (
+    !messages.some(
+      (message) => message.role === 'user' && message.images.some((image) => 'url' in image)
+    )
+  ) {
+    return messages;
+  }
+  return messages.map((message) =>
+    message.role === 'user'
+      ? { ...message, images: message.images.filter((image) => !('url' in image)) }
+      : message
+  );
 }
 
 /**
@@ -153,8 +177,9 @@ export function neutralTools(
   }));
 }
 
-export function dataUrl(image: NeutralImage): string {
-  return `data:${image.mimeType};base64,${image.data}`;
+/** OpenAI 两种协议的图片字段既收 data URL 也收 http(s) URL。 */
+export function imageUrl(image: NeutralImage): string {
+  return 'url' in image ? image.url : `data:${image.mimeType};base64,${image.data}`;
 }
 
 export function systemText(messages: readonly NeutralMessage[]): string {

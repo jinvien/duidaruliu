@@ -24,10 +24,15 @@ function Popover({
     <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <PopoverPrimitive.Trigger render={trigger} />
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Positioner side={side} align={align} sideOffset={8} className="z-50 outline-none">
+        <PopoverPrimitive.Positioner
+          side={side}
+          align={align}
+          sideOffset={8}
+          className="z-50 outline-none"
+        >
           <PopoverPrimitive.Popup className="glass-pop outline-none">
             <GlassSurface
-              radius={18}
+              radius={20}
               refraction="always"
               variant="regular"
               pad={4}

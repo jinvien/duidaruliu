@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction, current } from '@reduxjs/toolkit';
 import { storeCurrentMessagesFunc } from './historySlice';
 import type { PageRef } from '../page/types';
+import type { WebSearchStep } from '../agent/custom/webSearch';
 
 // waiting 接口尚未响应 | outputting 流式输出中 | tool 工具执行中 | end 输出结束
 export type ResponseStatus = 'waiting' | 'outputting' | 'tool' | 'end';
@@ -38,6 +39,8 @@ export type Message = {
   /** 用户引用的网页。正文只在发给模型时拼进去，气泡里只显示卡片。 */
   page?: PageRef;
   thinking?: string;
+  /** 内置联网搜索的过程。服务端已执行完，历史里只留查询词和链接。 */
+  searches?: WebSearchStep[];
   toolCalls?: ToolCallRecord[];
   /** 助手消息的 token 用量。旧历史和不返回统计的服务没有这个字段。 */
   usage?: MessageUsage;
@@ -98,6 +101,7 @@ const chatSlice = createSlice({
       action: PayloadAction<{
         thinking?: string;
         toolCalls?: ToolCallRecord[];
+        searches?: WebSearchStep[];
         usage?: MessageUsage;
       }>
     ) => {
@@ -105,6 +109,7 @@ const chatSlice = createSlice({
       if (!last || last.role !== 'assistant') return;
       if (action.payload.thinking) last.thinking = action.payload.thinking;
       if (action.payload.toolCalls?.length) last.toolCalls = action.payload.toolCalls;
+      if (action.payload.searches?.length) last.searches = action.payload.searches;
       if (action.payload.usage) last.usage = action.payload.usage;
     },
     setPendingTool: (state, action: PayloadAction<PendingTool | null>) => {

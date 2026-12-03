@@ -2,23 +2,35 @@ import { useSyncExternalStore } from 'react';
 import { Button, Collapsible, GlassSurface } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
-import { decideToolApproval, getPendingToolApproval, subscribeToolApproval } from '../../../mcp/approval';
+import {
+  decideToolApproval,
+  getPendingToolApproval,
+  subscribeToolApproval,
+} from '../../../mcp/approval';
 
 const ToolApprovalCard: React.FC = () => {
   const { t } = useTranslation();
-  const pending = useSyncExternalStore(subscribeToolApproval, getPendingToolApproval, getPendingToolApproval);
+  const pending = useSyncExternalStore(
+    subscribeToolApproval,
+    getPendingToolApproval,
+    getPendingToolApproval
+  );
   if (!pending) return null;
   const params = JSON.stringify(pending.args ?? {}, null, 2);
   return (
     <div className="glass-pop-in [--pop-origin:bottom_center]">
-      <GlassSurface radius={22} refraction="always" variant="regular" pad={12} className="p-3">
+      <GlassSurface radius={24} refraction="always" variant="regular" pad={12} className="p-3">
         <div className="text-sm font-medium">
           {pending.displayName}
-          {pending.serverName ? <span className="text-muted-foreground"> · {pending.serverName}</span> : null}
+          {pending.serverName ? (
+            <span className="text-muted-foreground"> · {pending.serverName}</span>
+          ) : null}
         </div>
-        <div className="mt-1 -ml-1 text-muted-foreground">
+        <div className="mt-1 text-muted-foreground">
           <Collapsible title={<span className="text-xs">{t('chat.toolParams')}</span>}>
-            <pre className="m-0 max-h-40 overflow-auto pb-1 text-xs whitespace-pre-wrap">{params}</pre>
+            <pre className="m-0 max-h-40 overflow-auto pb-1 text-xs whitespace-pre-wrap">
+              {params}
+            </pre>
           </Collapsible>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">

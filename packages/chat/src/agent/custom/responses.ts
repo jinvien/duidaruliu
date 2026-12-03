@@ -1,5 +1,5 @@
 import {
-  dataUrl,
+  imageUrl,
   isOfficialOpenAi,
   systemText,
   thinkingMode,
@@ -9,7 +9,10 @@ import {
 } from './neutral';
 import { obj, parseEventData, str, usageNumber, type ChunkSink } from './core';
 
+import type { WebSearchHit, WebSearchStep } from './webSearch';
 import type { SseEvent } from '../../utils/sseFetch';
+
+const MAX_SEARCH_RESULTS = 8;
 
 function inputItems(messages: readonly NeutralMessage[]): Record<string, unknown>[] {
   const items: Record<string, unknown>[] = [];
@@ -24,7 +27,7 @@ function inputItems(messages: readonly NeutralMessage[]): Record<string, unknown
           ...(message.text || !message.images.length
             ? [{ type: 'input_text', text: message.text }]
             : []),
-          ...message.images.map((image) => ({ type: 'input_image', image_url: dataUrl(image) })),
+          ...message.images.map((image) => ({ type: 'input_image', image_url: imageUrl(image) })),
         ],
       });
       continue;
@@ -72,15 +75,93 @@ export function buildResponsesBody(
     body.reasoning = { effort: isOfficialOpenAi(model.url) ? 'none' : 'no_think' };
   }
   if (model.sessionHeaders && request.tracking) body.prompt_cache_key = request.tracking.sessionId;
-  if (tools.length) {
-    body.tools = tools.map((tool) => ({
+  const declared = [
+    ...tools.map((tool) => ({
       type: 'function',
       name: tool.name,
       description: tool.description,
       parameters: tool.parameters,
-    }));
-  }
+    })),
+    // 混元在服务端执行 web_search，不需要客户端回填结果。
+    ...(model.webSearch ? [{ type: 'web_search' }] : []),
+  ];
+  if (declared.length) body.tools = declared;
+  if (model.webSearch) body.include = ['web_search_call.results'];
   return body;
+}
+
+function textList(value: unknown): string[] {
+  const raw = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+  const seen = new Set<string>();
+  const items: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const text = item.trim();
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    items.push(text);
+  }
+  return items;
+}
+
+function searchHits(value: unknown): WebSearchHit[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const hits: WebSearchHit[] = [];
+  for (const item of value) {
+    const row = obj(item);
+    const url = str(row?.url)?.trim();
+    if (!url) continue;
+    const title = str(row?.title)?.trim() || url;
+    const siteName = str(row?.site_name)?.trim();
+    hits.push(siteName ? { title, url, siteName } : { title, url });
+    if (hits.length >= MAX_SEARCH_RESULTS) break;
+  }
+  return hits.length ? hits : undefined;
+}
+
+function webSearchStep(id: string, item: Record<string, unknown>, done: boolean): WebSearchStep {
+  const action = obj(item.action);
+  const kind = str(action?.type);
+  const query = textList(action?.query);
+  const queries = textList(action?.queries).filter((item) => !query.includes(item));
+  const joined = [...query, ...queries].join(' / ');
+  const urls = textList(action?.url);
+  const goal = str(action?.goal)?.trim();
+  const results = searchHits(item.results);
+  const step: WebSearchStep = {
+    id,
+    status: done || str(item.status) === 'completed' ? 'done' : 'running',
+  };
+  if (kind === 'search' || kind === 'visit') step.action = kind;
+  if (joined) step.query = joined;
+  if (urls.length) step.urls = urls;
+  if (goal) step.goal = goal;
+  if (results) step.results = results;
+  return step;
+}
+
+function emitWebSearch(data: Record<string, unknown>, sink: ChunkSink, done: boolean) {
+  const item = obj(data.item);
+  const named = item?.type === 'web_search_call' ? item : undefined;
+  const inline = (str(data.type) ?? '').startsWith('response.web_search_call.');
+  if (!named && !inline) return;
+  const body = named ?? data;
+  const id =
+    str(named?.id) ||
+    str(data.item_id) ||
+    (typeof data.output_index === 'number' ? `o${data.output_index}` : '') ||
+    'web-search';
+  sink.webSearch?.(webSearchStep(id, body, done));
+}
+
+function emitCompletedSearches(data: Record<string, unknown>, sink: ChunkSink) {
+  const output = obj(data.response)?.output;
+  if (!Array.isArray(output)) return;
+  output.forEach((entry, index) => {
+    const item = obj(entry);
+    if (item?.type !== 'web_search_call') return;
+    sink.webSearch?.(webSearchStep(str(item.id) || `o${index}`, item, true));
+  });
 }
 
 function callKey(data: Record<string, unknown>, item?: Record<string, unknown>): string {
@@ -133,6 +214,10 @@ export function handleResponsesEvent(event: SseEvent, sink: ChunkSink): void {
     }
     case 'response.output_item.added': {
       const item = obj(data.item);
+      if (item?.type === 'web_search_call') {
+        emitWebSearch(data, sink, false);
+        return;
+      }
       if (item?.type !== 'function_call') return;
       const key = callKey(data, item);
       sink.toolStart(key, { id: str(item.call_id) || str(item.id), name: str(item.name) });
@@ -150,8 +235,17 @@ export function handleResponsesEvent(event: SseEvent, sink: ChunkSink): void {
       sink.toolArgsFull(key, data.arguments);
       return;
     }
+    case 'response.web_search_call.in_progress':
+    case 'response.web_search_call.searching':
+    case 'response.web_search_call.completed':
+      emitWebSearch(data, sink, type.endsWith('.completed'));
+      return;
     case 'response.output_item.done': {
       const item = obj(data.item);
+      if (item?.type === 'web_search_call') {
+        emitWebSearch(data, sink, true);
+        return;
+      }
       if (item?.type !== 'function_call') return;
       const key = callKey(data, item);
       // 个别实现不发 added，直接在 done 里给完整调用。
@@ -161,6 +255,7 @@ export function handleResponsesEvent(event: SseEvent, sink: ChunkSink): void {
       return;
     }
     case 'response.incomplete': {
+      emitCompletedSearches(data, sink);
       const reason = str(obj(obj(data.response)?.incomplete_details)?.reason);
       sink.stopReason(reason === 'max_output_tokens' ? 'length' : 'stop');
       reportUsage(data, sink);
@@ -168,6 +263,7 @@ export function handleResponsesEvent(event: SseEvent, sink: ChunkSink): void {
       return;
     }
     case 'response.completed':
+      emitCompletedSearches(data, sink);
       sink.stopReason('stop');
       reportUsage(data, sink);
       sink.finish();

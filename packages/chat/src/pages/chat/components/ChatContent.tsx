@@ -1,6 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Collapsible, GlassSurface, notify, usePresence } from '@ddrl/ui';
-import { ArrowDown, ArrowUp, Copy, FileText, MessageCircle, RefreshCw } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  FileText,
+  Image as ImageIcon,
+  MessageCircle,
+  RefreshCw,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -22,7 +30,78 @@ import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyToClipboard } from '../../../utils/copyToClipboard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
+import type { WebSearchStep } from '../../../agent/custom/webSearch';
 import type { PageRef } from '../../../page/types';
+
+function safeHttpUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function WebSearchCard({ steps, live }: { steps: WebSearchStep[]; live: boolean }) {
+  const { t } = useTranslation();
+  const running = steps.some((step) => step.status === 'running');
+  return (
+    <div className="my-2 rounded-xl bg-foreground/5 px-3">
+      <Collapsible
+        title={live && running ? t('chat.webSearchRunning') : t('chat.webSearch')}
+        defaultOpen={live && running}
+      >
+        <ul className="m-0 list-none space-y-2 p-0 pb-2 text-sm">
+          {steps.map((step) => {
+            const query = step.query?.trim();
+            const visit = step.urls?.filter(Boolean) ?? [];
+            const label = query
+              ? t('chat.webSearchQuery', { query })
+              : visit.length
+                ? t('chat.webSearchVisit', { url: visit.join(' ') })
+                : t('chat.webSearchRunning');
+            return (
+              <li key={step.id}>
+                <p className="m-0 text-muted-foreground">
+                  {label}
+                  {step.goal ? ` · ${step.goal}` : ''}
+                </p>
+                {step.results?.length ? (
+                  <ul className="mt-1 space-y-1 pl-0">
+                    {step.results.map((hit) => {
+                      const href = safeHttpUrl(hit.url);
+                      return (
+                        <li key={hit.url} className="truncate">
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[var(--accent-blue)]"
+                            >
+                              {hit.title || href}
+                            </a>
+                          ) : (
+                            <span>{hit.title || hit.url}</span>
+                          )}
+                          {hit.siteName ? (
+                            <span className="ml-1 text-xs text-muted-foreground">
+                              {hit.siteName}
+                            </span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </Collapsible>
+    </div>
+  );
+}
 
 const Highlighter = SyntaxHighlighter as unknown as React.ComponentType<{
   language?: string;
@@ -107,7 +186,7 @@ const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
     <img
       src={src}
       alt=""
-      className="max-h-40 max-w-full rounded-xl"
+      className="max-h-40 max-w-full rounded-lg"
       onError={() => setVisible(false)}
     />
   );
@@ -133,7 +212,7 @@ const MarkdownBody = React.memo(function MarkdownBody({
         components={{
           table({ children }) {
             return (
-              <div className="overflow-x-auto">
+              <div className="markdown-table">
                 <table>{children}</table>
               </div>
             );
@@ -381,7 +460,8 @@ const ChatContent: React.FC = () => {
     const box = scrollerRef.current;
     if (!box) return;
     const observer = new ResizeObserver(() => {
-      if (followTailRef.current && !userHoldingRef.current && !isPinnedToBottom(box)) scrollToTail();
+      if (followTailRef.current && !userHoldingRef.current && !isPinnedToBottom(box))
+        scrollToTail();
     });
     observer.observe(box);
     return () => observer.disconnect();
@@ -409,7 +489,10 @@ const ChatContent: React.FC = () => {
             const { role, content, images, page } = block.message;
             if (role === 'system') {
               return (
-                <div key={block.index} className="my-3 flex justify-center text-xs text-muted-foreground">
+                <div
+                  key={block.index}
+                  className="my-3 flex justify-center text-xs text-muted-foreground"
+                >
                   <span className="inline-flex items-center gap-1">
                     <MessageCircle className="size-3.5" /> {content}
                   </span>
@@ -417,9 +500,7 @@ const ChatContent: React.FC = () => {
               );
             }
             if (role === 'user') {
-              return (
-                <UserTurn key={block.index} text={content} images={images} page={page} />
-              );
+              return <UserTurn key={block.index} text={content} images={images} page={page} />;
             }
             return null;
           }
@@ -430,7 +511,9 @@ const ChatContent: React.FC = () => {
                   ...block.segments,
                   {
                     type: 'tool',
-                    name: readableToolName(pendingTool.displayName, pendingTool.name) || t('chat.toolResult'),
+                    name:
+                      readableToolName(pendingTool.displayName, pendingTool.name) ||
+                      t('chat.toolResult'),
                     content: '',
                     pending: true,
                   },
@@ -438,9 +521,12 @@ const ChatContent: React.FC = () => {
               : block.segments;
           if (segments.length === 0 && !(pendingTool && isLast) && !waiting) return null;
           const hasVisibleText = segments.some(
-            (segment) => segment.type === 'text' && (segment.text || segment.thinking),
+            (segment) =>
+              segment.type === 'text' &&
+              (segment.text || segment.thinking || segment.searches?.length)
           );
-          const thinkingLive = isLast && (responseStatus === 'outputting' || responseStatus === 'waiting');
+          const thinkingLive =
+            isLast && (responseStatus === 'outputting' || responseStatus === 'waiting');
           const model = block.model || selectedModel;
           return (
             <article key={`assistant-${block.lastIndex}`} className="my-4">
@@ -457,12 +543,24 @@ const ChatContent: React.FC = () => {
                     <div key={segmentIndex}>
                       {thinking ? (
                         <Collapsible
-                          title={thinkingLive && !segment.text ? t('chat.think') : t('chat.thinkDone')}
+                          title={
+                            thinkingLive && !segment.text ? t('chat.think') : t('chat.thinkDone')
+                          }
                         >
-                          <p className="m-0 text-sm whitespace-pre-wrap text-muted-foreground">{thinking}</p>
+                          <p className="m-0 text-sm whitespace-pre-wrap text-muted-foreground">
+                            {thinking}
+                          </p>
                         </Collapsible>
                       ) : null}
-                      {segment.text ? <MarkdownBody content={segment.text} isDarkMode={isDarkMode} /> : null}
+                      {segment.searches?.length ? (
+                        <WebSearchCard
+                          steps={segment.searches}
+                          live={thinkingLive && !segment.text}
+                        />
+                      ) : null}
+                      {segment.text ? (
+                        <MarkdownBody content={segment.text} isDarkMode={isDarkMode} />
+                      ) : null}
                     </div>
                   );
                 }
@@ -470,10 +568,10 @@ const ChatContent: React.FC = () => {
                   ? t('chat.toolRunning', { name: segment.name })
                   : segment.name || t('chat.toolResult');
                 return (
-                  <div key={segmentIndex} className="my-2 rounded-2xl bg-foreground/5 px-2 py-1">
+                  <div key={segmentIndex} className="my-2 rounded-xl bg-foreground/5 px-3">
                     <Collapsible title={title} defaultOpen={Boolean(segment.pending)}>
                       {segment.pending ? null : (
-                        <pre className="m-0 text-xs whitespace-pre-wrap">
+                        <pre className="m-0 pb-3 text-xs whitespace-pre-wrap">
                           {segment.content.length > 1200
                             ? `${segment.content.slice(0, 1200)}…`
                             : segment.content}
@@ -509,7 +607,9 @@ const ChatContent: React.FC = () => {
                     <RefreshCw className="size-4" />
                   </Button>
                 ) : null}
-                {block.usages.length ? <UsageInfo usages={block.usages} createdAt={block.createdAt} /> : null}
+                {block.usages.length ? (
+                  <UsageInfo usages={block.usages} createdAt={block.createdAt} />
+                ) : null}
               </div>
             </article>
           );
@@ -554,15 +654,7 @@ const ChatContent: React.FC = () => {
   );
 };
 
-function UserTurn({
-  text,
-  images,
-  page,
-}: {
-  text: string;
-  images?: ChatImage[];
-  page?: PageRef;
-}) {
+function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; page?: PageRef }) {
   return (
     <div className="my-3 flex flex-col items-end gap-1.5">
       {images?.length ? (
@@ -585,13 +677,21 @@ function UserTurn({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{page.title}</span>
-              <span className="block truncate text-xs text-muted-foreground">{hostnameOf(page.url)}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {hostnameOf(page.url)}
+              </span>
             </span>
+            {page.images?.length ? (
+              <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                <ImageIcon className="size-3.5" />
+                {page.images.length}
+              </span>
+            ) : null}
           </a>
           {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
         </div>
       ) : text ? (
-        <div className="max-w-[85%] rounded-[18px] bg-[var(--accent-blue)] px-3.5 py-2 text-base leading-relaxed whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-xl bg-[var(--accent-blue)] px-3 py-2 text-base leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}
