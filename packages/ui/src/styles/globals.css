@@ -43,8 +43,6 @@
   --warning-soft: rgba(217, 119, 6, 0.14);
   --danger: #e0262b;
   --danger-soft: rgba(224, 38, 43, 0.12);
-  /* 对话区卡片的 hover。不透明，避免贴在蓝色气泡上时把底色透出来。 */
-  --fill-solid-hover: color-mix(in oklab, var(--foreground) 7%, var(--background));
   /* 动效三档。 */
   --duration-fast: 150ms;
   --duration-base: 220ms;
@@ -110,7 +108,6 @@
   --color-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
   --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
   --color-fill-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
-  --color-fill-solid-hover: var(--fill-solid-hover);
   --color-line: color-mix(in srgb, var(--foreground) 8%, transparent);
   /* 品牌与状态色。 */
   --color-brand: var(--accent-blue);

@@ -29,16 +29,9 @@ function Lane({ name, note, children }: { name: string; note: string; children: 
   );
 }
 
-function TextBubble({ className }: { className?: string }) {
+function TextBubble() {
   return (
-    <div
-      className={cn(
-        'rounded-card bg-brand px-3 py-2 text-sm leading-relaxed text-white',
-        className
-      )}
-    >
-      {TEXT}
-    </div>
+    <div className="rounded-card bg-brand px-3 py-2 text-sm leading-relaxed text-white">{TEXT}</div>
   );
 }
 
