@@ -172,7 +172,7 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-fill-hover focus-visible:bg-fill-hover"
+                  className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-fill-hover focus-visible:bg-fill-hover"
                   onClick={() => choose(entry.key)}
                 >
                   <span className="min-w-0 flex-1 truncate">{entry.name}</span>

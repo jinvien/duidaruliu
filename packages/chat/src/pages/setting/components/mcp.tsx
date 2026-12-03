@@ -20,7 +20,7 @@ const STATUS_DOT: Partial<Record<SavedServerStatus, string>> = {
   connected: 'bg-success',
   connecting: 'bg-warning animate-pulse',
   auth: 'bg-warning',
-  error: 'bg-destructive',
+  error: 'bg-danger',
 };
 
 const ISSUE_KEY: Record<McpConfigIssue['code'], string> = {
@@ -184,7 +184,7 @@ const McpSetting: React.FC = () => {
               {t('mcpSetting.jsonSavedShort')}
             </span>
           ) : saveState === 'invalid' ? (
-            <span className="text-xs text-destructive">{t('mcpSetting.jsonUnsaved')}</span>
+            <span className="text-xs text-danger">{t('mcpSetting.jsonUnsaved')}</span>
           ) : null
         }
         note={`${t('formAction.autoSaveHint')} · ${t('mcpSetting.storageNotice')}`}

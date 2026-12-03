@@ -35,7 +35,7 @@ function Collapsible({
     >
       <CollapsiblePrimitive.Trigger
         className={cn(
-          'flex w-full items-center gap-2 rounded-lg py-2 text-left text-sm transition-colors hover:bg-fill',
+          'flex w-full items-center gap-2 rounded-control py-2 text-left text-sm transition-colors hover:bg-fill',
           triggerClassName
         )}
       >

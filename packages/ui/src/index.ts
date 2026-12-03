@@ -1,5 +1,5 @@
 export { cn } from './lib/utils';
-export { usePresence } from './lib/presence';
+export { usePresence, usePresentValue } from './lib/presence';
 export { notify } from './notify';
 export { AppToaster } from './toaster';
 export { GLASS_RADIUS } from './lib/tokens';

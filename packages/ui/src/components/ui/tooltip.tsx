@@ -23,7 +23,7 @@ function Tooltip({
         <TooltipPrimitive.Positioner side={side} sideOffset={6}>
           <TooltipPrimitive.Popup
             className={cn(
-              'z-50 max-w-60 origin-[var(--transform-origin)] rounded-lg bg-foreground px-2 py-1 text-xs text-background shadow-md',
+              'z-50 max-w-60 origin-[var(--transform-origin)] rounded-control bg-foreground px-2 py-1 text-xs text-background shadow-md',
               'transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0'
             )}
           >

@@ -56,7 +56,12 @@ const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
   );
 
   const trigger = (
-    <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground">
+    <Button
+      variant="ghost"
+      size="sm"
+      className="px-2 text-xs text-muted-foreground"
+      onClick={layout === 'desktop' ? undefined : () => setOpen(true)}
+    >
       <Database className="size-3.5" />
       {t('chat.usage.label')} {formatTokenCount(summary?.total ?? 0)} {t('chat.usage.unit')}
     </Button>
@@ -72,7 +77,7 @@ const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
           </Popover>
         ) : (
           <>
-            <span onClick={() => setOpen(true)}>{trigger}</span>
+            {trigger}
             <Sheet
               open={open}
               onOpenChange={setOpen}

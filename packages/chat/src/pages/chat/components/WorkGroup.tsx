@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Brain, Copy, Globe, ListChecks, LoaderCircle, TriangleAlert, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Collapsible, notify } from '@ddrl/ui';
+import { Button, Card, Collapsible } from '@ddrl/ui';
 
-import { copyToClipboard } from '../../../utils/copyToClipboard';
+import { copyWithNotice } from '../../../utils/copyToClipboard';
 
 import type { TFunction } from 'i18next';
 import type { WorkStep } from '../../../utils/chatView';
@@ -263,10 +263,7 @@ function ActivityOutput({ content, error }: { content: string; error?: boolean }
         size="icon-sm"
         className="absolute top-0 right-0 text-muted-foreground"
         aria-label={t('chat.activity.copyOutput')}
-        onClick={() => {
-          copyToClipboard(content);
-          notify.success(t('chat.activity.copyOutput'));
-        }}
+        onClick={() => void copyWithNotice(content)}
       >
         <Copy className="size-3.5" />
       </Button>

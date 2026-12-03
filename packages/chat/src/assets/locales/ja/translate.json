@@ -1,8 +1,6 @@
 {
   "chat": {
-    "codeCopy": "コードをコピーしました",
     "renderError": "レンダリングエラー",
-    "messageCopy": "メッセージをコピーしました",
     "waitingForEnd": "現在の会話が終了するまでお待ちください",
     "newChat": "新しいチャット",
     "openSideMenu": "サイドメニューを開く",
@@ -145,7 +143,12 @@
       "askHint": "ツールを呼び出す前に毎回確認します",
       "allow": "常に許可",
       "allowHint": "確認せずにツールを呼び出します"
-    }
+    },
+    "copyCode": "コードをコピー",
+    "copyMessage": "メッセージをコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーに失敗しました",
+    "stop": "停止"
   },
   "links": {
     "shortCut": "クイックリンク"
@@ -199,12 +202,12 @@
     "inputTitle": "タイトルを入力",
     "inputTitlePlaceholder": "タイトル（4文字以内推奨）",
     "inputWebSite": "URLを入力",
-    "inputWebSitePlaceholder": "有効なURLを入力してください",
     "linkAddress": "リンクアドレス",
     "addLink": "リンクを追加",
     "editLink": "リンクを編集",
     "titleLabel": "タイトル",
-    "empty": "クイックリンクはまだありません"
+    "empty": "クイックリンクはまだありません",
+    "urlInvalid": "http:// または https:// で始まる URL を入力してください"
   },
   "quickCommandSetting": {
     "title": "クイックコマンド",
@@ -224,9 +227,9 @@
     "editCommand": "コマンドを編集",
     "renameCategory": "カテゴリ名を変更",
     "restoreConfirm": "既定に戻すと、現在のカテゴリとコマンドがすべて置き換わります。",
-    "restoredNow": "既定に戻しました",
     "titleLabel": "タイトル",
-    "contentLabel": "本文"
+    "contentLabel": "本文",
+    "deleteCategoryConfirm": "カテゴリ「{{name}}」を削除しますか？"
   },
   "ollamaSetting": {
     "baseSetting": "基本設定",
@@ -244,7 +247,8 @@
     "resetUrl": "既定の URL に戻す",
     "clearParams": "モデルパラメータをクリア",
     "clearParamsConfirm": "以後は Ollama の既定値が使われます。",
-    "urlInvalid": "http:// または https:// で始まるアドレスを入力してください"
+    "urlInvalid": "http:// または https:// で始まるアドレスを入力してください",
+    "urlLabel": "Ollama の URL"
   },
   "formAction": {
     "delete": "削除",
@@ -303,7 +307,7 @@
   },
   "customModel": {
     "capabilities": "機能",
-    "add": "モデルを追加",
+    "add": "サービスを追加",
     "advanced": "詳細設定",
     "apiKeyPlaceholder": "APIキーを入力",
     "context": "コンテキストウィンドウ",
@@ -311,9 +315,8 @@
     "contextPlaceholder": "例：300K、600K、960K",
     "customProtocol": "プロトコルを指定",
     "deleteConfirm": "サービス {{name}} とそのすべてのモデルを削除しますか？",
-    "deleted": "削除しました",
     "description": "サービスごとにエンドポイントとキーを一度だけ設定し、必要なだけモデルを追加できます。OpenAI Chat Completions、Responses、Claude Messages に対応し、Responses では内蔵ウェブ検索を有効にできます。APIキーはこの端末にのみ保存され、アカウントとは同期されません。",
-    "edit": "モデルを編集",
+    "edit": "サービスを編集",
     "editAction": "編集",
     "empty": "カスタムモデルはまだありません。",
     "group": "カスタムモデル",
@@ -327,7 +330,6 @@
     "protocol": "プロトコル",
     "providerDefault": "プロバイダーの既定値を使用",
     "save": "保存",
-    "saved": "保存しました",
     "sessionHeaders": "セッション識別子を送信",
     "sessionHeadersExtra": "X-Session-Id、X-QA-Id、X-Model-Request-Id ヘッダーと prompt_cache_key を送信し、セッションの親和性とキャッシュヒットを高めます。サービスが対応していない場合はオフのままにしてください。",
     "sharedHint": "これらの設定はこのサービスのすべてのモデルに適用されます。能力が異なるモデルは別々に追加してください。",

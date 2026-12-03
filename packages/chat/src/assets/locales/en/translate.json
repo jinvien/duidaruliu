@@ -1,8 +1,6 @@
 {
   "chat": {
-    "codeCopy": "Code copied",
     "renderError": "Rendering error",
-    "messageCopy": "Message copied",
     "waitingForEnd": "Please wait for the current conversation to end",
     "serviceRetry": "Retry",
     "backToChat": "Back to chat",
@@ -145,7 +143,12 @@
       "askHint": "Confirm before each tool call",
       "allow": "Always allow",
       "allowHint": "Run tools without asking"
-    }
+    },
+    "copyCode": "Copy code",
+    "copyMessage": "Copy message",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "stop": "Stop"
   },
   "links": {
     "shortCut": "Quick links"
@@ -199,12 +202,12 @@
     "inputTitle": "Enter title",
     "inputTitlePlaceholder": "Title (recommended ≤4 characters)",
     "inputWebSite": "Enter website URL",
-    "inputWebSitePlaceholder": "Enter valid URL",
     "linkAddress": "Link Address",
     "addLink": "Add Link",
     "editLink": "Edit link",
     "titleLabel": "Title",
-    "empty": "No quick links yet"
+    "empty": "No quick links yet",
+    "urlInvalid": "Enter a URL starting with http:// or https://"
   },
   "quickCommandSetting": {
     "title": "Quick Commands",
@@ -224,9 +227,9 @@
     "editCommand": "Edit command",
     "renameCategory": "Rename category",
     "restoreConfirm": "Restoring defaults replaces all current categories and commands.",
-    "restoredNow": "Defaults restored",
     "titleLabel": "Title",
-    "contentLabel": "Content"
+    "contentLabel": "Content",
+    "deleteCategoryConfirm": "Delete category “{{name}}”?"
   },
   "ollamaSetting": {
     "baseSetting": "Basic settings",
@@ -244,7 +247,8 @@
     "resetUrl": "Restore default URL",
     "clearParams": "Clear model parameters",
     "clearParamsConfirm": "Ollama's defaults will be used afterwards.",
-    "urlInvalid": "Enter an address starting with http:// or https://"
+    "urlInvalid": "Enter an address starting with http:// or https://",
+    "urlLabel": "Ollama URL"
   },
   "formAction": {
     "delete": "Delete",
@@ -277,8 +281,8 @@
   "customModel": {
     "group": "Custom models",
     "description": "Configure the endpoint and key once per service, then add as many models as you need. Supports OpenAI Chat Completions, Responses and Claude Messages. Responses can enable built-in web search. API keys stay on this device and are not synced with your account.",
-    "add": "Add model",
-    "edit": "Edit model",
+    "add": "Add service",
+    "edit": "Edit service",
     "editAction": "Edit",
     "empty": "No custom models yet.",
     "urlExtra": "Full endpoint URL. The protocol is detected from the path.",
@@ -305,8 +309,6 @@
     "providerDefault": "Use provider default",
     "outputExtra": "Max tokens per reply",
     "save": "Save",
-    "saved": "Saved",
-    "deleted": "Deleted",
     "deleteConfirm": "Delete service {{name}} and all its models?",
     "modelNameExtra": "Press Enter to add more than one. Once the URL and key are filled in, you can pick from the service's model list.",
     "sharedHint": "These settings apply to every model of this service. Add models with different capabilities separately.",

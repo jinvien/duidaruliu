@@ -14,12 +14,14 @@ const URL_PATTERN = /^https?:\/\/.+/i;
 const CustomLink: React.FC = () => {
   const { t } = useTranslation();
   const [links, setLinks] = useState<LinkItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState<LinkDraft | null>(null);
 
   useEffect(() => {
     void (async () => {
       const { customLinks } = await storageGet('sync', 'customLinks');
       setLinks(Array.isArray(customLinks) ? customLinks : []);
+      setLoaded(true);
     })();
   }, []);
 
@@ -31,7 +33,7 @@ const CustomLink: React.FC = () => {
   return (
     <div className="space-y-5">
       <Group note={t('customLinkSetting.usedForQuickOpen')}>
-        {links.length === 0 ? <EmptyRow>{t('customLinkSetting.empty')}</EmptyRow> : null}
+        {loaded && links.length === 0 ? <EmptyRow>{t('customLinkSetting.empty')}</EmptyRow> : null}
         {links.map((link, index) => (
           <NavRow
             key={`${index}:${link.url}`}
@@ -102,7 +104,7 @@ function LinkSheet({
       ? t('customLinkSetting.inputWebSite')
       : URL_PATTERN.test(url.trim())
         ? undefined
-        : t('customLinkSetting.inputWebSitePlaceholder');
+        : t('customLinkSetting.urlInvalid');
   const submit = () => {
     setTouched(true);
     if (!title.trim() || !URL_PATTERN.test(url.trim())) return;
@@ -122,7 +124,7 @@ function LinkSheet({
           {isEdit ? (
             <Button
               variant="ghost"
-              className="mr-auto text-destructive"
+              className="mr-auto text-danger"
               onClick={() => onRemove(current)}
             >
               {t('formAction.delete')}

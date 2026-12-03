@@ -82,7 +82,7 @@ function ParamRow({
         value={draft}
         inputMode={wide ? undefined : 'decimal'}
         placeholder="—"
-        className={`h-8 shrink-0 rounded-lg px-2.5 text-right ${wide ? 'w-32' : 'w-24'}`}
+        className={`h-8 shrink-0 rounded-control px-2.5 text-right ${wide ? 'w-32' : 'w-24'}`}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => {
           if (draft !== value) onCommit(draft);
@@ -169,11 +169,11 @@ const OllamaSetting: React.FC = () => {
     <div className="space-y-5">
       <Group
         label={t('ollamaSetting.baseSetting')}
-        note={urlError ? <span className="text-destructive">{urlError}</span> : null}
+        note={urlError ? <span className="text-danger">{urlError}</span> : null}
       >
         <div className="border-b border-line px-3 py-2.5 last:border-0">
           <Input
-            aria-label="Ollama URL"
+            aria-label={t('ollamaSetting.urlLabel')}
             value={url}
             spellCheck={false}
             autoComplete="off"
@@ -185,7 +185,7 @@ const OllamaSetting: React.FC = () => {
             }}
           />
         </div>
-        {savedUrl !== DEFAULT_OLLAMA_URL ? (
+        {savedUrl && savedUrl !== DEFAULT_OLLAMA_URL ? (
           <ActionRow
             icon={<RotateCcw className="size-4" />}
             onClick={() => void saveUrl(DEFAULT_OLLAMA_URL)}

@@ -1,8 +1,6 @@
 {
   "chat": {
-    "codeCopy": "Código copiado",
     "renderError": "Error de renderización",
-    "messageCopy": "Mensaje copiado",
     "waitingForEnd": "Por favor, espera a que termine la conversación actual",
     "newChat": "Nuevo chat",
     "openSideMenu": "Abrir menú lateral",
@@ -145,7 +143,12 @@
       "askHint": "Confirmar antes de cada llamada",
       "allow": "Permitir siempre",
       "allowHint": "Ejecutar herramientas sin preguntar"
-    }
+    },
+    "copyCode": "Copiar código",
+    "copyMessage": "Copiar mensaje",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar",
+    "stop": "Detener"
   },
   "links": {
     "shortCut": "Enlaces rápidos"
@@ -199,12 +202,12 @@
     "inputTitle": "Ingrese título",
     "inputTitlePlaceholder": "Título (máx. 4 caracteres)",
     "inputWebSite": "Ingrese URL",
-    "inputWebSitePlaceholder": "URL válida requerida",
     "linkAddress": "Dirección del enlace",
     "addLink": "Añadir enlace",
     "editLink": "Editar enlace",
     "titleLabel": "Título",
-    "empty": "Aún no hay enlaces rápidos"
+    "empty": "Aún no hay enlaces rápidos",
+    "urlInvalid": "Introduce una URL que empiece por http:// o https://"
   },
   "quickCommandSetting": {
     "title": "Comandos rápidos",
@@ -224,9 +227,9 @@
     "editCommand": "Editar comando",
     "renameCategory": "Renombrar categoría",
     "restoreConfirm": "Restaurar los valores predeterminados reemplaza todas las categorías y comandos actuales.",
-    "restoredNow": "Valores predeterminados restaurados",
     "titleLabel": "Título",
-    "contentLabel": "Contenido"
+    "contentLabel": "Contenido",
+    "deleteCategoryConfirm": "¿Eliminar la categoría «{{name}}»?"
   },
   "ollamaSetting": {
     "baseSetting": "Configuración básica",
@@ -244,7 +247,8 @@
     "resetUrl": "Restaurar URL predeterminada",
     "clearParams": "Borrar parámetros del modelo",
     "clearParamsConfirm": "Después se usarán los valores predeterminados de Ollama.",
-    "urlInvalid": "Introduce una dirección que empiece por http:// o https://"
+    "urlInvalid": "Introduce una dirección que empiece por http:// o https://",
+    "urlLabel": "URL de Ollama"
   },
   "formAction": {
     "delete": "Eliminar",
@@ -306,7 +310,7 @@
   },
   "customModel": {
     "capabilities": "Capacidades",
-    "add": "Añadir modelo",
+    "add": "Añadir servicio",
     "advanced": "Avanzado",
     "apiKeyPlaceholder": "Introduce tu clave de API",
     "context": "Ventana de contexto",
@@ -314,9 +318,8 @@
     "contextPlaceholder": "p. ej. 300K, 600K, 960K",
     "customProtocol": "Protocolo personalizado",
     "deleteConfirm": "¿Eliminar el servicio {{name}} y todos sus modelos?",
-    "deleted": "Eliminado",
     "description": "Configura el endpoint y la clave una vez por servicio y añade todos los modelos que necesites. Compatible con OpenAI Chat Completions, Responses y Claude Messages. Responses puede activar la búsqueda web integrada. Las claves API se quedan en este dispositivo y no se sincronizan con tu cuenta.",
-    "edit": "Editar modelo",
+    "edit": "Editar servicio",
     "editAction": "Editar",
     "empty": "Aún no hay modelos personalizados.",
     "group": "Modelos personalizados",
@@ -330,7 +333,6 @@
     "protocol": "Protocolo",
     "providerDefault": "Usar el valor por defecto del proveedor",
     "save": "Guardar",
-    "saved": "Guardado",
     "sessionHeaders": "Enviar identificadores de sesión",
     "sessionHeadersExtra": "Envía las cabeceras X-Session-Id, X-QA-Id y X-Model-Request-Id más prompt_cache_key para afinidad de sesión y aciertos de caché. Déjalo apagado si el servicio no los admite.",
     "sharedHint": "Estos ajustes se aplican a todos los modelos de este servicio. Añade por separado los modelos con capacidades distintas.",

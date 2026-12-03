@@ -174,7 +174,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                   <div
                     key={index}
                     aria-current={viewing ? 'true' : undefined}
-                    className={`group flex items-center gap-1 rounded-lg pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
+                    className={`group flex items-center gap-1 rounded-control pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
                       viewing ? 'bg-fill-hover' : 'hover:bg-fill'
                     }`}
                   >
@@ -237,10 +237,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                       >
                         {t('chat.exportThis')}
                       </MenuItem>
-                      <MenuItem
-                        className="text-destructive"
-                        onClick={() => setPendingDelete(index)}
-                      >
+                      <MenuItem className="text-danger" onClick={() => setPendingDelete(index)}>
                         {t('chat.deleteConversation')}
                       </MenuItem>
                     </Menu>

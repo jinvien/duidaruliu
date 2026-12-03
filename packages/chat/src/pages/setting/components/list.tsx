@@ -99,7 +99,7 @@ export function ActionRow({
       type="button"
       disabled={disabled}
       className={`flex min-h-12 w-full items-center gap-2.5 px-3 text-left text-body disabled:opacity-40 ${rowLine} ${rowPress} ${
-        tone === 'destructive' ? 'text-destructive' : 'text-brand'
+        tone === 'destructive' ? 'text-danger' : 'text-brand'
       }`}
       onClick={onClick}
     >

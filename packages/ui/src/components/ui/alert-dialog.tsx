@@ -35,7 +35,7 @@ function ConfirmDialog({
             pad={16}
             className="p-4"
           >
-            <AlertDialogPrimitive.Title className="text-base font-semibold">
+            <AlertDialogPrimitive.Title className="text-title font-semibold">
               {title}
             </AlertDialogPrimitive.Title>
             {description ? (

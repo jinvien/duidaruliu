@@ -1,15 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  ConfirmDialog,
-  Field,
-  Input,
-  Menu,
-  MenuItem,
-  Sheet,
-  Textarea,
-  notify,
-} from '@ddrl/ui';
+import { Button, ConfirmDialog, Field, Input, Menu, MenuItem, Sheet, Textarea } from '@ddrl/ui';
 import { Ellipsis, FolderPlus, Plus, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -117,7 +107,7 @@ const QuickCommandSetting: React.FC = () => {
                   {t('quickCommandSetting.renameCategory')}
                 </MenuItem>
                 <MenuItem
-                  className="text-destructive"
+                  className="text-danger"
                   disabled={isDefault}
                   onClick={() => setRemovingCategory(item)}
                 >
@@ -180,7 +170,9 @@ const QuickCommandSetting: React.FC = () => {
         onOpenChange={(open) => {
           if (!open) setRemovingCategory(null);
         }}
-        title={`${t('quickCommandSetting.deleteCategory')}「${removingCategory?.name ?? ''}」`}
+        title={t('quickCommandSetting.deleteCategoryConfirm', {
+          name: removingCategory?.name ?? '',
+        })}
         confirmLabel={t('formAction.delete')}
         cancelLabel={t('formAction.cancel')}
         destructive
@@ -200,7 +192,6 @@ const QuickCommandSetting: React.FC = () => {
         destructive
         onConfirm={() => {
           persist(buildDefaultQuickCommands(navigator.language));
-          notify.success(t('quickCommandSetting.restoredNow'));
         }}
       />
     </div>
@@ -255,7 +246,7 @@ function CommandSheet({
           {current.id ? (
             <Button
               variant="ghost"
-              className="mr-auto text-destructive"
+              className="mr-auto text-danger"
               onClick={() => onRemove(current)}
             >
               {t('formAction.delete')}

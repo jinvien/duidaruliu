@@ -83,7 +83,7 @@ function TagsField({
     setDraft('');
   };
   return (
-    <div className="rounded-lg border bg-background px-3 py-2" onFocus={onFocus}>
+    <div className="rounded-control border bg-background px-3 py-2" onFocus={onFocus}>
       <div className="flex flex-wrap gap-1">
         {value.map((item) => (
           <Chip
@@ -216,7 +216,6 @@ const ServiceDialog: React.FC<{
           draftToCustomService({ ...current, ...values, models: cleanModelNames(values.models) })
         )
       );
-      notify.success(t('customModel.saved'));
       onClose();
     } finally {
       setSaving(false);
@@ -237,7 +236,7 @@ const ServiceDialog: React.FC<{
           {isEdit ? (
             <Button
               variant="ghost"
-              className="mr-auto text-destructive"
+              className="mr-auto text-danger"
               onClick={() => {
                 onRemove(draftToCustomService(current));
                 onClose();
@@ -509,7 +508,6 @@ const CustomModelSetting: React.FC = () => {
         onConfirm={() => {
           if (!removing) return;
           void dispatch(removeCustomService(removing.id));
-          notify.success(t('customModel.deleted'));
           setRemoving(null);
         }}
       />

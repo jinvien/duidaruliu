@@ -37,15 +37,11 @@ export const PageStatusCard: FC<{
 }> = ({ state, text, onClose }) => {
   const { t } = useTranslation();
   return (
-    <Card
-      variant="raised"
-      className="p-3 transition-[opacity,translate] duration-220 ease-out starting:translate-y-1 starting:opacity-0"
-      role="status"
-    >
+    <Card variant="raised" className="glass-pop-in [--pop-origin:bottom_center] p-3" role="status">
       <div className="flex items-center gap-2.5">
         <span
-          className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
-            state === 'error' ? 'bg-warning-soft text-warning' : 'bg-fill text-muted-foreground'
+          className={`flex size-8 shrink-0 items-center justify-center rounded-control ${
+            state === 'error' ? 'bg-danger-soft text-danger' : 'bg-fill text-muted-foreground'
           }`}
         >
           {state === 'error' ? (
@@ -85,6 +81,8 @@ type Props = {
   onChip: (text: string) => void;
   onToggleImages: () => void;
   onRemoveImage: (url: string) => void;
+  /** 退场动画进行中。 */
+  closing?: boolean;
 };
 
 const PageRefCard: FC<Props> = ({
@@ -98,6 +96,7 @@ const PageRefCard: FC<Props> = ({
   onChip,
   onToggleImages,
   onRemoveImage,
+  closing,
 }) => {
   const { t } = useTranslation();
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -128,9 +127,13 @@ const PageRefCard: FC<Props> = ({
       : t('chat.page.imagesOff');
 
   return (
-    <Card variant="raised" className="p-3">
+    <Card
+      variant="raised"
+      className="glass-pop-in [--pop-origin:bottom_center] p-3"
+      data-closing={closing ? '' : undefined}
+    >
       <div className="flex items-start gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
           <FileText className="size-4" />
         </span>
         <button
@@ -207,7 +210,7 @@ const PageRefCard: FC<Props> = ({
           {images.map((image, index) => (
             <div
               key={image.url}
-              className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill"
+              className="relative size-11 shrink-0 overflow-hidden rounded-control bg-fill"
             >
               {image.dataUrl ? (
                 <img
@@ -271,7 +274,9 @@ const PageRefCard: FC<Props> = ({
               img: ({ src, alt }) => {
                 const dataUrl = typeof src === 'string' ? imageByUrl.get(src) : undefined;
                 if (dataUrl)
-                  return <img src={dataUrl} alt={alt ?? ''} className="my-2 max-h-80 rounded-lg" />;
+                  return (
+                    <img src={dataUrl} alt={alt ?? ''} className="my-2 max-h-80 rounded-control" />
+                  );
                 return <span>{alt ? `[${alt}]` : ''}</span>;
               },
               a: ({ href, children }) => (

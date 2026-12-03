@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, GlassSurface, notify, usePresence } from '@ddrl/ui';
+import { Button, GlassSurface, usePresence } from '@ddrl/ui';
 import {
   ArrowDown,
   ArrowUp,
@@ -27,7 +27,7 @@ import { selectSelectedModelLabel } from '../../../models/selection';
 import { dropLastAssistantTurn } from '../../../utils/chatTurn';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
-import { copyToClipboard } from '../../../utils/copyToClipboard';
+import { copyWithNotice } from '../../../utils/copyToClipboard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
@@ -115,7 +115,7 @@ const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
     <img
       src={src}
       alt=""
-      className="max-h-40 max-w-full rounded-lg"
+      className="max-h-40 max-w-full rounded-control"
       onError={() => setVisible(false)}
     />
   );
@@ -163,11 +163,8 @@ const MarkdownBody = React.memo(function MarkdownBody({
                   variant="ghost"
                   size="icon-sm"
                   className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
-                  aria-label={t('chat.codeCopy')}
-                  onClick={() => {
-                    copyToClipboard(childrenString);
-                    notify.success(t('chat.codeCopy'));
-                  }}
+                  aria-label={t('chat.copyCode')}
+                  onClick={() => void copyWithNotice(childrenString)}
                 >
                   <Copy className="size-3.5" />
                 </Button>
@@ -453,11 +450,8 @@ const ChatContent: React.FC = () => {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={t('chat.messageCopy')}
-                    onClick={() => {
-                      copyToClipboard(block.copyText);
-                      notify.success(t('chat.messageCopy'));
-                    }}
+                    aria-label={t('chat.copyMessage')}
+                    onClick={() => void copyWithNotice(block.copyText)}
                   >
                     <Copy className="size-4" />
                   </Button>
@@ -535,7 +529,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
             rel="noreferrer"
             className="user-page-card flex w-full min-w-0 items-center gap-2.5 rounded-sheet border py-1.5 pr-3.5 pl-2.5 text-foreground shadow-card transition-colors duration-150 [corner-shape:squircle]"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
               <FileText className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -554,7 +548,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
           {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
         </div>
       ) : text ? (
-        <div className="max-w-[85%] rounded-xl bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}

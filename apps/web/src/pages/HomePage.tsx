@@ -114,7 +114,7 @@ export default function HomePage() {
           </div>
 
           {/* 示例图片区域 */}
-          <div className="mt-16 border rounded-xl p-2 max-w-4xl mx-auto shadow-lg">
+          <div className="mt-16 border rounded-card p-2 max-w-4xl mx-auto shadow-lg">
             <img src="/intro.png" height="100%" />
           </div>
         </section>
@@ -139,7 +139,7 @@ export default function HomePage() {
                 desc: '自定义提示词、服务地址和模型参数等',
               },
             ].map((feature) => (
-              <div key={feature.title} className="p-6 rounded-xl border shadow-sm">
+              <div key={feature.title} className="p-6 rounded-card border shadow-sm">
                 <div className="w-12 h-12 mb-4 flex items-center justify-center">
                   {feature.icon}
                 </div>
@@ -184,7 +184,7 @@ export default function HomePage() {
                 desc: '通过 chrome.storage.sync API 实现主题、语言等配置的多设备同步',
               },
             ].map((feature) => (
-              <div key={feature.title} className="p-6 rounded-xl border shadow-sm">
+              <div key={feature.title} className="p-6 rounded-card border shadow-sm">
                 <div className="w-12 h-12 mb-4 flex items-center justify-center">
                   {feature.icon}
                 </div>
@@ -223,7 +223,7 @@ export default function HomePage() {
                 desc: '对接 MCP，扩展更多可能性',
               },
             ].map((plan) => (
-              <div key={plan.title} className="flex items-start gap-4 p-4 rounded-lg border">
+              <div key={plan.title} className="flex items-start gap-4 p-4 rounded-control border">
                 <div className="w-12 h-12 flex items-center justify-center">{plan.icon}</div>
                 <div>
                   <h4 className="font-medium">{plan.title}</h4>

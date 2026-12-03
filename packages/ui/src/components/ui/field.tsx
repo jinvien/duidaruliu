@@ -13,7 +13,7 @@ function Field({
     <label className="block space-y-1.5 text-sm">
       {label ? <span className="font-medium">{label}</span> : null}
       {children}
-      {error ? <span className="block text-xs text-destructive">{error}</span> : null}
+      {error ? <span className="block text-xs text-danger">{error}</span> : null}
       {!error && hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
     </label>
   );

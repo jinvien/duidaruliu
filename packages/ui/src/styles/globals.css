@@ -23,7 +23,6 @@
   --muted-foreground: oklch(0.5 0.01 260);
   --accent: oklch(0.95 0.006 260);
   --accent-foreground: oklch(0.22 0.01 260);
-  --destructive: #e0262b;
   --border: oklch(0.9 0.006 260);
   --input: oklch(0.9 0.006 260);
   --ring: oklch(0.62 0.02 260);
@@ -79,7 +78,6 @@
   --muted-foreground: oklch(0.74 0.01 260);
   --accent: oklch(0.28 0.014 260);
   --accent-foreground: oklch(0.96 0.004 260);
-  --destructive: #ff4245;
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
   --ring: oklch(0.62 0.02 260);
@@ -99,12 +97,11 @@
 }
 
 @theme inline {
+  /* 圆角只有这几档。清掉 Tailwind 自带的 sm/md/lg/xl，避免混用。 */
+  --radius-*: initial;
   --radius-xs: 6px;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius); /* 控件 12px */
-  --radius-xl: calc(var(--radius) + 4px); /* 卡片 16px */
-  --radius-2xl: 1.25rem; /* 浮层 20px。卡片用 rounded-xl，不要再用 2xl */
+  --radius-control: var(--radius); /* 控件、列表行 12px */
+  --radius-card: calc(var(--radius) + 4px); /* 卡片、气泡 16px */
   --radius-sheet: 1.75rem; /* 整屏浮层 28px */
   --radius-bubble: 2rem; /* 带页面卡片的用户气泡 32px */
   /* 字号：text-xs/sm 之外补充语义档，界面不再写任意 px。 */
@@ -143,7 +140,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -222,7 +218,7 @@
   }
   .glass-refract {
     opacity: 0;
-    transition: opacity 220ms var(--ease-out);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
   .glass-refract[data-on] {
     opacity: 1;
@@ -246,7 +242,7 @@
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 220ms ease-in-out;
+    transition: opacity var(--duration-base) ease-in-out;
     background: radial-gradient(
       circle 180px at var(--press-x, 50%) var(--press-y, 50%),
       rgba(255, 255, 255, 0.3),
@@ -468,20 +464,20 @@
 
   .glass-pop {
     transform-origin: var(--transform-origin, center);
-    transition: transform 380ms var(--ease-spring);
+    transition: transform var(--duration-slow) var(--ease-spring);
   }
   .glass-pop[data-starting-style],
   .glass-pop[data-ending-style] {
     transform: scale(0.88);
   }
   .glass-pop[data-ending-style] {
-    transition: transform 160ms var(--ease-out);
+    transition: transform var(--duration-fast) var(--ease-out);
   }
   :is(.glass-pop, .glass-drop) .glass-surface {
-    transition: box-shadow 220ms var(--ease-out);
+    transition: box-shadow var(--duration-base) var(--ease-out);
   }
   :is(.glass-pop, .glass-drop) .glass-surface > * {
-    transition: opacity 200ms var(--ease-out);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
   :is(.glass-pop, .glass-drop)[data-starting-style] .glass-surface,
   :is(.glass-pop, .glass-drop)[data-ending-style] .glass-surface {
@@ -492,7 +488,7 @@
     opacity: 0 !important;
   }
   :is(.glass-pop, .glass-drop)[data-ending-style] .glass-surface > * {
-    transition-duration: 140ms;
+    transition-duration: var(--duration-fast);
   }
 
   /* A drop of glass grows out of its trigger (see useDroplet, which plays the transform). The
@@ -501,19 +497,19 @@
     transform-origin: var(--transform-origin, center);
   }
   .glass-drop .glass-surface > .glass-layer {
-    transition-duration: 90ms;
+    transition-duration: var(--duration-fast);
   }
   .glass-drop:not([data-ending-style]) .glass-surface > :not(.glass-layer) {
     transition:
-      opacity 220ms var(--ease-out) 110ms,
-      filter 260ms var(--ease-out) 90ms;
+      opacity var(--duration-base) var(--ease-out) 110ms,
+      filter var(--duration-base) var(--ease-out) 90ms;
   }
   .glass-drop[data-starting-style] .glass-surface > :not(.glass-layer) {
     filter: blur(4px);
   }
 
   .sheet-pop {
-    transition: transform 420ms var(--ease-spring);
+    transition: transform var(--duration-slow) var(--ease-spring);
   }
   .sheet-pop[data-starting-style],
   .sheet-pop[data-ending-style] {
@@ -524,16 +520,16 @@
     transform: translateX(-28px) scale(0.98);
   }
   .sheet-pop[data-ending-style] {
-    transition: transform 180ms var(--ease-out);
+    transition: transform var(--duration-fast) var(--ease-out);
   }
   .sheet-pop .glass-surface,
   .sheet-pop .sheet-solid {
     transition:
-      box-shadow 240ms var(--ease-out),
-      opacity 240ms var(--ease-out);
+      box-shadow var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
   }
   .sheet-pop .glass-surface > * {
-    transition: opacity 220ms var(--ease-out);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
   .sheet-pop[data-starting-style] .glass-surface,
   .sheet-pop[data-ending-style] .glass-surface {
@@ -547,11 +543,11 @@
   }
   .sheet-pop[data-ending-style] .glass-surface > *,
   .sheet-pop[data-ending-style] .sheet-solid {
-    transition-duration: 160ms;
+    transition-duration: var(--duration-fast);
   }
 
   .fade-backdrop {
-    transition: opacity 240ms var(--ease-out);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
   .fade-backdrop[data-starting-style],
   .fade-backdrop[data-ending-style] {
@@ -560,17 +556,28 @@
 
   .glass-pop-in {
     transform-origin: var(--pop-origin, center);
-    animation: glass-pop-scale 380ms var(--ease-spring);
+    animation: glass-pop-scale var(--duration-slow) var(--ease-spring);
   }
   .glass-pop-in .glass-surface > * {
-    animation: glass-fade-in 200ms var(--ease-out);
+    animation: glass-fade-in var(--duration-base) var(--ease-out);
   }
   .glass-pop-in[data-closing] {
-    animation: glass-pop-out 160ms var(--ease-out) forwards;
+    animation: glass-pop-out var(--duration-fast) var(--ease-out) forwards;
     pointer-events: none;
   }
   .glass-pop-in[data-closing] .glass-surface > * {
-    animation: glass-fade-out 140ms var(--ease-out) forwards;
+    animation: glass-fade-out var(--duration-fast) var(--ease-out) forwards;
+  }
+  /* 没有玻璃的卡片可以整体淡入淡出，和玻璃卡片用同一个入场。 */
+  .glass-pop-in:not(:has(.glass-surface)) {
+    animation:
+      glass-pop-scale var(--duration-slow) var(--ease-spring),
+      glass-fade-in var(--duration-base) var(--ease-out);
+  }
+  .glass-pop-in[data-closing]:not(:has(.glass-surface)) {
+    animation:
+      glass-pop-out var(--duration-fast) var(--ease-out) forwards,
+      glass-fade-out var(--duration-fast) var(--ease-out) forwards;
   }
   @keyframes glass-pop-scale {
     from {
@@ -615,14 +622,14 @@
     opacity: 0;
   }
   .nav-forward .nav-page {
-    animation: nav-in-forward 360ms var(--ease-out);
+    animation: nav-in-forward var(--duration-slow) var(--ease-out);
   }
   .nav-back .nav-page {
-    animation: nav-in-back 360ms var(--ease-out);
+    animation: nav-in-back var(--duration-slow) var(--ease-out);
   }
   .nav-forward .nav-page::after,
   .nav-back .nav-page::after {
-    animation: nav-veil 260ms var(--ease-out);
+    animation: nav-veil var(--duration-base) var(--ease-out);
   }
   .nav-initial .nav-page,
   .nav-initial .nav-page::after {

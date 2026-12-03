@@ -1,4 +1,3 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** 能力标记。false 不渲染；pending/unknown 用更淡的字色表示尚未确认。 */

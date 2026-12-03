@@ -10,7 +10,6 @@ import {
 import {
   Button,
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandItem,
   CommandList,
@@ -21,6 +20,7 @@ import {
   MenuLabel,
   notify,
   usePresence,
+  usePresentValue,
 } from '@ddrl/ui';
 import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, X, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -169,6 +169,7 @@ const ChatSender: React.FC = () => {
     if (!visionEnabled) setPendingImages([]);
   }, [visionEnabled]);
 
+  const pageCard = usePresentValue(page.ref);
   const pageImagesActive = page.imageStatus !== 'off';
   useEffect(() => {
     if (!visionEnabled && pageImagesActive) disablePageImages(dispatch);
@@ -302,7 +303,7 @@ const ChatSender: React.FC = () => {
   const canSend =
     composerCanSend(responseStatus, agentIsStreaming(), userContent.length > 0, backendReady) &&
     !pageImagesLoading;
-  const slashPanel = usePresence(slashOpen && slashItems.length > 0, 160);
+  const slashPanel = usePresence(slashOpen && slashItems.length > 0);
   const lastSlashItems = useRef(slashItems);
   if (slashItems.length) lastSlashItems.current = slashItems;
   const shownSlashItems = slashItems.length ? slashItems : lastSlashItems.current;
@@ -315,9 +316,10 @@ const ChatSender: React.FC = () => {
       {pageErrorText ? (
         <PageStatusCard state="error" text={pageErrorText} onClose={() => discardPage(dispatch)} />
       ) : null}
-      {page.ref ? (
+      {pageCard.mounted && pageCard.value ? (
         <PageRefCard
-          page={page.ref}
+          page={pageCard.value}
+          closing={pageCard.closing}
           chips={pageChips}
           contextLimit={contextLimit}
           disabled={
@@ -334,7 +336,7 @@ const ChatSender: React.FC = () => {
       {visionEnabled && pendingImages.length > 0 ? (
         <div className="flex gap-2">
           {pendingImages.map((image) => (
-            <div key={image.id} className="relative size-14 overflow-hidden rounded-lg">
+            <div key={image.id} className="relative size-14 overflow-hidden rounded-control">
               <img src={image.dataUrl} alt="" className="size-full object-cover" />
               <button
                 type="button"
@@ -382,7 +384,6 @@ const ChatSender: React.FC = () => {
               >
                 <Command shouldFilter={false} label={t('quickCommandSetting.title')}>
                   <CommandList>
-                    <CommandEmpty>{t('quickCommandSetting.emptyCategory')}</CommandEmpty>
                     {quickCategories.map((category) => {
                       const commands = shownSlashItems.filter(
                         (item) => item.category === category.name
@@ -529,7 +530,7 @@ const ChatSender: React.FC = () => {
                   <Button
                     variant="secondary"
                     size="icon"
-                    aria-label={t('chat.waitingForEnd')}
+                    aria-label={t('chat.stop')}
                     onClick={() => abortControl()}
                   >
                     <Square className="size-4 fill-current" />

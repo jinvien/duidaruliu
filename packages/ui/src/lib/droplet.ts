@@ -11,6 +11,8 @@
  */
 import { useCallback, useRef } from 'react';
 
+import { MOTION_MS } from './tokens';
+
 /** How far the glass's top has fallen below the trigger's, of the furthest it falls, per twentieth of the spring. */
 const FALL = [
   0, 0.02, 0.07, 0.13, 0.21, 0.3, 0.38, 0.47, 0.56, 0.65, 0.73, 0.82, 0.89, 0.95, 0.99, 1, 0.98,
@@ -23,7 +25,7 @@ const TILT = [
 const STIFFNESS = 600;
 const DAMPING = 46;
 const FRAME = 1 / 60;
-const EXIT_MS = 170;
+const EXIT_MS = MOTION_MS.fast;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const curve = (points: number[], at: number) => {
