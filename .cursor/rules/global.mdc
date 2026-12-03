@@ -16,7 +16,10 @@ alwaysApply: true
 
 ## 视觉 token（`packages/ui/src/styles/globals.css`）
 
-- 圆角：`rounded-xs / control / card / sheet / full`。控件和列表行用 control，卡片和气泡用 card。玻璃容器的圆角从 `GLASS_RADIUS` 取。不写 `rounded-lg/xl` 或 `rounded-[...]`。
+- 圆角按胶囊、固定、同心三种形状取（画廊 `/glass#radius`）。不写 `rounded-lg/xl` 或 `rounded-[...]`。
+ - 胶囊 `rounded-full`：可点击的单行控件，以及图标块、图标按钮。
+ - 固定：行内代码 `xs`；输入框、工具提示、菜单项、缩略图 `control`；正文大图 `media`；提示和用户气泡 `bubble`；卡片、设置分组、代码块、表格、通知 `card`；整屏弹层 `sheet`。
+ - 同心：外圆角 = 贴边子元素的圆角 + 内边距，子元素用 `rounded-(--inner-radius)`。玻璃容器从 `GLASS_RADIUS` 取（菜单气泡 popover、历史侧栏 panel、输入区和审批卡 float、确认框 dialog、弹层 sheet），附件卡用 `rounded-float`。改档位时一起改 `pad` 和内边距。
 - 字号：`text-micro / xs / label / sm / body / title`。标题统一用 `text-title`。不写 `text-base/lg` 或 `text-[Npx]`。
 - 填充：`bg-fill / fill-hover / fill-pressed`；发丝线用 `border-line`；中性圆点用 `bg-muted-foreground`；遮罩用 `bg-scrim / scrim-strong / scrim-stronger`。不写 `bg-foreground/N` 或 `bg-black/N`。
 - 状态色：`brand / success / warning / danger`，以及对应的 `-soft`。失败和删除一律用 danger；`destructive` 只是 Button 的 variant 名。

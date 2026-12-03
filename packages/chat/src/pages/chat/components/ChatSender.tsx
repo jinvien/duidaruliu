@@ -375,8 +375,8 @@ const ChatSender: React.FC = () => {
                 radius={GLASS_RADIUS.popover}
                 refraction="always"
                 variant="regular"
-                pad={4}
-                className="max-h-64 overflow-y-auto overscroll-contain p-1 text-sm [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
+                pad={8}
+                className="max-h-64 overflow-y-auto overscroll-contain p-2 text-sm [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted-foreground"
               >
                 <Command shouldFilter={false} label={t('quickCommandSetting.title')}>
                   <CommandList>
@@ -420,10 +420,10 @@ const ChatSender: React.FC = () => {
             </div>
           ) : null}
           <GlassSurface
-            radius={GLASS_RADIUS.composer}
+            radius={GLASS_RADIUS.float}
             refraction="interactive"
             variant="regular"
-            pad={6}
+            pad={8}
             className="p-2"
           >
             <textarea

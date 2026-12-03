@@ -11,11 +11,11 @@ const RULES = [
   {
     pattern: /rounded-\[/,
     message:
-      'rounded-[...] 不允许：用 rounded-xs/control/card/sheet/full 或 rounded-(--inner-radius)',
+      'rounded-[...] 不允许：用 rounded-xs/control/media/bubble/card/float/sheet/full 或 rounded-(--inner-radius)',
   },
   {
     pattern: /\brounded(?:-[trblse]{1,2})?-(?:sm|md|lg|xl|2xl|3xl)\b/,
-    message: 'rounded-sm/md/lg/xl 已移除：控件用 rounded-control，卡片用 rounded-card',
+    message: 'rounded-sm/md/lg/xl 已移除：按 /glass#radius 的胶囊、固定、同心取档',
   },
   {
     pattern: /\btext-(?:base|lg|xl|[2-9]xl)\b/,

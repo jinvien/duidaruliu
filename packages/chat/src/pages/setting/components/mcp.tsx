@@ -223,7 +223,7 @@ const McpSetting: React.FC = () => {
         </Alert>
       ) : null}
 
-      <Card className="overflow-hidden px-3">
+      <Card className="px-3">
         <Collapsible
           variant="inset"
           title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}

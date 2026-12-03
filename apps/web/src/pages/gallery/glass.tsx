@@ -52,7 +52,7 @@ export function Glass() {
             <GlassSurface
               key={surface.variant}
               variant={surface.variant}
-              radius={GLASS_RADIUS.dialog}
+              radius={GLASS_RADIUS.panel}
               className="p-4"
             >
               <p className="text-body font-medium">{surface.variant}</p>
@@ -118,7 +118,7 @@ export function Glass() {
           </GlassSurface>
         </Specimen>
 
-        <GlassSurface variant="thick" radius={GLASS_RADIUS.dialog} className="p-4">
+        <GlassSurface variant="thick" radius={GLASS_RADIUS.float} className="p-4">
           <p className="pb-1 text-xs text-muted-foreground">thick</p>
           <div className="flex items-center justify-between py-2">
             <span>Wi-Fi</span>

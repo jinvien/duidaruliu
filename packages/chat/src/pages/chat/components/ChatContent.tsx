@@ -107,7 +107,7 @@ const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
     <img
       src={src}
       alt=""
-      className="max-h-40 max-w-full rounded-control"
+      className="max-h-40 max-w-full rounded-media"
       onError={() => setVisible(false)}
     />
   );
@@ -515,7 +515,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
       ) : null}
       {page ? <SentPageRef page={page} /> : null}
       {text ? (
-        <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}

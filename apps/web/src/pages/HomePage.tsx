@@ -224,7 +224,7 @@ export default function HomePage() {
                 desc: '对接 MCP，扩展更多可能性',
               },
             ].map((plan) => (
-              <div key={plan.title} className="flex items-start gap-4 p-4 rounded-control border">
+              <div key={plan.title} className="flex items-start gap-4 p-4 rounded-card border">
                 <div className="w-12 h-12 flex items-center justify-center">{plan.icon}</div>
                 <div>
                   <h4 className="font-medium">{plan.title}</h4>

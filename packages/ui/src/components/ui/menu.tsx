@@ -30,11 +30,11 @@ function Menu({
         >
           <MenuPrimitive.Popup ref={drop} className="glass-drop outline-none">
             <GlassSurface
-              radius={GLASS_RADIUS.menu}
+              radius={GLASS_RADIUS.popover}
               refraction="always"
               variant="regular"
-              pad={4}
-              className="min-w-48 p-1"
+              pad={8}
+              className="min-w-48 p-2"
             >
               {children}
             </GlassSurface>

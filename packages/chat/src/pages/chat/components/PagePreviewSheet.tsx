@@ -23,7 +23,7 @@ function PreviewImage({ src, alt, images }: { src?: string; alt?: string; images
       src={shown}
       alt={alt ?? ''}
       referrerPolicy="no-referrer"
-      className="my-2 inline-block h-auto max-w-full align-top rounded-control"
+      className="my-2 inline-block h-auto max-w-full align-top rounded-media"
       onError={() => {
         if (dataUrl && shown === dataUrl && original) setRemote(true);
         else setFailed(true);

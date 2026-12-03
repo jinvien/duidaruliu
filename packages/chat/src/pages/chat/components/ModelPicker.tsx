@@ -324,7 +324,7 @@ const ModelPicker: React.FC = () => {
 
   if (disabled) return trigger;
   return (
-    <Popover side="top" className="p-1.5" open={open} onOpenChange={setOpen} trigger={trigger}>
+    <Popover side="top" className="p-2" open={open} onOpenChange={setOpen} trigger={trigger}>
       <ModelPickerPanel onClose={() => setOpen(false)} />
     </Popover>
   );

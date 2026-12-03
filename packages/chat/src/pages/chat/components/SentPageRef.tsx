@@ -20,7 +20,7 @@ function SentPageRef({ page }: { page: PageRef }) {
 
   return (
     <>
-      <span className="flex w-fit max-w-[85%] min-w-0 items-center gap-1.5 rounded-card border border-line px-3 py-1.5 text-xs text-muted-foreground">
+      <span className="flex w-fit max-w-[85%] min-w-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-muted-foreground">
         <button
           type="button"
           onClick={() => setOpen(true)}

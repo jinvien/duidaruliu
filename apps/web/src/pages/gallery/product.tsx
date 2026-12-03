@@ -202,7 +202,7 @@ function Thumbs() {
       <Specimen>
         <div className="flex flex-wrap items-center gap-3">
           {items.map((item) => (
-            <div key={item} className="relative size-16 rounded-card bg-fill">
+            <div key={item} className="relative size-14 rounded-control bg-fill">
               <span className="flex size-full items-center justify-center text-body">{item}</span>
               <ThumbRemoveButton
                 onClick={() => setItems((list) => list.filter((entry) => entry !== item))}

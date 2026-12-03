@@ -51,7 +51,7 @@ const SAMPLE_PAGE: PageRef = {
   ].join('\n'),
 };
 const CHIP =
-  'flex w-fit max-w-full min-w-0 items-center gap-1.5 self-end rounded-card border border-line px-3 py-1.5 text-xs text-muted-foreground';
+  'flex w-fit max-w-full min-w-0 items-center gap-1.5 self-end rounded-full border border-line px-3 py-1.5 text-xs text-muted-foreground';
 
 function Lane({ name, note, children }: { name: string; note: string; children: ReactNode }) {
   return (
@@ -69,7 +69,9 @@ function Lane({ name, note, children }: { name: string; note: string; children: 
 
 function TextBubble() {
   return (
-    <div className="rounded-card bg-brand px-3 py-2 text-sm leading-relaxed text-white">{TEXT}</div>
+    <div className="rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed text-white">
+      {TEXT}
+    </div>
   );
 }
 

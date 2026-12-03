@@ -34,7 +34,7 @@ export const PageStatusCard: FC<{
     <Card variant="raised" className="glass-pop-in [--pop-origin:bottom_center] p-3" role="status">
       <div className="flex items-center gap-2.5">
         <span
-          className={`flex size-8 shrink-0 items-center justify-center rounded-control ${
+          className={`flex size-8 shrink-0 items-center justify-center rounded-full ${
             state === 'error' ? 'bg-danger-soft text-danger' : 'bg-fill text-muted-foreground'
           }`}
         >
@@ -120,7 +120,7 @@ const PageRefCard: FC<Props> = ({
       data-closing={closing ? '' : undefined}
     >
       <div className="flex items-start gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-muted-foreground">
           <FileText className="size-4" />
         </span>
         <button
