@@ -129,8 +129,9 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       : false;
 
   return (
-    <div className="max-h-80 w-[min(18rem,calc(100vw-32px))]">
-      <div role="listbox" className="max-h-52 overflow-y-auto overscroll-contain">
+    // 列表在高度不够时收缩滚动。本次对话的开关和说明不参与收缩，避免被玻璃表面裁掉。
+    <div className="flex max-h-[min(36rem,calc(100dvh-5rem))] w-[min(18rem,calc(100vw-32px))] flex-col">
+      <div role="listbox" className="min-h-0 shrink overflow-y-auto overscroll-contain">
         {groups.map((group, index) => (
           <React.Fragment key={group.label ?? index}>
             {group.label ? (
@@ -172,7 +173,7 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </React.Fragment>
         ))}
       </div>
-      <div className="mt-2 space-y-1 border-t border-line px-1.5 pt-2.5 pb-1 text-sm">
+      <div className="mt-2 shrink-0 space-y-1 border-t border-line px-1.5 pt-2.5 pb-1 text-sm">
         <div className="px-1 pb-1 text-xs font-semibold text-muted-foreground">
           {t('chat.modelPicker.sessionTitle')}
         </div>

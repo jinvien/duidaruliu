@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Button,
@@ -130,14 +130,20 @@ function TagsField({
 }
 
 const ServiceDialog: React.FC<{
-  draft: CustomServiceDraft;
+  open: boolean;
+  draft: CustomServiceDraft | null;
   onClose: () => void;
-  /** 编辑已有服务时给出，删除按钮落在 Sheet 页脚左侧。 */
-  onRemove?: () => void;
-}> = ({ draft, onClose, onRemove }) => {
+  onRemove: (service: CustomService) => void;
+}> = ({ open, draft, onClose, onRemove }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const form = useForm<CustomServiceDraft>({ defaultValues: draft });
+  const held = useRef<CustomServiceDraft | null>(draft);
+  if (draft) held.current = draft;
+  const current = held.current ?? emptyCustomServiceDraft();
+  const form = useForm<CustomServiceDraft>({ defaultValues: current });
+  useEffect(() => {
+    if (open && draft) form.reset(draft);
+  }, [open, draft, form]);
   const customProtocol = form.watch('customProtocol');
   const models = form.watch('models') ?? [];
   const contextWindows = form.watch('contextWindows') ?? [];
@@ -145,7 +151,7 @@ const ServiceDialog: React.FC<{
   const [saving, setSaving] = useState(false);
   const [remoteModels, setRemoteModels] = useState<string[]>([]);
   const fetchedFor = useRef('');
-  const isEdit = Boolean(draft.id);
+  const isEdit = Boolean(current.id);
   const maxOutputTokens = form.watch('maxOutputTokens');
   const protocol = form.watch('protocol');
   const advancedSummary = [
@@ -207,7 +213,7 @@ const ServiceDialog: React.FC<{
     try {
       await dispatch(
         saveCustomService(
-          draftToCustomService({ ...draft, ...values, models: cleanModelNames(values.models) })
+          draftToCustomService({ ...current, ...values, models: cleanModelNames(values.models) })
         )
       );
       notify.success(t('customModel.saved'));
@@ -219,21 +225,21 @@ const ServiceDialog: React.FC<{
 
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open && !saving) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose();
       }}
       title={t(isEdit ? 'customModel.edit' : 'customModel.add')}
       closeLabel={t('formAction.close')}
       side="bottom"
       footer={
         <>
-          {isEdit && onRemove ? (
+          {isEdit ? (
             <Button
               variant="ghost"
               className="mr-auto text-destructive"
               onClick={() => {
-                onRemove();
+                onRemove(draftToCustomService(current));
                 onClose();
               }}
             >
@@ -310,8 +316,9 @@ const ServiceDialog: React.FC<{
         {form.watch('webSearch') ? (
           <p className="-mt-2 text-xs text-muted-foreground">{t('customModel.webSearchExtra')}</p>
         ) : null}
-        <Card className="px-3">
+        <Card className="overflow-hidden px-3">
           <Collapsible
+            triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
             title={
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="shrink-0">{t('customModel.advanced')}</span>
@@ -484,14 +491,12 @@ const CustomModelSetting: React.FC = () => {
           {t('customModel.add')}
         </ActionRow>
       </Group>
-      {editing ? (
-        <ServiceDialog
-          key={editing.id ?? 'new'}
-          draft={editing}
-          onClose={() => setEditing(null)}
-          onRemove={editing.id ? () => setRemoving(draftToCustomService(editing)) : undefined}
-        />
-      ) : null}
+      <ServiceDialog
+        open={editing != null}
+        draft={editing}
+        onClose={() => setEditing(null)}
+        onRemove={setRemoving}
+      />
       <ConfirmDialog
         open={Boolean(removing)}
         onOpenChange={(open) => {

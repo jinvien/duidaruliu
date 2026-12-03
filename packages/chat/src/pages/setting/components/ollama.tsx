@@ -226,7 +226,7 @@ const OllamaSetting: React.FC = () => {
 
       <Card className="overflow-hidden">
         <Collapsible
-          triggerClassName="px-3"
+          triggerClassName="rounded-none px-3"
           title={<span className="text-body">{t('ollamaSetting.moreParams')}</span>}
         >
           <div className="-ml-6 w-[calc(100%+1.5rem)] pb-1">

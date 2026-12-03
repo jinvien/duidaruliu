@@ -44,6 +44,8 @@
   --warning-soft: rgba(217, 119, 6, 0.14);
   --danger: #e0262b;
   --danger-soft: rgba(224, 38, 43, 0.12);
+  /* 对话区卡片的 hover。不透明，避免贴在蓝色气泡上时把底色透出来。 */
+  --fill-solid-hover: color-mix(in oklab, var(--foreground) 7%, var(--background));
   /* 动效三档与层级。 */
   --duration-fast: 150ms;
   --duration-base: 220ms;
@@ -117,6 +119,7 @@
   --color-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
   --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
   --color-fill-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --color-fill-solid-hover: var(--fill-solid-hover);
   --color-line: color-mix(in srgb, var(--foreground) 8%, transparent);
   /* 品牌与状态色。 */
   --color-brand: var(--accent-blue);
@@ -938,12 +941,12 @@
     border-color: rgba(255, 255, 255, 0.12) !important;
   }
 
-  /* 卡片落在蓝色气泡上，hover 必须是不透明底色，透明的前景色会把蓝色透出来。 */
+  /* 当前网页条贴在蓝色气泡上，底色和 hover 都用不透明色，避免把蓝色透出来。 */
   .user-page-card {
     background-color: var(--background);
     border-color: color-mix(in oklab, var(--foreground) 12%, var(--background));
   }
   .user-page-card:hover {
-    background-color: color-mix(in oklab, var(--foreground) 7%, var(--background));
+    background-color: var(--fill-solid-hover);
   }
 }

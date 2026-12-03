@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   ConfirmDialog,
@@ -162,17 +162,19 @@ const QuickCommandSetting: React.FC = () => {
         </ActionRow>
       </Group>
 
-      {command ? (
-        <CommandSheet
-          draft={command}
-          onClose={() => setCommand(null)}
-          onSave={saveCommand}
-          onRemove={removeCommand}
-        />
-      ) : null}
-      {category ? (
-        <CategorySheet draft={category} onClose={() => setCategory(null)} onSave={saveCategory} />
-      ) : null}
+      <CommandSheet
+        open={command != null}
+        draft={command}
+        onClose={() => setCommand(null)}
+        onSave={saveCommand}
+        onRemove={removeCommand}
+      />
+      <CategorySheet
+        open={category != null}
+        draft={category}
+        onClose={() => setCategory(null)}
+        onSave={saveCategory}
+      />
       <ConfirmDialog
         open={Boolean(removingCategory)}
         onOpenChange={(open) => {
@@ -206,20 +208,31 @@ const QuickCommandSetting: React.FC = () => {
 };
 
 function CommandSheet({
+  open,
   draft,
   onClose,
   onSave,
   onRemove,
 }: {
-  draft: CommandDraft;
+  open: boolean;
+  draft: CommandDraft | null;
   onClose: () => void;
   onSave: (draft: CommandDraft) => void;
   onRemove: (draft: CommandDraft) => void;
 }) {
   const { t } = useTranslation();
-  const [title, setTitle] = useState(draft.title);
-  const [content, setContent] = useState(draft.content);
+  const held = useRef(draft);
+  if (draft) held.current = draft;
+  const current = held.current ?? { categoryId: '', title: '', content: '' };
+  const [title, setTitle] = useState(current.title);
+  const [content, setContent] = useState(current.content);
   const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!open || !draft) return;
+    setTitle(draft.title);
+    setContent(draft.content);
+    setTouched(false);
+  }, [open, draft]);
   const titleError =
     touched && !title.trim() ? t('quickCommandSetting.commandTitleRequired') : undefined;
   const contentError =
@@ -227,23 +240,23 @@ function CommandSheet({
   const submit = () => {
     setTouched(true);
     if (!title.trim() || !content.trim()) return;
-    onSave({ ...draft, title, content });
+    onSave({ ...current, title, content });
   };
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
-      title={t(draft.id ? 'quickCommandSetting.editCommand' : 'quickCommandSetting.addCommand')}
+      title={t(current.id ? 'quickCommandSetting.editCommand' : 'quickCommandSetting.addCommand')}
       closeLabel={t('formAction.close')}
       footer={
         <>
-          {draft.id ? (
+          {current.id ? (
             <Button
               variant="ghost"
               className="mr-auto text-destructive"
-              onClick={() => onRemove(draft)}
+              onClick={() => onRemove(current)}
             >
               {t('formAction.delete')}
             </Button>
@@ -263,7 +276,7 @@ function CommandSheet({
       >
         <Field label={t('quickCommandSetting.titleLabel')} error={titleError}>
           <Input
-            autoFocus={!draft.id}
+            autoFocus={!current.id}
             value={title}
             placeholder={t('quickCommandSetting.commandTitlePlaceholder')}
             onChange={(event) => setTitle(event.target.value)}
@@ -284,29 +297,41 @@ function CommandSheet({
 }
 
 function CategorySheet({
+  open,
   draft,
   onClose,
   onSave,
 }: {
-  draft: CategoryDraft;
+  open: boolean;
+  draft: CategoryDraft | null;
   onClose: () => void;
   onSave: (draft: CategoryDraft) => void;
 }) {
   const { t } = useTranslation();
-  const [name, setName] = useState(draft.name);
+  const held = useRef(draft);
+  if (draft) held.current = draft;
+  const current = held.current ?? { name: '' };
+  const [name, setName] = useState(current.name);
   const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!open || !draft) return;
+    setName(draft.name);
+    setTouched(false);
+  }, [open, draft]);
   const submit = () => {
     setTouched(true);
     if (!name.trim()) return;
-    onSave({ ...draft, name });
+    onSave({ ...current, name });
   };
   return (
     <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
-      title={t(draft.id ? 'quickCommandSetting.renameCategory' : 'quickCommandSetting.addCategory')}
+      title={t(
+        current.id ? 'quickCommandSetting.renameCategory' : 'quickCommandSetting.addCategory'
+      )}
       closeLabel={t('formAction.close')}
       footer={
         <Button variant="prominent" onClick={submit}>

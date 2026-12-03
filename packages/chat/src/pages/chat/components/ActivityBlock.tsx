@@ -35,10 +35,12 @@ export default function ActivityBlock({ kind, icon, title, status, meta, childre
       <Check className="size-3.5 text-muted-foreground" />
     );
   return (
-    <Card className={`my-2 px-3 ${status === 'error' ? 'bg-danger-soft' : ''}`}>
+    <Card className={`my-2 overflow-hidden px-3 ${status === 'error' ? 'bg-danger-soft' : ''}`}>
       <Collapsible
         open={open}
         onOpenChange={setUserOpen}
+        // 铺满卡片内边距，hover 贴到圆角，由卡片 overflow 裁切。颜色与用户消息里的网页条相同。
+        triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3 hover:bg-fill-solid-hover"
         title={
           <span className="flex min-w-0 flex-1 items-center gap-2">
             <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{icon}</span>

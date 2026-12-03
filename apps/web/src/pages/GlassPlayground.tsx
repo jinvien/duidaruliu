@@ -16,9 +16,16 @@ import {
 import { AddIcon, ArrowDownIcon, EllipsisIcon, LightbulbIcon } from 'tdesign-icons-react';
 
 type Level = 'clear' | 'regular' | 'solid';
-type Variant = 'regular' | 'clear';
+type Variant = 'regular' | 'clear' | 'thick';
+type Material = 'regular' | 'clear';
 type Refraction = 'rest' | 'interactive' | 'always';
-type Bg = 'sky' | 'aurora' | 'dusk';
+type Bg = 'none' | 'sky' | 'aurora' | 'dusk';
+
+const SURFACES: { variant: Variant; note: string }[] = [
+  { variant: 'regular', note: '菜单、气泡、输入区' },
+  { variant: 'clear', note: '单独指定的更透表面' },
+  { variant: 'thick', note: '底部弹窗、确认框、历史侧栏' },
+];
 
 const LINES = Array.from({ length: 24 }, (_, i) =>
   i % 3 === 0
@@ -28,9 +35,19 @@ const LINES = Array.from({ length: 24 }, (_, i) =>
       : '代码片段 const glass = useGlass({ variant: "regular" }); 以及一些 **加粗** 的内容。'
 );
 
+function Control({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-muted-foreground">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export default function GlassPlayground() {
   const [level, setLevel] = useState<Level>('regular');
   const [variant, setVariant] = useState<Variant>('regular');
+  const [material, setMaterial] = useState<Material>('regular');
   const [refraction, setRefraction] = useState<Refraction>('interactive');
   const [bg, setBg] = useState<Bg>('aurora');
   const [dark, setDark] = useState(false);
@@ -38,55 +55,97 @@ export default function GlassPlayground() {
   const [bt, setBt] = useState(false);
 
   useEffect(() => {
-    document.documentElement.dataset.glass = level;
-    document.documentElement.dataset.glassRefraction = refraction;
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.dataset.bg = bg;
-  }, [level, refraction, dark, bg]);
+    const root = document.documentElement;
+    root.dataset.glass = level;
+    root.dataset.glassMaterial = material;
+    root.dataset.glassRefraction = refraction;
+    root.classList.toggle('dark', dark);
+    if (bg === 'none') delete root.dataset.bg;
+    else root.dataset.bg = bg;
+  }, [level, material, refraction, dark, bg]);
 
   return (
     <div className="chat-canvas min-h-screen p-8">
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         <h1 className="text-2xl font-semibold">Liquid Glass</h1>
-        <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="controls">
-          <Segmented
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: 'clear', label: '透明' },
-              { value: 'regular', label: '标准' },
-              { value: 'solid', label: '着色' },
-            ]}
-          />
-          <Segmented
-            value={variant}
-            onChange={setVariant}
-            options={[
-              { value: 'regular', label: 'regular' },
-              { value: 'clear', label: 'clear' },
-            ]}
-          />
-          <Segmented
-            value={refraction}
-            onChange={setRefraction}
-            options={[
-              { value: 'rest', label: '静止' },
-              { value: 'interactive', label: '交互' },
-              { value: 'always', label: '始终' },
-            ]}
-          />
-          <Segmented
-            value={bg}
-            onChange={setBg}
-            options={[
-              { value: 'sky', label: 'sky' },
-              { value: 'aurora', label: 'aurora' },
-              { value: 'dusk', label: 'dusk' },
-            ]}
-          />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm" data-testid="controls">
+          <Control label="透明度">
+            <Segmented
+              value={level}
+              onChange={setLevel}
+              options={[
+                { value: 'clear', label: '透明' },
+                { value: 'regular', label: '标准' },
+                { value: 'solid', label: '着色' },
+              ]}
+            />
+          </Control>
+          <Control label="表面">
+            <Segmented
+              value={variant}
+              onChange={setVariant}
+              options={[
+                { value: 'regular', label: 'regular' },
+                { value: 'clear', label: 'clear' },
+                { value: 'thick', label: 'thick' },
+              ]}
+            />
+          </Control>
+          <Control label="材质">
+            <Segmented
+              value={material}
+              onChange={setMaterial}
+              options={[
+                { value: 'regular', label: '常规' },
+                { value: 'clear', label: '清透' },
+              ]}
+            />
+          </Control>
+          <Control label="折射">
+            <Segmented
+              value={refraction}
+              onChange={setRefraction}
+              options={[
+                { value: 'rest', label: '静止' },
+                { value: 'interactive', label: '交互' },
+                { value: 'always', label: '始终' },
+              ]}
+            />
+          </Control>
+          <Control label="背景">
+            <Segmented
+              value={bg}
+              onChange={setBg}
+              options={[
+                { value: 'none', label: '无' },
+                { value: 'sky', label: 'sky' },
+                { value: 'aurora', label: 'aurora' },
+                { value: 'dusk', label: 'dusk' },
+              ]}
+            />
+          </Control>
           <Button variant="secondary" onClick={() => setDark((value) => !value)}>
             {dark ? '浅色' : '深色'}
           </Button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          {material === 'clear' ? (
+            <p className="text-xs text-muted-foreground sm:col-span-3">
+              清透会把 regular 和 clear 收成 clear，thick 收到 regular。
+            </p>
+          ) : null}
+          {SURFACES.map((surface) => (
+            <GlassSurface
+              key={surface.variant}
+              variant={surface.variant}
+              radius={GLASS_RADIUS.dialog}
+              className="p-4"
+            >
+              <p className="font-medium">{surface.variant}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{surface.note}</p>
+            </GlassSurface>
+          ))}
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -96,7 +155,7 @@ export default function GlassPlayground() {
             className="p-6"
             data-testid="surface"
           >
-            <p className="text-lg font-semibold">浮动表面</p>
+            <p className="text-lg font-semibold">浮动表面 · {variant}</p>
             <p className="mt-2 text-sm text-muted-foreground">
               悬停或按下时，Chromium 会用位移图折射背后的内容。其他浏览器保持磨砂和高光边。
             </p>
@@ -145,6 +204,7 @@ export default function GlassPlayground() {
             className="p-4"
             data-testid="settings"
           >
+            <p className="pb-1 text-xs text-muted-foreground">thick</p>
             <div className="flex items-center justify-between py-2">
               <span>Wi-Fi</span>
               <Switch checked={wifi} onCheckedChange={setWifi} aria-label="Wi-Fi" />

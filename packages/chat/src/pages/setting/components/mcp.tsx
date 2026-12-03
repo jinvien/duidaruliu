@@ -118,6 +118,7 @@ const McpSetting: React.FC = () => {
           return (
             <div key={server.name} className="border-b border-line px-3 last:border-0">
               <Collapsible
+                triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
                 title={
                   <span className="flex min-w-0 items-center gap-2">
                     <span
@@ -207,8 +208,11 @@ const McpSetting: React.FC = () => {
         </Alert>
       ) : null}
 
-      <Card className="px-3">
-        <Collapsible title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}>
+      <Card className="overflow-hidden px-3">
+        <Collapsible
+          triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
+          title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}
+        >
           <div className="pb-3">
             <p className="text-xs leading-relaxed text-muted-foreground">
               {t('mcpSetting.jsonHelp')}

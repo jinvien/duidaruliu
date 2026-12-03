@@ -72,12 +72,15 @@ function pose({ from, to, fall, lean }: Geometry, t: number): string {
   const width = from.width * (1 - 0.32 * dip) + (to.width - from.width) * grown;
   const drop = Math.min(1.85 * from.height, 0.3 * Math.max(0, to.height - from.height));
   const fallen = drop * curve(FALL, at);
+  const grownHeight = from.height * (1 - 0.2 * dip) + (to.height - from.height) * grown;
+  const stretch = clamp(at / 0.18) * clamp((0.9 - at) / 0.4);
   // Taller than it's wide while it falls, as far as the card's foot allows.
-  const tall = Math.min(
-    width * (1 + 0.45 * clamp(at / 0.18) * clamp((0.9 - at) / 0.4)),
-    to.height - fallen
-  );
-  const height = Math.max(from.height * (1 - 0.2 * dip) + (to.height - from.height) * grown, tall);
+  // A square trigger is already as tall as it is wide, so this is just `width`.
+  // A wide capsule is shorter than that: basing it on the full width opens a square
+  // the size of the capsule, instead of a drop leaving the control.
+  const basis = Math.min(width, Math.max(from.height, grownHeight));
+  const tall = Math.min(basis * (1 + 0.45 * stretch), to.height - fallen);
+  const height = Math.max(grownHeight, tall);
   // Past the end of the spring, an overshoot swells the card a touch, as the system's does.
   const swell = t > 1 ? 1 + (t - 1) * 0.35 : 1;
   const sx = (width / to.width) * swell;
