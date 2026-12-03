@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { Button, Collapsible, GlassSurface } from '@ddrl/ui';
+import { Button, Collapsible, GLASS_RADIUS, GlassSurface } from '@ddrl/ui';
+import { Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -19,8 +20,15 @@ const ToolApprovalCard: React.FC = () => {
   const params = JSON.stringify(pending.args ?? {}, null, 2);
   return (
     <div className="glass-pop-in [--pop-origin:bottom_center]">
-      <GlassSurface radius={24} refraction="always" variant="regular" pad={12} className="p-3">
-        <div className="text-sm font-medium">
+      <GlassSurface
+        radius={GLASS_RADIUS.dialog}
+        refraction="always"
+        variant="regular"
+        pad={12}
+        className="p-3"
+      >
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Wrench className="size-4 shrink-0 text-muted-foreground" />
           {pending.displayName}
           {pending.serverName ? (
             <span className="text-muted-foreground"> · {pending.serverName}</span>

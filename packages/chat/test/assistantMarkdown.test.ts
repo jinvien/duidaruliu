@@ -26,7 +26,9 @@ function renderMd(raw: string) {
 }
 
 function main() {
-  const quote = renderMd('或者理解成：\n\n> 给 Babel / TypeScript transformer 一个标记，让它在编译阶段自动生成代码。');
+  const quote = renderMd(
+    '或者理解成：\n\n> 给 Babel / TypeScript transformer 一个标记，让它在编译阶段自动生成代码。'
+  );
   assert(quote.includes('<blockquote>'), 'a quote line becomes a blockquote');
   assert(quote.includes('自动生成代码'), 'quote text stays intact');
   assert(!quote.includes('&gt; 给'), 'the quote marker is not left as text');
@@ -43,7 +45,10 @@ function main() {
 
   const thought = renderMd('前文 <think>a < b</think> 后文 <T>');
   assert(thought.includes('<think>'), 'think tags stay for the custom renderer');
-  assert(thought.includes('a &lt; b') || thought.includes('a &lt; b&gt;'), 'text inside think is escaped');
+  assert(
+    thought.includes('a &lt; b') || thought.includes('a &lt; b&gt;'),
+    'text inside think is escaped'
+  );
   assert(!thought.includes('<t>'), 'a trailing generic is not an HTML tag');
 
   if (failed) throw new Error(`${failed} assertion(s) failed`);

@@ -1,5 +1,5 @@
 import { FC, useMemo, useState } from 'react';
-import { Badge, Button, Sheet } from '@ddrl/ui';
+import { Badge, Button, Card, Chip, Sheet, Tooltip } from '@ddrl/ui';
 import {
   Eye,
   FileText,
@@ -29,8 +29,7 @@ export function hostnameOf(url: string): string {
   }
 }
 
-const cardShell =
-  'rounded-xl border border-foreground/8 bg-background/90 p-3 text-sm shadow-[0_1px_2px_rgba(0,0,0,0.04)]';
+/** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
 
 /** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
 export const PageStatusCard: FC<{
@@ -40,16 +39,15 @@ export const PageStatusCard: FC<{
 }> = ({ state, text, onClose }) => {
   const { t } = useTranslation();
   return (
-    <div
-      className={`${cardShell} transition-[opacity,translate] duration-200 ease-out starting:translate-y-1 starting:opacity-0`}
+    <Card
+      variant="raised"
+      className="p-3 transition-[opacity,translate] duration-220 ease-out starting:translate-y-1 starting:opacity-0"
       role="status"
     >
       <div className="flex items-center gap-2.5">
         <span
           className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
-            state === 'error'
-              ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
-              : 'bg-foreground/6 text-muted-foreground'
+            state === 'error' ? 'bg-warning-soft text-warning' : 'bg-fill text-muted-foreground'
           }`}
         >
           {state === 'error' ? (
@@ -64,8 +62,8 @@ export const PageStatusCard: FC<{
         {onClose ? (
           <Button
             variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground"
+            size="icon-sm"
+            className="text-muted-foreground"
             aria-label={t('formAction.close')}
             onClick={onClose}
           >
@@ -73,7 +71,7 @@ export const PageStatusCard: FC<{
           </Button>
         ) : null}
       </div>
-    </div>
+    </Card>
   );
 };
 
@@ -132,9 +130,9 @@ const PageRefCard: FC<Props> = ({
       : t('chat.page.imagesOff');
 
   return (
-    <div className={cardShell}>
+    <Card variant="raised" className="p-3">
       <div className="flex items-start gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/6 text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
           <FileText className="size-4" />
         </span>
         <button
@@ -154,8 +152,8 @@ const PageRefCard: FC<Props> = ({
         </button>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8 text-muted-foreground"
+          size="icon-sm"
+          className="text-muted-foreground"
           aria-label={t('chat.page.preview')}
           onClick={() => setPreviewOpen(true)}
         >
@@ -163,8 +161,8 @@ const PageRefCard: FC<Props> = ({
         </Button>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8 text-muted-foreground"
+          size="icon-sm"
+          className="text-muted-foreground"
           aria-label={t('chat.page.remove')}
           onClick={onRemove}
         >
@@ -177,31 +175,31 @@ const PageRefCard: FC<Props> = ({
         </Badge>
         {page.truncated ? <Badge variant="warning">{t('chat.page.truncated')}</Badge> : null}
         {hasImageCandidates ? (
-          <button
-            type="button"
-            aria-pressed={imagesOn}
-            disabled={Boolean(imagesBlockedHint) || imagesLoading}
-            title={
+          <Tooltip
+            content={
               imagesBlockedHint ??
               (imagesOn ? t('chat.page.imagesTurnOff') : t('chat.page.imagesHint'))
             }
-            className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40 disabled:cursor-not-allowed disabled:opacity-50 ${
-              imagesOn
-                ? 'bg-[var(--accent-blue)] text-white'
-                : 'bg-foreground/6 text-muted-foreground hover:bg-foreground/10'
-            }`}
-            onClick={onToggleImages}
           >
-            {imagesLoading ? (
-              <LoaderCircle className="size-3.5 animate-spin" />
-            ) : (
-              <ImageIcon className="size-3.5" />
-            )}
-            {imageLabel}
-          </button>
+            <Chip
+              size="sm"
+              aria-pressed={imagesOn}
+              disabled={Boolean(imagesBlockedHint) || imagesLoading}
+              icon={
+                imagesLoading ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <ImageIcon className="size-3.5" />
+                )
+              }
+              onClick={onToggleImages}
+            >
+              {imageLabel}
+            </Chip>
+          </Tooltip>
         ) : null}
         {overflow ? (
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="text-xs text-warning">
             {t('chat.page.overContext', { limit: contextLimit })}
           </span>
         ) : null}
@@ -211,7 +209,7 @@ const PageRefCard: FC<Props> = ({
           {images.map((image, index) => (
             <div
               key={image.url}
-              className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-foreground/6"
+              className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill"
             >
               {image.dataUrl ? (
                 <img
@@ -267,7 +265,7 @@ const PageRefCard: FC<Props> = ({
         closeLabel={t('formAction.close')}
         side="full"
       >
-        <div className="markdown pt-1 text-[15px]">
+        <div className="markdown pt-1 text-body">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -289,7 +287,7 @@ const PageRefCard: FC<Props> = ({
           </ReactMarkdown>
         </div>
       </Sheet>
-    </div>
+    </Card>
   );
 };
 

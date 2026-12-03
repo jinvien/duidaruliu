@@ -86,9 +86,8 @@ async function main() {
   const { default: store } = await import('../src/store/index.ts');
   const { addMessage, setMessages } = await import('../src/store/chatSlice.ts');
   const { setOllamaModelParams, setOllamaUrl } = await import('../src/store/ollamaSlice.ts');
-  const { replaceConversationForTranslate } = await import(
-    '../src/pages/chat/translateConversation.ts'
-  );
+  const { replaceConversationForTranslate } =
+    await import('../src/pages/chat/translateConversation.ts');
   const runtime = await import('../src/agent/runtime.ts');
 
   store.dispatch(setOllamaUrl('http://127.0.0.1:11434'));

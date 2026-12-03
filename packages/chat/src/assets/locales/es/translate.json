@@ -89,7 +89,13 @@
       "thinkingUndeclared": "Este servicio no ha declarado el modo de razonamiento, así que las solicitudes no llevan ese parámetro. Actívalo en los ajustes para cambiarlo aquí.",
       "context": "Ventana de contexto",
       "contextUnset": "Sin definir",
-      "contextHint": "Presupuesto de contexto del cliente para comprobar si una página citada es demasiado larga. No se envía a la API del modelo"
+      "contextHint": "Presupuesto de contexto del cliente para comprobar si una página citada es demasiado larga. No se envía a la API del modelo",
+      "sessionTitle": "Este chat",
+      "webSearch": "Búsqueda web",
+      "webSearchHint": "Búsqueda integrada; el modelo decide cuándo buscar",
+      "tools": "Herramientas",
+      "toolsNone": "Aún no hay herramientas conectadas",
+      "toolsOffHint": "Actívalo para que el modelo llame a las herramientas conectadas"
     },
     "setup": {
       "unreachableTitle": "No se puede conectar con Ollama local",
@@ -115,7 +121,45 @@
     "deleteConversation": "Eliminar chat",
     "renameConversation": "Renombrar",
     "send": "Enviar",
-    "noHistory": "Aún no hay conversaciones"
+    "noHistory": "Aún no hay conversaciones",
+    "activity": {
+      "thinkingRunning": "Pensando",
+      "thinkingDone": "Pensamiento",
+      "searchRunning": "Buscando en la web",
+      "searchDone": "Búsqueda completada",
+      "searchResults": "{{count}} resultados",
+      "toolRunning": "Llamando a {{name}}",
+      "toolDone": "{{name}} llamado",
+      "toolFailed": "{{name}} falló",
+      "copyOutput": "Copiar salida"
+    },
+    "capability": {
+      "vision": "Visión",
+      "tools": "Herramientas",
+      "thinking": "Razonamiento",
+      "web": "Búsqueda web",
+      "unconfirmed": "sin confirmar"
+    },
+    "backToChat": "Volver al chat",
+    "modelsLoadFailed": "No se pudieron cargar los modelos de {{url}}",
+    "regenerate": "Regenerar",
+    "serviceRetry": "Reintentar",
+    "serviceUnreachable": "No se puede conectar con {{url}}",
+    "serviceUnreachableDetail": "No se puede conectar con {{url}}: {{detail}}",
+    "settingsTitle": "Ajustes",
+    "thinkDone": "Pensamiento",
+    "usage": {
+      "cached": "Aciertos de caché",
+      "calls": "Llamadas del modelo",
+      "context": "Contexto",
+      "detail": "Uso de esta respuesta",
+      "hitRate": "Tasa de aciertos de caché",
+      "input": "Entrada",
+      "label": "Uso",
+      "output": "Salida",
+      "total": "Total",
+      "unit": "tok"
+    }
   },
   "links": {
     "shortCut": "Enlaces rápidos"
@@ -124,7 +168,8 @@
     "ollamaSetting": "Configuración Ollama",
     "quickCommandSetting": "Comandos rápidos",
     "customLinkSetting": "Configuración de acceso rápido",
-    "mcp": "Herramientas / MCP"
+    "mcp": "Herramientas / MCP",
+    "customModel": "Modelos personalizados"
   },
   "mcpSetting": {
     "title": "Herramientas / MCP",
@@ -229,6 +274,7 @@
     "save": "Guardar",
     "clear": "Limpiar",
     "saveSuccess": "Guardado exitosamente",
+    "cancel": "Cancelar",
     "close": "Cerrar",
     "autoSaveHint": "Los cambios se guardan automáticamente"
   },
@@ -283,5 +329,49 @@
     "glassLevelNote": "Transparencia: Sólido desactiva el vidrio y usa un fondo opaco.",
     "glassMaterialNote": "Material: Fino deja ver más lo que hay detrás y funciona mejor con un fondo.",
     "glassRefractionNote": "Refracción: No mantiene solo el esmerilado y los brillos; Interactiva curva el fondo al pasar el cursor, pulsar o abrir un menú; Siempre mantiene todo el vidrio refractando y consume más energía. Solo funciona en navegadores basados en Chromium."
+  },
+  "customModel": {
+    "capabilities": "Capacidades",
+    "add": "Añadir modelo",
+    "advanced": "Avanzado",
+    "apiKeyPlaceholder": "Introduce tu clave de API",
+    "context": "Ventana de contexto",
+    "contextExtra": "Introduce varios valores separados con Enter, como 300K, 600K, 960K. Cambia entre ellos en el selector de modelos. Es un presupuesto del lado del cliente y no se envía a la API del modelo",
+    "contextPlaceholder": "p. ej. 300K, 600K, 960K",
+    "customProtocol": "Protocolo personalizado",
+    "deleteConfirm": "¿Eliminar el servicio {{name}} y todos sus modelos?",
+    "deleted": "Eliminado",
+    "description": "Configura el endpoint y la clave una vez por servicio y añade todos los modelos que necesites. Compatible con OpenAI Chat Completions, Responses y Claude Messages. Responses puede activar la búsqueda web integrada. Las claves API se quedan en este dispositivo y no se sincronizan con tu cuenta.",
+    "edit": "Editar modelo",
+    "editAction": "Editar",
+    "empty": "Aún no hay modelos personalizados.",
+    "group": "Modelos personalizados",
+    "imageInput": "Entrada de imágenes",
+    "inUse": "En uso",
+    "listHint": "Haz clic en un nombre de modelo para cambiar a él",
+    "modelName": "Nombre del modelo",
+    "modelNameExtra": "Pulsa Enter para añadir más de uno. Con la URL y la clave rellenadas puedes elegir de la lista de modelos del servicio.",
+    "modelNamePlaceholder": "p. ej. gpt-4o u openai/gpt-4o",
+    "modelRequired": "Introduce al menos un nombre de modelo",
+    "output": "Límite de salida",
+    "outputExtra": "Máximo de tokens por respuesta",
+    "protocol": "Protocolo",
+    "providerDefault": "Usar el valor por defecto del proveedor",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "sessionHeaders": "Enviar identificadores de sesión",
+    "sessionHeadersExtra": "Envía las cabeceras X-Session-Id, X-QA-Id y X-Model-Request-Id más prompt_cache_key para afinidad de sesión y aciertos de caché. Déjalo apagado si el servicio no los admite.",
+    "sharedHint": "Estos ajustes se aplican a todos los modelos de este servicio. Añade por separado los modelos con capacidades distintas.",
+    "testConnection": "Probar conexión",
+    "testFailed": "Conexión fallida: {{detail}}",
+    "testNeedFields": "Introduce primero una URL válida y un nombre de modelo",
+    "testOk": "Conectado ({{count}} modelos). Primera respuesta más lenta: {{ms}} ms",
+    "thinking": "Razonamiento",
+    "title": "Modelos personalizados",
+    "toolCalling": "Llamada a herramientas",
+    "urlExtra": "URL completa del endpoint. El protocolo se detecta a partir de la ruta.",
+    "urlInvalid": "Introduce una URL completa que empiece por http:// o https://",
+    "webSearch": "Búsqueda web",
+    "webSearchExtra": "Solo Responses. La petición incluye la herramienta web_search integrada y el modelo decide cuándo buscar."
   }
 }

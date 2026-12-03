@@ -80,8 +80,7 @@ async function run(
   respond?: () => Response
 ) {
   let captured:
-    | { url: string; body: Record<string, unknown>; signal: AbortSignal | null }
-    | undefined;
+    { url: string; body: Record<string, unknown>; signal: AbortSignal | null } | undefined;
   const fetchImpl: typeof fetch = async (input, init) => {
     captured = {
       url: String(input),

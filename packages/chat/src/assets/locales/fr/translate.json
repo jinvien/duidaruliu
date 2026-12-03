@@ -89,7 +89,13 @@
       "thinkingUndeclared": "Ce service n'a pas déclaré le mode réflexion, les requêtes n'envoient donc aucun paramètre de réflexion. Activez-le dans les réglages pour le changer ici.",
       "context": "Fenêtre de contexte",
       "contextUnset": "Non défini",
-      "contextHint": "Budget de contexte côté client pour vérifier si une page citée est trop longue. Il n'est pas envoyé à l'API du modèle"
+      "contextHint": "Budget de contexte côté client pour vérifier si une page citée est trop longue. Il n'est pas envoyé à l'API du modèle",
+      "sessionTitle": "Cette conversation",
+      "webSearch": "Recherche web",
+      "webSearchHint": "Recherche intégrée ; le modèle décide quand chercher",
+      "tools": "Outils",
+      "toolsNone": "Aucun outil connecté pour le moment",
+      "toolsOffHint": "Activez pour permettre au modèle d'appeler les outils connectés"
     },
     "setup": {
       "unreachableTitle": "Impossible de joindre Ollama en local",
@@ -115,7 +121,45 @@
     "deleteConversation": "Supprimer",
     "renameConversation": "Renommer",
     "send": "Envoyer",
-    "noHistory": "Aucune conversation pour le moment"
+    "noHistory": "Aucune conversation pour le moment",
+    "activity": {
+      "thinkingRunning": "Réflexion",
+      "thinkingDone": "Réflexion terminée",
+      "searchRunning": "Recherche sur le web",
+      "searchDone": "Recherche terminée",
+      "searchResults": "{{count}} résultats",
+      "toolRunning": "Appel de {{name}}",
+      "toolDone": "{{name}} appelé",
+      "toolFailed": "Échec de {{name}}",
+      "copyOutput": "Copier le résultat"
+    },
+    "capability": {
+      "vision": "Vision",
+      "tools": "Outils",
+      "thinking": "Raisonnement",
+      "web": "Recherche web",
+      "unconfirmed": "non confirmé"
+    },
+    "backToChat": "Retour au chat",
+    "modelsLoadFailed": "Impossible de charger les modèles depuis {{url}}",
+    "regenerate": "Régénérer",
+    "serviceRetry": "Réessayer",
+    "serviceUnreachable": "Impossible de joindre {{url}}",
+    "serviceUnreachableDetail": "Impossible de joindre {{url}} : {{detail}}",
+    "settingsTitle": "Paramètres",
+    "thinkDone": "Réflexion",
+    "usage": {
+      "cached": "Cache atteinte",
+      "calls": "Appels du modèle",
+      "context": "Contexte",
+      "detail": "Usage de cette réponse",
+      "hitRate": "Taux de cache",
+      "input": "Entrée",
+      "label": "Usage",
+      "output": "Sortie",
+      "total": "Total",
+      "unit": "tok"
+    }
   },
   "links": {
     "shortCut": "Liens rapides"
@@ -124,7 +168,8 @@
     "ollamaSetting": "Paramètres Ollama",
     "quickCommandSetting": "Commandes rapides",
     "customLinkSetting": "Paramètres d'accès rapide",
-    "mcp": "Outils / MCP"
+    "mcp": "Outils / MCP",
+    "customModel": "Modèles personnalisés"
   },
   "mcpSetting": {
     "title": "Outils / MCP",
@@ -229,6 +274,7 @@
     "save": "Enregistrer",
     "clear": "Effacer",
     "saveSuccess": "Enregistré avec succès",
+    "cancel": "Annuler",
     "close": "Fermer",
     "autoSaveHint": "Les modifications sont enregistrées automatiquement"
   },
@@ -283,5 +329,49 @@
     "glassLevelNote": "Transparence : Opaque désactive le verre et utilise un fond opaque.",
     "glassMaterialNote": "Matière : Fin laisse davantage voir l'arrière-plan et rend mieux avec un fond.",
     "glassRefractionNote": "Réfraction : Non conserve seulement le dépoli et les reflets ; Interactive courbe l'arrière-plan au survol, à l'appui ou à l'ouverture d'un menu ; Toujours fait réfracter tout le verre en continu et consomme davantage. Fonctionne uniquement dans les navigateurs Chromium."
+  },
+  "customModel": {
+    "capabilities": "Capacités",
+    "add": "Ajouter un modèle",
+    "advanced": "Avancé",
+    "apiKeyPlaceholder": "Saisissez votre clé API",
+    "context": "Fenêtre de contexte",
+    "contextExtra": "Saisissez plusieurs valeurs séparées par Entrée, comme 300K, 600K, 960K. Basculez entre elles dans le sélecteur de modèle. Il s'agit d'un budget côté client qui n'est pas envoyé à l'API du modèle",
+    "contextPlaceholder": "ex. 300K, 600K, 960K",
+    "customProtocol": "Protocole personnalisé",
+    "deleteConfirm": "Supprimer le service {{name}} et tous ses modèles ?",
+    "deleted": "Supprimé",
+    "description": "Configurez le point de terminaison et la clé une fois par service, puis ajoutez autant de modèles que nécessaire. Compatible avec OpenAI Chat Completions, Responses et Claude Messages. Responses peut activer la recherche web intégrée. Les clés API restent sur cet appareil et ne sont pas synchronisées avec votre compte.",
+    "edit": "Modifier le modèle",
+    "editAction": "Modifier",
+    "empty": "Pas encore de modèles personnalisés.",
+    "group": "Modèles personnalisés",
+    "imageInput": "Entrée d'images",
+    "inUse": "En cours d'utilisation",
+    "listHint": "Cliquez sur un nom de modèle pour l'utiliser",
+    "modelName": "Nom du modèle",
+    "modelNameExtra": "Appuyez sur Entrée pour en ajouter plusieurs. Une fois l'URL et la clé renseignées, vous pouvez choisir dans la liste de modèles du service.",
+    "modelNamePlaceholder": "ex. gpt-4o ou openai/gpt-4o",
+    "modelRequired": "Saisissez au moins un nom de modèle",
+    "output": "Limite de sortie",
+    "outputExtra": "Maximum de jetons par réponse",
+    "protocol": "Protocole",
+    "providerDefault": "Utiliser la valeur par défaut du fournisseur",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "sessionHeaders": "Envoyer les identifiants de session",
+    "sessionHeadersExtra": "Envoie les en-têtes X-Session-Id, X-QA-Id et X-Model-Request-Id ainsi que prompt_cache_key pour l'affinité de session et les succès de cache. Laissez désactivé si le service ne les prend pas en charge.",
+    "sharedHint": "Ces réglages s'appliquent à tous les modèles de ce service. Ajoutez séparément les modèles aux capacités différentes.",
+    "testConnection": "Tester la connexion",
+    "testFailed": "Échec de connexion : {{detail}}",
+    "testNeedFields": "Saisissez d'abord une URL valide et un nom de modèle",
+    "testOk": "Connecté ({{count}} modèles). Première réponse la plus lente : {{ms}} ms",
+    "thinking": "Raisonnement",
+    "title": "Modèles personnalisés",
+    "toolCalling": "Appel d'outils",
+    "urlExtra": "URL complète du point de terminaison. Le protocole est déduit du chemin.",
+    "urlInvalid": "Saisissez une URL complète commençant par http:// ou https://",
+    "webSearch": "Recherche web",
+    "webSearchExtra": "Responses uniquement. La requête inclut le web_search intégré et le modèle décide quand chercher."
   }
 }

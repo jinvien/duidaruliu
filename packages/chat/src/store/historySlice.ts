@@ -94,7 +94,7 @@ export const saveConversations = createAsyncThunk(
   async (conversations: Conversation[]) => {
     await storageSet('local', { historyConversations: conversations });
     return conversations;
-  },
+  }
 );
 
 // 异步获取存储数据。只规范化内存中的副本，不改写旧的本地记录。
@@ -138,5 +138,6 @@ const historySlice = createSlice({
   },
 });
 
-export const { setIsViewHistoryMode, setIsShowHistoryPanel, setViewingConversation } = historySlice.actions;
+export const { setIsViewHistoryMode, setIsShowHistoryPanel, setViewingConversation } =
+  historySlice.actions;
 export default historySlice;

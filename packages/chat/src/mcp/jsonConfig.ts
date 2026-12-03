@@ -26,22 +26,13 @@ const STDIO_FIELDS = ['command', 'args', 'env', 'cwd'] as const;
 
 export type McpConfigIssue = {
   code:
-    | 'json'
-    | 'shape'
-    | 'name'
-    | 'stdio'
-    | 'sse'
-    | 'oauth'
-    | 'unsupported'
-    | 'invalid'
-    | 'duplicate';
+    'json' | 'shape' | 'name' | 'stdio' | 'sse' | 'oauth' | 'unsupported' | 'invalid' | 'duplicate';
   server?: string;
   detail?: string;
 };
 
 export type McpConfigParse =
-  | { ok: true; servers: McpServerRecord[] }
-  | { ok: false; issues: McpConfigIssue[] };
+  { ok: true; servers: McpServerRecord[] } | { ok: false; issues: McpConfigIssue[] };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

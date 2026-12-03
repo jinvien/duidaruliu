@@ -82,10 +82,7 @@ async function testArticle() {
   assert(page.content.includes('const answer = 42;'), 'keeps code text');
   assert(/\|\s*名称\s*\|\s*数量\s*\|/.test(page.content), 'renders gfm table header');
   assert(/\|\s*苹果\s*\|\s*3\s*\|/.test(page.content), 'renders gfm table row');
-  assert(
-    page.content.includes('](https://example.com/ref/a.html)'),
-    'absolutizes relative links'
-  );
+  assert(page.content.includes('](https://example.com/ref/a.html)'), 'absolutizes relative links');
   assert(!page.content.includes('javascript:'), 'drops javascript links');
   assert(page.content.includes('![配图](https://example.com/img/pic.png)'), 'absolutizes images');
   assert(!page.content.includes('data:image'), 'drops data uri images');
@@ -141,7 +138,10 @@ function testFormat() {
     },
     '总结全文'
   );
-  assert(text.startsWith('<page url="https://a.com/?q=&quot;x&quot;" title="T &quot;1&quot;">'), 'header');
+  assert(
+    text.startsWith('<page url="https://a.com/?q=&quot;x&quot;" title="T &quot;1&quot;">'),
+    'header'
+  );
   assert(text.includes('描述\n\n正文'), 'description before content');
   assert(!/<\/page>\s*注入/.test(text), 'escapes closing tag in content');
   assert(text.includes('已截断'), 'notes truncation');

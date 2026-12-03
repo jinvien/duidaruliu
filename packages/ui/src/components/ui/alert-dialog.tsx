@@ -1,5 +1,6 @@
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
 
+import { GLASS_RADIUS } from '../../lib/tokens';
 import { GlassSurface } from '../glass/GlassSurface';
 import { Button } from './button';
 
@@ -27,8 +28,16 @@ function ConfirmDialog({
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Backdrop className="fade-backdrop fixed inset-0 z-40 bg-black/25" />
         <AlertDialogPrimitive.Popup className="glass-pop fixed top-1/2 left-1/2 z-50 w-[min(340px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 outline-none">
-          <GlassSurface radius={24} refraction="always" variant="regular" pad={16} className="p-4">
-            <AlertDialogPrimitive.Title className="text-base font-semibold">{title}</AlertDialogPrimitive.Title>
+          <GlassSurface
+            radius={GLASS_RADIUS.dialog}
+            refraction="always"
+            variant="regular"
+            pad={16}
+            className="p-4"
+          >
+            <AlertDialogPrimitive.Title className="text-base font-semibold">
+              {title}
+            </AlertDialogPrimitive.Title>
             {description ? (
               <AlertDialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">
                 {description}

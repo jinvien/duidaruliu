@@ -55,14 +55,14 @@ export default function HomePage() {
             </Button>
             {['localhost', '127.0.0.1', '::1'].includes(window.location.hostname) ? (
               <Button
-              size="sm"
-              className="p-1 sm:p-2 sm:mr-2"
-              render={
-                <a href="/app.html" title="只在本机开发服务器可用，不会连到你电脑以外的服务" />
-              }
-            >
-              本地聊天
-            </Button>
+                size="sm"
+                className="p-1 sm:p-2 sm:mr-2"
+                render={
+                  <a href="/app.html" title="只在本机开发服务器可用，不会连到你电脑以外的服务" />
+                }
+              >
+                本地聊天
+              </Button>
             ) : null}
             <Button
               size="sm"

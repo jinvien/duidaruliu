@@ -1,6 +1,7 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 
 import { useDroplet } from '../../lib/droplet';
+import { GLASS_RADIUS } from '../../lib/tokens';
 import { cn } from '../../lib/utils';
 import { GlassSurface } from '../glass/GlassSurface';
 
@@ -34,7 +35,7 @@ function Popover({
         >
           <PopoverPrimitive.Popup ref={drop} className="glass-drop outline-none">
             <GlassSurface
-              radius={20}
+              radius={GLASS_RADIUS.popover}
               refraction="always"
               variant="regular"
               pad={4}

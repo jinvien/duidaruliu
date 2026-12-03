@@ -19,7 +19,11 @@ import {
   setIsViewHistoryMode,
   storeCurrentMessagesFunc,
 } from '../../../store/historySlice';
-import { setThemePreference, type ThemePreference } from '../../../store/appSlice';
+import {
+  THEME_PREFERENCES,
+  setThemePreference,
+  type ThemePreference,
+} from '../../../store/appSlice';
 import { useShellNav } from '../../../shell/ChatRoot';
 import { getMcpRuntime, subscribeMcpRuntime } from '../../../mcp/session';
 import { exportJsonArrayToFile } from '../../../utils/filesHelper';
@@ -65,7 +69,7 @@ const HeaderSection: React.FC = () => {
     mcpServers.some(
       (server) =>
         server.enabled &&
-        mcpRuntime.find((item) => item.name === server.name)?.status !== 'connected',
+        mcpRuntime.find((item) => item.name === server.name)?.status !== 'connected'
     );
 
   const menuButton = (
@@ -78,7 +82,7 @@ const HeaderSection: React.FC = () => {
     >
       <MenuIcon className="size-5" />
       {mcpDisconnected ? (
-        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-amber-500" />
+        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-warning" />
       ) : null}
     </Button>
   );
@@ -87,7 +91,7 @@ const HeaderSection: React.FC = () => {
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
-      <div className="mx-auto flex h-14 max-w-[760px] items-center gap-2 px-3">
+      <div className="mx-auto flex h-(--bar-h) max-w-[760px] items-center gap-2 px-3">
         <div className="pointer-events-auto">
           <GlassGroup>
             {mcpDisconnected ? (
@@ -98,7 +102,7 @@ const HeaderSection: React.FC = () => {
           </GlassGroup>
         </div>
         {title ? (
-          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-[15px] font-semibold">
+          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-body font-semibold">
             {title}
           </div>
         ) : (
@@ -106,7 +110,12 @@ const HeaderSection: React.FC = () => {
         )}
         <div className="pointer-events-auto">
           <GlassGroup>
-            <Button variant="glass" size="icon" aria-label={t('chat.newChat')} onClick={() => void createNewChat()}>
+            <Button
+              variant="glass"
+              size="icon"
+              aria-label={t('chat.newChat')}
+              onClick={() => void createNewChat()}
+            >
               <Plus className="size-5" />
             </Button>
             <Menu
@@ -117,7 +126,9 @@ const HeaderSection: React.FC = () => {
                 </Button>
               }
             >
-              <MenuItem onClick={() => push({ name: 'settings' })}>{t('chat.settingsTitle')}</MenuItem>
+              <MenuItem onClick={() => push({ name: 'settings' })}>
+                {t('chat.settingsTitle')}
+              </MenuItem>
               <MenuItem
                 disabled={!messages.length}
                 onClick={() => {
@@ -131,7 +142,7 @@ const HeaderSection: React.FC = () => {
                         lastModel: current[current.length - 1]?.model ?? '',
                       },
                     ],
-                    `ddrl_chat_${dayjs().format('YYYY_MM_DD')}.json`,
+                    `ddrl_chat_${dayjs().format('YYYY_MM_DD')}.json`
                   );
                   notify.success(t('chat.exportSuccess'));
                 }}
@@ -139,8 +150,13 @@ const HeaderSection: React.FC = () => {
                 {t('chat.exportThis')}
               </MenuItem>
               <MenuSeparator />
-              {(['system', 'light', 'dark'] as const).map((item) => (
-                <MenuItem key={item} checked={theme === item} closeOnClick={false} onClick={() => setTheme(item)}>
+              {THEME_PREFERENCES.map((item) => (
+                <MenuItem
+                  key={item}
+                  checked={theme === item}
+                  closeOnClick={false}
+                  onClick={() => setTheme(item)}
+                >
                   {t(`appearance.${item}`)}
                 </MenuItem>
               ))}

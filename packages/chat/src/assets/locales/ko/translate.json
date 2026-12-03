@@ -89,7 +89,13 @@
       "thinkingUndeclared": "이 서비스는 사고 모드를 선언하지 않아 요청에 사고 파라미터가 포함되지 않습니다. 설정에서 '사고 모드'를 켜면 여기서 전환할 수 있습니다.",
       "context": "컨텍스트 창",
       "contextUnset": "설정 안 됨",
-      "contextHint": "참조한 페이지가 너무 긴지 판단하는 클라이언트 측 컨텍스트 예산입니다. 모델 API로 전송되지 않습니다"
+      "contextHint": "참조한 페이지가 너무 긴지 판단하는 클라이언트 측 컨텍스트 예산입니다. 모델 API로 전송되지 않습니다",
+      "sessionTitle": "이 대화",
+      "webSearch": "웹 검색",
+      "webSearchHint": "내장 검색. 검색 여부는 모델이 결정합니다",
+      "tools": "도구",
+      "toolsNone": "아직 연결된 도구가 없습니다",
+      "toolsOffHint": "켜면 연결된 도구를 호출할 수 있습니다"
     },
     "setup": {
       "unreachableTitle": "로컬 Ollama에 연결할 수 없습니다",
@@ -115,7 +121,45 @@
     "deleteConversation": "대화 삭제",
     "renameConversation": "이름 변경",
     "send": "보내기",
-    "noHistory": "아직 대화가 없습니다"
+    "noHistory": "아직 대화가 없습니다",
+    "activity": {
+      "thinkingRunning": "생각 중",
+      "thinkingDone": "생각 완료",
+      "searchRunning": "웹 검색 중",
+      "searchDone": "웹 검색 완료",
+      "searchResults": "결과 {{count}}개",
+      "toolRunning": "{{name}} 실행 중",
+      "toolDone": "{{name}} 실행 완료",
+      "toolFailed": "{{name}} 실패",
+      "copyOutput": "결과 복사"
+    },
+    "capability": {
+      "vision": "이미지 인식",
+      "tools": "도구",
+      "thinking": "생각",
+      "web": "웹 검색",
+      "unconfirmed": "미확인"
+    },
+    "backToChat": "채팅으로 돌아가기",
+    "modelsLoadFailed": "{{url}}에서 모델을 불러올 수 없습니다",
+    "regenerate": "다시 생성",
+    "serviceRetry": "다시 시도",
+    "serviceUnreachable": "{{url}}에 연결할 수 없습니다",
+    "serviceUnreachableDetail": "{{url}}에 연결할 수 없습니다: {{detail}}",
+    "settingsTitle": "설정",
+    "thinkDone": "생각",
+    "usage": {
+      "cached": "캐시 적중",
+      "calls": "모델 호출",
+      "context": "컨텍스트",
+      "detail": "이 답변의 사용량",
+      "hitRate": "캐시 적중률",
+      "input": "입력",
+      "label": "사용량",
+      "output": "출력",
+      "total": "합계",
+      "unit": "토큰"
+    }
   },
   "links": {
     "shortCut": "빠른 링크"
@@ -124,7 +168,8 @@
     "ollamaSetting": "Ollama 설정",
     "quickCommandSetting": "빠른 명령",
     "customLinkSetting": "빠른 링크 설정",
-    "mcp": "도구 / MCP"
+    "mcp": "도구 / MCP",
+    "customModel": "커스텀 모델"
   },
   "mcpSetting": {
     "title": "도구 / MCP",
@@ -229,6 +274,7 @@
     "save": "저장",
     "clear": "지우기",
     "saveSuccess": "성공적으로 저장되었습니다",
+    "cancel": "취소",
     "close": "닫기",
     "autoSaveHint": "변경 사항은 자동으로 저장됩니다"
   },
@@ -280,5 +326,49 @@
     "glassLevelNote": "투명도: \"불투명\"은 유리 효과를 끄고 불투명한 배경을 사용합니다.",
     "glassMaterialNote": "재질: \"얇게\"는 뒤쪽 내용이 더 많이 비치며 배경과 함께 쓰면 좋습니다.",
     "glassRefractionNote": "굴절: \"끔\"은 반투명 효과와 하이라이트만 남기고, \"상호작용\"은 마우스를 올리거나 누르거나 메뉴를 열 때 굴절하며, \"항상\"은 모든 유리가 계속 굴절해 전력을 더 씁니다. 굴절은 Chromium 기반 브라우저에서만 작동합니다."
+  },
+  "customModel": {
+    "capabilities": "기능",
+    "add": "모델 추가",
+    "advanced": "고급 설정",
+    "apiKeyPlaceholder": "API 키 입력",
+    "context": "컨텍스트 창",
+    "contextExtra": "300K, 600K, 960K처럼 Enter로 구분해 여러 개 입력할 수 있으며 모델 선택에서 전환합니다. 클라이언트 측 예산이며 모델 API로 전송되지 않습니다",
+    "contextPlaceholder": "예: 300K, 600K, 960K",
+    "customProtocol": "프로토콜 지정",
+    "deleteConfirm": "서비스 {{name}}와(과) 해당 모델을 모두 삭제할까요?",
+    "deleted": "삭제됨",
+    "description": "서비스마다 엔드포인트와 키를 한 번만 설정하고 원하는 만큼 모델을 추가하세요. OpenAI Chat Completions, Responses, Claude Messages를 지원하며 Responses에서는 내장 웹 검색을 켤 수 있습니다. API 키는 이 기기에만 저장되고 계정과 동기화되지 않습니다.",
+    "edit": "모델 편집",
+    "editAction": "편집",
+    "empty": "아직 커스텀 모델이 없습니다.",
+    "group": "커스텀 모델",
+    "imageInput": "이미지 입력",
+    "inUse": "사용 중",
+    "listHint": "모델 이름을 클릭하면 전환됩니다",
+    "modelName": "모델 이름",
+    "modelNameExtra": "Enter로 여러 개를 추가할 수 있습니다. URL과 키를 입력하면 서비스의 모델 목록에서 선택할 수 있습니다.",
+    "modelNamePlaceholder": "예: gpt-4o 또는 openai/gpt-4o",
+    "modelRequired": "모델 이름을 한 개 이상 입력하세요",
+    "output": "출력 상한",
+    "outputExtra": "회당 최대 토큰 수",
+    "protocol": "프로토콜",
+    "providerDefault": "공급자 기본값 사용",
+    "save": "저장",
+    "saved": "저장됨",
+    "sessionHeaders": "세션 식별자 전송",
+    "sessionHeadersExtra": "X-Session-Id, X-QA-Id, X-Model-Request-Id 헤더와 prompt_cache_key를 전송해 세션 친화성과 캐시 적중을 높입니다. 서비스가 지원하지 않으면 꺼두세요.",
+    "sharedHint": "이 설정은 이 서비스의 모든 모델에 적용됩니다. 능력이 다른 모델은 따로 추가하세요.",
+    "testConnection": "연결 테스트",
+    "testFailed": "연결 실패: {{detail}}",
+    "testNeedFields": "먼저 올바른 URL과 모델 이름을 입력하세요",
+    "testOk": "연결됨({{count}}개 모델). 가장 느린 첫 응답: {{ms}}ms",
+    "thinking": "생각",
+    "title": "커스텀 모델",
+    "toolCalling": "도구 호출",
+    "urlExtra": "엔드포인트의 전체 URL입니다. 프로토콜은 경로에서 자동으로 감지됩니다.",
+    "urlInvalid": "http:// 또는 https://로 시작하는 전체 URL을 입력하세요",
+    "webSearch": "웹 검색",
+    "webSearchExtra": "Responses에만 적용됩니다. 요청에 내장 web_search가 포함되며 검색 여부는 모델이 결정합니다."
   }
 }

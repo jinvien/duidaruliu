@@ -11,7 +11,7 @@ export type ServiceFetchState = {
 
 export function createWebServiceFetch(
   readState: () => ServiceFetchState,
-  baseFetch: typeof fetch = globalThis.fetch.bind(globalThis),
+  baseFetch: typeof fetch = globalThis.fetch.bind(globalThis)
 ): typeof fetch {
   return (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;

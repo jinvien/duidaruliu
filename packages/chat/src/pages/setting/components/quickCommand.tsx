@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Button, ConfirmDialog, Field, Input, Menu, MenuItem, Sheet, Textarea, notify } from '@ddrl/ui';
+import {
+  Button,
+  ConfirmDialog,
+  Field,
+  Input,
+  Menu,
+  MenuItem,
+  Sheet,
+  Textarea,
+  notify,
+} from '@ddrl/ui';
 import { Ellipsis, FolderPlus, Plus, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -40,14 +50,18 @@ const QuickCommandSetting: React.FC = () => {
     persist(
       categories.map((item) => {
         if (item.id !== draft.categoryId) return item;
-        const entry = { id: draft.id ?? newId(), title: draft.title.trim(), content: draft.content };
+        const entry = {
+          id: draft.id ?? newId(),
+          title: draft.title.trim(),
+          content: draft.content,
+        };
         return {
           ...item,
           commands: draft.id
             ? item.commands.map((existing) => (existing.id === draft.id ? entry : existing))
             : [...item.commands, entry],
         };
-      }),
+      })
     );
     setCommand(null);
   };
@@ -57,8 +71,8 @@ const QuickCommandSetting: React.FC = () => {
       categories.map((item) =>
         item.id === draft.categoryId
           ? { ...item, commands: item.commands.filter((existing) => existing.id !== draft.id) }
-          : item,
-      ),
+          : item
+      )
     );
     setCommand(null);
   };
@@ -68,14 +82,16 @@ const QuickCommandSetting: React.FC = () => {
     persist(
       draft.id
         ? categories.map((item) => (item.id === draft.id ? { ...item, name } : item))
-        : [...categories, { id: newId(), name, commands: [] }],
+        : [...categories, { id: newId(), name, commands: [] }]
     );
     setCategory(null);
   };
 
   return (
     <div className="space-y-5">
-      <p className="px-1 text-[13px] leading-relaxed text-muted-foreground">{t('quickCommandSetting.description')}</p>
+      <p className="px-1 text-label leading-relaxed text-muted-foreground">
+        {t('quickCommandSetting.description')}
+      </p>
       {categories.map((item) => {
         const isDefault = item.id === ARTICLE_CATEGORY_ID;
         return (
@@ -87,7 +103,12 @@ const QuickCommandSetting: React.FC = () => {
               <Menu
                 align="end"
                 trigger={
-                  <Button variant="ghost" size="icon" className="size-7 text-muted-foreground" aria-label={t('chat.more')}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground"
+                    aria-label={t('chat.more')}
+                  >
                     <Ellipsis className="size-4" />
                   </Button>
                 }
@@ -95,13 +116,19 @@ const QuickCommandSetting: React.FC = () => {
                 <MenuItem onClick={() => setCategory({ id: item.id, name: item.name })}>
                   {t('quickCommandSetting.renameCategory')}
                 </MenuItem>
-                <MenuItem className="text-destructive" disabled={isDefault} onClick={() => setRemovingCategory(item)}>
+                <MenuItem
+                  className="text-destructive"
+                  disabled={isDefault}
+                  onClick={() => setRemovingCategory(item)}
+                >
                   {t('quickCommandSetting.deleteCategory')}
                 </MenuItem>
               </Menu>
             }
           >
-            {item.commands.length === 0 ? <EmptyRow>{t('quickCommandSetting.emptyCategory')}</EmptyRow> : null}
+            {item.commands.length === 0 ? (
+              <EmptyRow>{t('quickCommandSetting.emptyCategory')}</EmptyRow>
+            ) : null}
             {item.commands.map((entry) => (
               <NavRow
                 key={entry.id}
@@ -120,10 +147,17 @@ const QuickCommandSetting: React.FC = () => {
         );
       })}
       <Group>
-        <ActionRow icon={<FolderPlus className="size-4" />} onClick={() => setCategory({ name: '' })}>
+        <ActionRow
+          icon={<FolderPlus className="size-4" />}
+          onClick={() => setCategory({ name: '' })}
+        >
           {t('quickCommandSetting.addCategory')}
         </ActionRow>
-        <ActionRow tone="destructive" icon={<RotateCcw className="size-4" />} onClick={() => setRestoring(true)}>
+        <ActionRow
+          tone="destructive"
+          icon={<RotateCcw className="size-4" />}
+          onClick={() => setRestoring(true)}
+        >
           {t('quickCommandSetting.restoreDefault')}
         </ActionRow>
       </Group>
@@ -146,10 +180,11 @@ const QuickCommandSetting: React.FC = () => {
         }}
         title={`${t('quickCommandSetting.deleteCategory')}「${removingCategory?.name ?? ''}」`}
         confirmLabel={t('formAction.delete')}
-        cancelLabel={t('customModel.cancel')}
+        cancelLabel={t('formAction.cancel')}
         destructive
         onConfirm={() => {
-          if (removingCategory) persist(categories.filter((item) => item.id !== removingCategory.id));
+          if (removingCategory)
+            persist(categories.filter((item) => item.id !== removingCategory.id));
           setRemovingCategory(null);
         }}
       />
@@ -159,7 +194,7 @@ const QuickCommandSetting: React.FC = () => {
         title={t('quickCommandSetting.restoreDefault')}
         description={t('quickCommandSetting.restoreConfirm')}
         confirmLabel={t('quickCommandSetting.restoreDefault')}
-        cancelLabel={t('customModel.cancel')}
+        cancelLabel={t('formAction.cancel')}
         destructive
         onConfirm={() => {
           persist(buildDefaultQuickCommands(navigator.language));
@@ -185,8 +220,10 @@ function CommandSheet({
   const [title, setTitle] = useState(draft.title);
   const [content, setContent] = useState(draft.content);
   const [touched, setTouched] = useState(false);
-  const titleError = touched && !title.trim() ? t('quickCommandSetting.commandTitleRequired') : undefined;
-  const contentError = touched && !content.trim() ? t('quickCommandSetting.commandContentRequired') : undefined;
+  const titleError =
+    touched && !title.trim() ? t('quickCommandSetting.commandTitleRequired') : undefined;
+  const contentError =
+    touched && !content.trim() ? t('quickCommandSetting.commandContentRequired') : undefined;
   const submit = () => {
     setTouched(true);
     if (!title.trim() || !content.trim()) return;
@@ -203,7 +240,11 @@ function CommandSheet({
       footer={
         <>
           {draft.id ? (
-            <Button variant="ghost" className="mr-auto text-destructive" onClick={() => onRemove(draft)}>
+            <Button
+              variant="ghost"
+              className="mr-auto text-destructive"
+              onClick={() => onRemove(draft)}
+            >
               {t('formAction.delete')}
             </Button>
           ) : null}
@@ -279,7 +320,11 @@ function CategorySheet({
           submit();
         }}
       >
-        <Field error={touched && !name.trim() ? t('quickCommandSetting.categoryNameRequired') : undefined}>
+        <Field
+          error={
+            touched && !name.trim() ? t('quickCommandSetting.categoryNameRequired') : undefined
+          }
+        >
           <Input
             autoFocus
             value={name}

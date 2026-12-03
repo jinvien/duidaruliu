@@ -999,6 +999,26 @@ async function responsesProtocol() {
     equal(captured.body.tools?.[0]?.type, 'web_search', 'completed-only run still sends the tool');
   }
 
+  // 聊天里的联网开关关掉时：服务声明了支持也不带 web_search。
+  {
+    const { captured } = await run(
+      [user('x')],
+      [
+        {
+          data: { type: 'response.completed', response: { status: 'completed', output: [] } },
+        },
+      ],
+      model({
+        url: 'https://api.taiji.woa.com/openapi/v2/responses',
+        webSearch: true,
+        protocol: 'responses',
+      }),
+      { webSearchEnabled: false }
+    );
+    equal(captured.body.tools, undefined, 'switched-off web search sends no tool');
+    equal(captured.body.include, undefined, 'switched-off web search requests no results');
+  }
+
   {
     const { captured } = await run(
       [user('x')],

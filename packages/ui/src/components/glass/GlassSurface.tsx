@@ -83,7 +83,7 @@ export function GlassSurface({
   const appearance = useSyncExternalStore(
     subscribeAppearance,
     appearanceSnapshot,
-    () => 'regular:full:regular:interactive',
+    () => 'regular:full:regular:interactive'
   );
   usePress(ref, pressable);
   const [level, transparency, material, refractionPref] = appearance.split(':');
@@ -127,7 +127,8 @@ export function GlassSurface({
 
   // Circular corners so the baked rim lies exactly on the CSS border-radius clip.
   const drawnRadius = size ? Math.min(radius, size.w / 2, size.h / 2) : Math.min(radius, 999);
-  const frost = (variant === 'clear' ? 0.16 : variant === 'thick' ? 1 : 0.7) * (level === 'clear' ? 0.55 : 1);
+  const frost =
+    (variant === 'clear' ? 0.16 : variant === 'thick' ? 1 : 0.7) * (level === 'clear' ? 0.55 : 1);
 
   // The rim is one nine-slice tile per radius, so resizing never redraws it.
   const tileKey = size ? rimTileKey(size.w, size.h, drawnRadius) : '';
@@ -158,7 +159,18 @@ export function GlassSurface({
   const filterId = useMemo(() => {
     if (!mayRefract || !fitted) return null;
     const fittedRadius = Math.min(radius, fitted.w / 2, fitted.h / 2);
-    const { map } = glassImages(fitted.w, fitted.h, fittedRadius, 22, 'squircle', true, FINISH, LIGHTING, true, false);
+    const { map } = glassImages(
+      fitted.w,
+      fitted.h,
+      fittedRadius,
+      22,
+      'squircle',
+      true,
+      FINISH,
+      LIGHTING,
+      true,
+      false
+    );
     if (!map) return null;
     return ensureFilter({
       w: fitted.w,
@@ -191,11 +203,18 @@ export function GlassSurface({
       {...rest}
       ref={ref}
       data-glass-surface=""
-      className={cn('glass-surface', variant === 'thick' && 'glass-thick', solid && 'glass-surface-solid', className)}
+      className={cn(
+        'glass-surface',
+        variant === 'thick' && 'glass-thick',
+        solid && 'glass-surface-solid',
+        className
+      )}
       style={{
         ...style,
         ['--r-outer' as string]: `${Math.round(drawnRadius)}px`,
         ['--pad' as string]: `${pad}px`,
+        // 同心内圆角：内容区想贴着玻璃边缘再圆一次时用 rounded-(--inner-radius)。
+        ['--inner-radius' as string]: `${Math.max(0, Math.round(drawnRadius - pad))}px`,
         ...(tint ? { ['--glass-tint' as string]: tint } : null),
       }}
       onPointerEnter={(event) => {
@@ -211,7 +230,8 @@ export function GlassSurface({
         rest.onFocus?.(event);
       }}
       onBlur={(event) => {
-        if (refraction === 'interactive' && !event.currentTarget.contains(event.relatedTarget)) setHot(false);
+        if (refraction === 'interactive' && !event.currentTarget.contains(event.relatedTarget))
+          setHot(false);
         rest.onBlur?.(event);
       }}
     >
@@ -231,11 +251,20 @@ export function GlassSurface({
           }}
         />
       ) : null}
-      <span className="glass-layer glass-tint" style={{ opacity: solid ? 1 : 0.28 + frost * 0.62 }} />
+      <span
+        className="glass-layer glass-tint"
+        style={{ opacity: solid ? 1 : 0.28 + frost * 0.62 }}
+      />
       {tile ? (
         <>
-          <span className="glass-layer glass-specular glass-specular-light" style={rimStyle(tile.specular)} />
-          <span className="glass-layer glass-specular glass-specular-dark" style={rimStyle(tile.specularDark)} />
+          <span
+            className="glass-layer glass-specular glass-specular-light"
+            style={rimStyle(tile.specular)}
+          />
+          <span
+            className="glass-layer glass-specular glass-specular-dark"
+            style={rimStyle(tile.specularDark)}
+          />
         </>
       ) : null}
       {children}

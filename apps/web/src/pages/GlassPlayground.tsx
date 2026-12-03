@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Collapsible,
+  GLASS_RADIUS,
   GlassGroup,
   GlassSurface,
   Menu,
@@ -89,7 +90,12 @@ export default function GlassPlayground() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <GlassSurface variant={variant} radius={28} className="p-6" data-testid="surface">
+          <GlassSurface
+            variant={variant}
+            radius={GLASS_RADIUS.sheet}
+            className="p-6"
+            data-testid="surface"
+          >
             <p className="text-lg font-semibold">浮动表面</p>
             <p className="mt-2 text-sm text-muted-foreground">
               悬停或按下时，Chromium 会用位移图折射背后的内容。其他浏览器保持磨砂和高光边。
@@ -133,7 +139,12 @@ export default function GlassPlayground() {
             </div>
           </GlassSurface>
 
-          <GlassSurface variant="thick" radius={24} className="p-4" data-testid="settings">
+          <GlassSurface
+            variant="thick"
+            radius={GLASS_RADIUS.dialog}
+            className="p-4"
+            data-testid="settings"
+          >
             <div className="flex items-center justify-between py-2">
               <span>Wi-Fi</span>
               <Switch checked={wifi} onCheckedChange={setWifi} aria-label="Wi-Fi" />
@@ -163,18 +174,18 @@ export default function GlassPlayground() {
         </div>
 
         <div
-          className="relative h-[420px] overflow-hidden rounded-[28px] bg-background/40 shadow-[0_0_0_0.5px_var(--border)]"
+          className="relative h-[420px] overflow-hidden rounded-sheet bg-background/40 shadow-[0_0_0_0.5px_var(--border)]"
           data-testid="scroller"
         >
-          <div className="h-full overflow-y-auto px-6 pt-[72px] pb-24">
+          <div className="h-full overflow-y-auto px-6 pt-(--overlay-inset) pb-24">
             {LINES.map((line, i) => (
-              <p key={i} className="py-1.5 text-[15px] leading-relaxed">
+              <p key={i} className="py-1.5 text-body leading-relaxed">
                 {line}
               </p>
             ))}
           </div>
-          <ScrollEdge edge="top" className="h-[72px]" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 px-3">
+          <ScrollEdge edge="top" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-(--bar-h) items-center gap-2 px-3">
             <div className="pointer-events-auto">
               <GlassGroup>
                 <Button variant="glass" size="icon" aria-label="菜单">
@@ -182,7 +193,7 @@ export default function GlassPlayground() {
                 </Button>
               </GlassGroup>
             </div>
-            <div className="flex-1 truncate text-[15px] font-semibold">滚动边缘</div>
+            <div className="flex-1 truncate text-body font-semibold">滚动边缘</div>
           </div>
           <div className="absolute right-4 bottom-4 z-30">
             <GlassSurface radius={999} pressable className="size-10">

@@ -8,6 +8,7 @@
 
 :root {
   --radius: 0.75rem;
+  --radius-xs: 6px;
   --background: oklch(0.985 0.002 260);
   --foreground: oklch(0.18 0.01 260);
   --card: oklch(1 0 0);
@@ -36,6 +37,28 @@
   --pad: 8px;
   --ease-spring: cubic-bezier(0.2, 1.12, 0.32, 1);
   --ease-out: cubic-bezier(0.25, 0.8, 0.25, 1);
+  /* 语义 token：状态色与软底（亮色）。 */
+  --success: #047857;
+  --success-soft: rgba(5, 150, 105, 0.14);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --danger: #e0262b;
+  --danger-soft: rgba(224, 38, 43, 0.12);
+  /* 动效三档与层级。 */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 380ms;
+  --z-header: 20;
+  --z-float: 30;
+  --z-overlay: 40;
+  --z-popup: 50;
+  --z-veil: 60;
+  /* 顶栏 56px，顶部玻璃渐隐 72px，会超出顶栏 16px。正文要落在渐隐之下，再留一段空隙。 */
+  --bar-h: 3.5rem;
+  --edge-h: 4.5rem;
+  --page-safe: 0.1rem;
+  --page-inset: calc(var(--edge-h) - var(--bar-h) + var(--page-safe));
+  --overlay-inset: calc(var(--edge-h) + var(--page-safe));
   color-scheme: light;
 }
 
@@ -64,15 +87,45 @@
   --glass-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.42);
   --glass-tint-thick: rgba(30, 32, 42, 0.78);
   --glass-shadow-thick: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.5);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #ff4245;
+  --danger-soft: rgba(255, 66, 69, 0.14);
   color-scheme: dark;
 }
 
 @theme inline {
+  --radius-xs: 6px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius); /* 控件 12px */
   --radius-xl: calc(var(--radius) + 4px); /* 卡片 16px */
   --radius-2xl: 1.25rem; /* 浮层 20px。卡片用 rounded-xl，不要再用 2xl */
+  --radius-sheet: 1.75rem; /* 整屏浮层 28px */
+  --radius-bubble: 2rem; /* 带页面卡片的用户气泡 32px */
+  /* 字号：text-xs/sm 之外补充语义档，界面不再写任意 px。 */
+  --text-micro: 0.6875rem; /* 11px */
+  --text-label: 0.8125rem; /* 13px */
+  --text-body: 0.9375rem; /* 15px */
+  --text-title: 1.0625rem; /* 17px */
+  /* 阴影。 */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-sheet: 0 0 0 0.5px var(--border), 0 20px 50px rgb(0 0 0 / 0.18);
+  /* 填充阶梯与发丝线：不再直接写 bg-foreground/数字。 */
+  --color-fill: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --color-fill-hover: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --color-fill-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --color-line: color-mix(in srgb, var(--foreground) 8%, transparent);
+  /* 品牌与状态色。 */
+  --color-brand: var(--accent-blue);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -377,6 +430,20 @@
     opacity: 1;
   }
 
+  /* 紧凑档：放进模型选择这类窄浮层。几何按比例缩了一档，手势逻辑不变。 */
+  .switch-sm {
+    width: 46px;
+    height: 20px;
+  }
+  .switch-sm::before {
+    inset: -7px -6px;
+  }
+  .switch-sm .switch-thumb {
+    left: -6.5px;
+    width: 42px;
+    height: 28px;
+  }
+
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .switch-thumb {
       -webkit-backdrop-filter: none;
@@ -603,7 +670,7 @@
     left: 0;
     right: 0;
     z-index: 15;
-    height: 36px;
+    height: var(--edge-h);
     pointer-events: none;
   }
   .scroll-edge-top {
@@ -790,7 +857,7 @@
   .markdown code {
     font-size: 0.86em;
     padding: 0.12em 0.36em;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, var(--foreground) 8%, transparent);
   }
   .markdown pre {
@@ -865,7 +932,7 @@
     color: var(--foreground) !important;
     border: 1px solid color-mix(in srgb, white 45%, transparent) !important;
     backdrop-filter: blur(18px) saturate(1.4);
-    border-radius: 16px !important;
+    border-radius: calc(var(--radius) + 4px) !important;
   }
   .dark [data-sonner-toast] {
     border-color: rgba(255, 255, 255, 0.12) !important;

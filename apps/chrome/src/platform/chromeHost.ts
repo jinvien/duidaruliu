@@ -21,7 +21,7 @@ export function openChromeSettings(tab?: SettingTab) {
 }
 
 export function subscribeChromeCommands(
-  listener: (command: { type: string; text?: string }) => void,
+  listener: (command: { type: string; text?: string }) => void
 ) {
   const wrapped = (message: { type?: string; text?: string }) => {
     if (!message?.type) return;
@@ -73,7 +73,7 @@ export function startChromeMcpBridge() {
   const onMessage = (
     message: { type?: string },
     _sender: unknown,
-    sendResponse: (response: unknown) => void,
+    sendResponse: (response: unknown) => void
   ) => {
     if (message?.type !== MCP_RUNTIME_QUERY) return;
     sendResponse({ runtime: getMcpRuntime() });

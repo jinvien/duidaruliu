@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@ddrl/ui';
+import { Button, Card } from '@ddrl/ui';
 import { Inbox, RefreshCw, Settings, Unplug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -117,9 +117,9 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
   }
 
   return (
-    <div className="rounded-xl bg-foreground/5 p-3" role="status">
+    <Card className="p-3" role="status">
       <div className="flex flex-col items-start gap-2">{body}</div>
-    </div>
+    </Card>
   );
 };
 

@@ -111,7 +111,9 @@ export const useOllamaTags = (ollamaUrl: string) => {
 
     const load = async () => {
       try {
-        const response = await getServiceFetch()(`${ollamaUrl}/api/tags`, { signal: controller.signal });
+        const response = await getServiceFetch()(`${ollamaUrl}/api/tags`, {
+          signal: controller.signal,
+        });
         if (!response.ok) {
           throw new Error(`tags ${response.status}`);
         }

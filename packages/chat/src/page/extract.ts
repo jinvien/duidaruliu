@@ -70,7 +70,9 @@ async function htmlToMarkdown(html: string, baseUrl: string): Promise<string> {
     replacement: (_content, node) => {
       const element = node as Element;
       // 懒加载的图 src 常是 data: 占位图，真实地址在 data-* 里。
-      const src = LAZY_IMAGE_ATTRS.map((name) => resolveUrl(element.getAttribute(name), baseUrl)).find(Boolean);
+      const src = LAZY_IMAGE_ATTRS.map((name) =>
+        resolveUrl(element.getAttribute(name), baseUrl)
+      ).find(Boolean);
       if (!src) return '';
       const alt = (element.getAttribute('alt') ?? '').replace(/[\[\]\n]/g, ' ').trim();
       return `![${alt}](${escapeUrl(src)})`;
@@ -103,9 +105,7 @@ export async function extractPage(doc: Document, snapshot: PageSnapshot): Promis
   }
 
   const description =
-    snapshot.description.trim() ||
-    snapshot.ogDescription.trim() ||
-    (article?.excerpt ?? '').trim();
+    snapshot.description.trim() || snapshot.ogDescription.trim() || (article?.excerpt ?? '').trim();
 
   const truncated = content.length > MAX_PAGE_CHARS;
   if (truncated) content = content.slice(0, MAX_PAGE_CHARS);

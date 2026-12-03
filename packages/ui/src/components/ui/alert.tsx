@@ -1,3 +1,5 @@
+import { X } from 'lucide-react';
+
 import { cn } from '../../lib/utils';
 
 function Alert({
@@ -5,18 +7,21 @@ function Alert({
   children,
   action,
   onClose,
+  closeLabel,
 }: {
   tone?: 'info' | 'warning' | 'danger';
   children: React.ReactNode;
   action?: React.ReactNode;
   onClose?: () => void;
+  /** 关闭按钮的 aria 文案，给了 onClose 就必须给，走 i18n。 */
+  closeLabel?: string;
 }) {
   const toneClass =
     tone === 'danger'
-      ? 'bg-destructive/10 text-destructive'
+      ? 'bg-danger-soft text-danger'
       : tone === 'warning'
-        ? 'bg-amber-500/12'
-        : 'bg-foreground/6';
+        ? 'bg-warning-soft'
+        : 'bg-fill';
   return (
     <div
       className={cn('flex items-start gap-2 rounded-xl px-3 py-2 text-sm', toneClass)}
@@ -27,11 +32,11 @@ function Alert({
       {onClose ? (
         <button
           type="button"
-          className="text-xs text-muted-foreground"
+          className="flex size-6 shrink-0 items-center justify-center text-muted-foreground outline-none transition-colors hover:text-foreground"
           onClick={onClose}
-          aria-label="close"
+          aria-label={closeLabel ?? 'close'}
         >
-          ×
+          <X className="size-3.5" />
         </button>
       ) : null}
     </div>

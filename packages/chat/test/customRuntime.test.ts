@@ -318,13 +318,13 @@ async function main() {
   await store.dispatch(saveCustomService({ ...custom, tools: false, thinking: true }));
   await store.dispatch(setCustomModelThinking('s1::model-b', false));
   equal(
-    store.getState().customModel.thinkingOff,
-    ['s1::model-b'],
+    store.getState().customModel.modelToggles,
+    { 's1::model-b': { thinking: false } },
     'thinking switched off for model-b'
   );
   equal(
-    (await storage.get('local', 'customThinkingOff')).customThinkingOff,
-    ['s1::model-b'],
+    (await storage.get('local', 'customModelToggles')).customModelToggles,
+    { 's1::model-b': { thinking: false } },
     'thinking switch is persisted'
   );
   runtime.resetAgentTranscript();
@@ -380,10 +380,10 @@ async function main() {
     {},
     'dropped context choice is persisted'
   );
-  equal(store.getState().customModel.thinkingOff, [], 'switch of a removed model is dropped');
+  equal(store.getState().customModel.modelToggles, {}, 'switch of a removed model is dropped');
   equal(
-    (await storage.get('local', 'customThinkingOff')).customThinkingOff,
-    [],
+    (await storage.get('local', 'customModelToggles')).customModelToggles,
+    {},
     'dropped switch is persisted'
   );
   await store.dispatch(setActiveCustomModel('s1::model-b'));

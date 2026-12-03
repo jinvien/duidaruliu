@@ -76,10 +76,7 @@ function ensureHost(): SVGSVGElement {
   return host;
 }
 
-function el(
-  name: string,
-  attrs: Record<string, string | number>,
-): SVGElement {
+function el(name: string, attrs: Record<string, string | number>): SVGElement {
   const node = document.createElementNS(SVG_NS, name);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
   return node;
@@ -139,10 +136,17 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
     filter.appendChild(displacement(refraction * (1 + dispersion), 'dispB'));
     filter.appendChild(el('feColorMatrix', { in: 'dispB', values: ISOLATE.B, result: 'chB' }));
     filter.appendChild(
-      el('feComposite', { in: 'chR', in2: 'chG', operator: 'arithmetic', k2: 1, k3: 1, result: 'chRG' }),
+      el('feComposite', {
+        in: 'chR',
+        in2: 'chG',
+        operator: 'arithmetic',
+        k2: 1,
+        k3: 1,
+        result: 'chRG',
+      })
     );
     filter.appendChild(
-      el('feComposite', { in: 'chRG', in2: 'chB', operator: 'arithmetic', k2: 1, k3: 1 }),
+      el('feComposite', { in: 'chRG', in2: 'chB', operator: 'arithmetic', k2: 1, k3: 1 })
     );
   } else {
     filter.appendChild(displacement(refraction));

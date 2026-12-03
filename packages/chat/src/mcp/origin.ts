@@ -76,7 +76,7 @@ export function mcpOriginsToRewrite(servers: McpServerRecord[]): string[] {
 export function requestNeedsOriginRewrite(
   targetUrl: string,
   ollamaUrl: string,
-  servers: McpServerRecord[],
+  servers: McpServerRecord[]
 ): boolean {
   const target = originOf(targetUrl);
   if (!target) return false;
@@ -91,11 +91,11 @@ export function requestNeedsOriginRewrite(
  */
 export function planMcpOriginRules(
   servers: McpServerRecord[],
-  extensionId: string,
+  extensionId: string
 ): OriginRewriteRule[] {
   if (!extensionId) return [];
   return mcpOriginsToRewrite(servers).map((origin, index) =>
-    originRule(MCP_ORIGIN_RULE_ID_START + index, MCP_ORIGIN_RULE_PRIORITY, origin, [extensionId]),
+    originRule(MCP_ORIGIN_RULE_ID_START + index, MCP_ORIGIN_RULE_PRIORITY, origin, [extensionId])
   );
 }
 

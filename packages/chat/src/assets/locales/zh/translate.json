@@ -109,7 +109,13 @@
       "thinkingUndeclared": "这个服务没有声明思考模式，请求不会带思考参数。在设置里勾选「思考模式」后可在这里开关。",
       "context": "上下文窗口",
       "contextUnset": "未设置",
-      "contextHint": "客户端上下文预算，用于判断引用页面是否超限，不会发给模型接口"
+      "contextHint": "客户端上下文预算，用于判断引用页面是否超限，不会发给模型接口",
+      "sessionTitle": "本次对话",
+      "webSearch": "联网搜索",
+      "webSearchHint": "内置搜索，由模型决定是否搜索",
+      "tools": "工具",
+      "toolsNone": "还没有已连接的工具",
+      "toolsOffHint": "打开后模型可调用已连接的工具"
     },
     "setup": {
       "unreachableTitle": "未连接到本地 Ollama",
@@ -135,7 +141,25 @@
     "deleteConversation": "删除对话",
     "renameConversation": "重命名",
     "send": "发送",
-    "noHistory": "还没有对话记录"
+    "noHistory": "还没有对话记录",
+    "activity": {
+      "thinkingRunning": "正在思考",
+      "thinkingDone": "已思考",
+      "searchRunning": "正在联网搜索",
+      "searchDone": "已联网搜索",
+      "searchResults": "{{count}} 条结果",
+      "toolRunning": "正在调用 {{name}}",
+      "toolDone": "已调用 {{name}}",
+      "toolFailed": "{{name}} 调用失败",
+      "copyOutput": "复制结果"
+    },
+    "capability": {
+      "vision": "视觉",
+      "tools": "工具",
+      "thinking": "思考",
+      "web": "联网搜索",
+      "unconfirmed": "未确认"
+    }
   },
   "links": {
     "shortCut": "快捷入口"
@@ -250,6 +274,7 @@
     "save": "保存",
     "clear": "清空",
     "saveSuccess": "保存成功",
+    "cancel": "取消",
     "close": "关闭",
     "autoSaveHint": "修改后自动保存"
   },
@@ -303,7 +328,6 @@
     "output": "输出",
     "providerDefault": "使用提供商默认值",
     "outputExtra": "单次最多输出的 token 数",
-    "cancel": "取消",
     "save": "保存",
     "saved": "已保存",
     "deleted": "已删除",
@@ -313,7 +337,8 @@
     "sharedHint": "以上能力对该服务下的所有模型生效，能力不同的模型请分开添加",
     "context": "上下文窗口",
     "contextExtra": "可填多个，回车分隔，如 300K、600K、960K。使用时在模型选择里切换。这是客户端预算，不会发给模型接口",
-    "contextPlaceholder": "例如 300K、600K、960K"
+    "contextPlaceholder": "例如 300K、600K、960K",
+    "capabilities": "能力"
   },
   "appearance": {
     "theme": "外观",

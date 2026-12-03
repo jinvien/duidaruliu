@@ -41,6 +41,8 @@ export type CustomStreamRequest = {
   temperature?: number;
   /** 用户在选择模型时的思考开关。只在服务声明了思考模式时才有意义，缺省视为开启。 */
   thinkingEnabled?: boolean;
+  /** 内置联网搜索的聊天开关。服务声明支持且开关打开才会带 web_search。 */
+  webSearchEnabled?: boolean;
   /** 会话与提问标识。只有模型打开 sessionHeaders 时才会写进请求。 */
   tracking?: Tracking;
   /** 内置联网搜索的进度。由调用方写进当前这条助手消息。 */

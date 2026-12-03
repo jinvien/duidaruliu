@@ -4,10 +4,14 @@ import { lensFilter } from '../../glass/kernel/lens';
 import { createSpring, heldLongEnough, type Spring } from '../../lib/spring';
 import { cn } from '../../lib/utils';
 
-/** How far the thumb's middle travels across the 62px track. */
-const TRAVEL = 22;
-/** The thumb is drawn at its lifted box (see .switch-thumb) and shown smaller at rest. */
-const THUMB = { w: 57, h: 36, rest: 0.65, lifted: 0.9 };
+/** The thumb travels this far across the track; drawn at its lifted box (see .switch-thumb). */
+const GEOMETRY = {
+  /** 62x26 的默认档。 */
+  md: { travel: 22, thumbW: 57, thumbH: 36 },
+  /** 46x20 的紧凑档，放进模型选择这类窄浮层。 */
+  sm: { travel: 16, thumbW: 42, thumbH: 28 },
+} as const;
+const THUMB = { rest: 0.65, lifted: 0.9 };
 const unit = (value: number) => Math.min(1, Math.max(0, value));
 
 type Props = Omit<
@@ -17,6 +21,8 @@ type Props = Omit<
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** md 是设置页的默认尺寸；sm 放进窄浮层。 */
+  size?: 'md' | 'sm';
 };
 
 /**
@@ -27,6 +33,7 @@ function Switch({
   checked: checkedProp,
   defaultChecked = false,
   onCheckedChange,
+  size = 'md',
   className,
   ...props
 }: Props) {
@@ -56,7 +63,8 @@ function Switch({
     const fill = fillRef.current!;
     const thumb = thumbRef.current!;
     const face = faceRef.current!;
-    let x = latest.current.checked ? TRAVEL : 0;
+    const { travel, thumbW, thumbH } = GEOMETRY[size];
+    let x = latest.current.checked ? travel : 0;
     let scale = THUMB.rest;
     const paint = () => {
       thumb.style.transform = `translate(${x}px, -50%) scale(${scale})`;
@@ -64,7 +72,7 @@ function Switch({
 
     const initial = latest.current.checked ? 1 : 0;
     const position = createSpring(initial, 1000, 80, (value) => {
-      x = value * TRAVEL;
+      x = value * travel;
       paint();
     });
     const color = createSpring(initial, 1000, 80, (value) => {
@@ -127,7 +135,7 @@ function Switch({
         scale: el.offsetWidth && box.width ? box.width / el.offsetWidth : 1,
       };
       el.setPointerCapture(event.pointerId);
-      const filter = lensFilter(THUMB.w, THUMB.h, { bend: 0.4, dispersion: 0.5, bezel: 0.32 });
+      const filter = lensFilter(thumbW, thumbH, { bend: 0.4, dispersion: 0.5, bezel: 0.32 });
       if (filter) thumb.style.setProperty('--lens', `${filter} blur(0.5px) saturate(1.5)`);
       lift.set(1);
     };
@@ -143,9 +151,9 @@ function Switch({
       }
       if (!gesture.moved && Math.abs(dx) < 4) return;
       gesture.moved = true;
-      const value = gesture.from + dx / TRAVEL;
+      const value = gesture.from + dx / travel;
       const overshoot = value < 0 ? value : value > 1 ? value - 1 : 0;
-      position.set(unit(value) + overshoot / 22);
+      position.set(unit(value) + overshoot / travel);
       color.set(value > 0.5 ? 1 : 0);
     };
 
@@ -153,7 +161,7 @@ function Switch({
       if (event.pointerId !== gesture?.id) return;
       ignoreClick = true;
       const { from, x: startX, moved, box, scale: by } = gesture;
-      const value = from + (event.clientX - startX) / by / TRAVEL;
+      const value = from + (event.clientX - startX) / by / travel;
       // A drag lands where it's let go; a tap only counts on the switch.
       const near = event.clientY >= box.top - 24 && event.clientY <= box.bottom + 24;
       settle(moved ? value > 0.5 : near ? !latest.current.checked : undefined);
@@ -202,7 +210,7 @@ function Switch({
       role="switch"
       aria-checked={checked}
       data-checked={checked ? '' : undefined}
-      className={cn('switch', className)}
+      className={cn('switch', size === 'sm' && 'switch-sm', className)}
       {...props}
     >
       <span className="switch-track" aria-hidden>

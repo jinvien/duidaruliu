@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "clean": "turbo run clean",
+    "lint:style": "node scripts/lint-style-tokens.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

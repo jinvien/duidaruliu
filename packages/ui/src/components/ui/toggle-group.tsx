@@ -319,7 +319,7 @@ function Segmented<Value extends string>({
       role="radiogroup"
       onKeyDown={onKeyDown}
       className={cn(
-        'segmented relative inline-flex h-8 shrink-0 touch-pan-y rounded-full bg-foreground/8 p-0.5 select-none',
+        'segmented relative inline-flex h-8 shrink-0 touch-pan-y rounded-full bg-fill-hover p-0.5 select-none',
         className
       )}
     >
@@ -336,7 +336,7 @@ function Segmented<Value extends string>({
             aria-checked={selected}
             tabIndex={focusable ? 0 : -1}
             data-selected={selected ? '' : undefined}
-            className="relative z-[1] rounded-full px-3 text-[13px] whitespace-nowrap text-muted-foreground transition-colors duration-200 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40 data-[selected]:text-foreground"
+            className="relative z-[1] rounded-full px-3 text-label whitespace-nowrap text-muted-foreground transition-colors duration-220 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 data-[selected]:text-foreground"
           >
             {option.label}
           </button>

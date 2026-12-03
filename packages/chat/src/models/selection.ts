@@ -2,6 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 
 import {
   customModelKey,
+  effectiveProtocol,
   expandCustomServices,
   resolveContextWindow,
   type CustomModel,
@@ -53,7 +54,18 @@ export function selectSelectedModelLabel(state: RootState): string {
 /** 当前自定义模型的思考开关。没选自定义模型、或没关过，都是开启。 */
 export function selectThinkingEnabled(state: RootState): boolean {
   const custom = findActiveCustomModel(state);
-  return !custom || !state.customModel.thinkingOff.includes(custom.id);
+  return !custom || state.customModel.modelToggles[custom.id]?.thinking !== false;
+}
+
+/**
+ * 当前自定义模型的联网开关。只有服务声明支持联网、且走 Responses 协议时才为 true，
+ * 其余情况（包括没选自定义模型）一律 false，界面据此决定要不要显示这一行。
+ */
+export function selectWebSearchEnabled(state: RootState): boolean {
+  const custom = findActiveCustomModel(state);
+  if (!custom || !custom.webSearch) return false;
+  if (effectiveProtocol(custom) !== 'responses') return false;
+  return state.customModel.modelToggles[custom.id]?.webSearch !== false;
 }
 
 /** 当前自定义模型生效的上下文窗口。没选自定义模型或没配可选项时为 undefined。 */

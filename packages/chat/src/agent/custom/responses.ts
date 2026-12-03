@@ -75,6 +75,8 @@ export function buildResponsesBody(
     body.reasoning = { effort: isOfficialOpenAi(model.url) ? 'none' : 'no_think' };
   }
   if (model.sessionHeaders && request.tracking) body.prompt_cache_key = request.tracking.sessionId;
+  // 联网是聊天里的动态开关：服务声明支持、且这次没关，才带内置 web_search。
+  const webSearchOn = model.webSearch && request.webSearchEnabled !== false;
   const declared = [
     ...tools.map((tool) => ({
       type: 'function',
@@ -83,10 +85,10 @@ export function buildResponsesBody(
       parameters: tool.parameters,
     })),
     // 混元在服务端执行 web_search，不需要客户端回填结果。
-    ...(model.webSearch ? [{ type: 'web_search' }] : []),
+    ...(webSearchOn ? [{ type: 'web_search' }] : []),
   ];
   if (declared.length) body.tools = declared;
-  if (model.webSearch) body.include = ['web_search_call.results'];
+  if (webSearchOn) body.include = ['web_search_call.results'];
   return body;
 }
 

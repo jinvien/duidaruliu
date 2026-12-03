@@ -41,7 +41,7 @@ const ChatPage: React.FC = () => {
   const readiness = useAppSelector(selectModelReadiness);
   const messagesCount = useAppSelector((state) => state.chat.messages.length);
   const hasPageState = useAppSelector(
-    (state) => Boolean(state.page.ref) || state.page.status !== 'idle',
+    (state) => Boolean(state.page.ref) || state.page.status !== 'idle'
   );
   const { isViewHistoryMode } = useAppSelector((state) => state.history);
   const layout = useChatLayout();
@@ -146,7 +146,7 @@ const ChatPage: React.FC = () => {
             </div>
           </div>
         )}
-        <ScrollEdge edge="top" className="h-[72px]" />
+        <ScrollEdge edge="top" />
         {showEmptySetup ? null : (
           <ScrollEdge edge="bottom" className="h-[calc(var(--composer-h,120px)+24px)]" />
         )}

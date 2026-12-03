@@ -185,7 +185,7 @@ function surfaceField(
   by: number,
   r: number,
   round: boolean,
-  out: SurfaceField,
+  out: SurfaceField
 ) {
   const qx = Math.abs(px) - bx;
   const qy = Math.abs(py) - by;
@@ -275,13 +275,23 @@ export function rimTile(
   h: number,
   radius: number,
   finish: GlassFinish,
-  lighting: Pick<GlassLighting, 'lightAngle' | 'edgeShade' | 'hairline'>,
+  lighting: Pick<GlassLighting, 'lightAngle' | 'edgeShade' | 'hairline'>
 ) {
   const r = Math.min(radius, w / 2, h / 2);
   const most = Math.ceil(2 * (r + TILE_PAST) + TILE_BETWEEN);
   const tw = w > most ? most : w;
   const th = h > most ? most : h;
-  const { specular, specularDark } = glassImages(tw, th, r, 22, 'squircle', true, finish, lighting, false);
+  const { specular, specularDark } = glassImages(
+    tw,
+    th,
+    r,
+    22,
+    'squircle',
+    true,
+    finish,
+    lighting,
+    false
+  );
   return {
     specular,
     specularDark,
@@ -311,7 +321,7 @@ export function glassImages(
   /** False on a tier with no filter to feed — the frost tier wants the rim alone. */
   needMap: boolean,
   /** False where the rim is drawn from a sliced tile instead (see rimTile). */
-  needSpecular = true,
+  needSpecular = true
 ) {
   const { lightAngle, edgeShade, hairline: hairlineOpacity } = lighting;
   const key =
@@ -437,7 +447,7 @@ export function glassImages(
     specScale: number,
     diffuseScale: number,
     shadeStrength: number,
-    glint = 0,
+    glint = 0
   ) => {
     const highlight = sat(specAmount * specScale + diffuse * diffuseScale + glint);
     const shade = sat(shadeBase * shadeStrength);
@@ -478,10 +488,18 @@ export function glassImages(
         const facing = Math.SQRT2 * Math.abs(field.nx * lx + field.ny * ly);
         const along = Math.max(0, depth) / (IOS_RIM_WIDTH * Math.sqrt(Math.max(1, facing)));
         const cover = sat((depth + half) * dpr);
-        const lined = sat((Math.min(IOS_EDGE_WIDTH, depth + half) - Math.max(0, depth - half)) * dpr);
-        const shape = along < 1 ? Math.pow(Math.min(1, facing), 1.5) * (1 - Math.pow(along, 1.5)) * cover : 0;
+        const lined = sat(
+          (Math.min(IOS_EDGE_WIDTH, depth + half) - Math.max(0, depth - half)) * dpr
+        );
+        const shape =
+          along < 1 ? Math.pow(Math.min(1, facing), 1.5) * (1 - Math.pow(along, 1.5)) * cover : 0;
         // Light appearance: white light over a dark edge line. Dark: both light, the line fainter.
-        const write = (out: Uint8ClampedArray, shine: number, edgeValue: number, edgeAlpha: number) => {
+        const write = (
+          out: Uint8ClampedArray,
+          shine: number,
+          edgeValue: number,
+          edgeAlpha: number
+        ) => {
           const light = shine * shape;
           const edge = edgeAlpha * lined * (1 - light);
           const alpha = light + edge;
@@ -510,8 +528,27 @@ export function glassImages(
         // Dark: a dark line on dark glass over a dark backdrop vanishes —
         // the down-right edge and with it the outline disappeared — so there
         // it turns into a faint light line instead.
-        compose(lightImage.data, i, specAmount, diffuse, Math.max(rim * edgeShade, hairline), 1, 1, 1);
-        compose(darkImage.data, i, specAmount, diffuse, rim * darkShade, 0.9, 0.6, 1, hairline * 0.75);
+        compose(
+          lightImage.data,
+          i,
+          specAmount,
+          diffuse,
+          Math.max(rim * edgeShade, hairline),
+          1,
+          1,
+          1
+        );
+        compose(
+          darkImage.data,
+          i,
+          specAmount,
+          diffuse,
+          rim * darkShade,
+          0.9,
+          0.6,
+          1,
+          hairline * 0.75
+        );
         continue;
       }
 
@@ -524,8 +561,27 @@ export function glassImages(
       // The edge line runs all the way round; the highlight is composited
       // over it, so it shows where the highlight does not — the flanks, and
       // fading in round the corners as the highlight fades out.
-      compose(lightImage.data, i, specAmount, diffuse, Math.max(line * edgeShade, hairline), 1, 1, 1);
-      compose(darkImage.data, i, specAmount, diffuse, line * darkShade, 0.82, 0.55, 1, hairline * 0.75);
+      compose(
+        lightImage.data,
+        i,
+        specAmount,
+        diffuse,
+        Math.max(line * edgeShade, hairline),
+        1,
+        1,
+        1
+      );
+      compose(
+        darkImage.data,
+        i,
+        specAmount,
+        diffuse,
+        line * darkShade,
+        0.82,
+        0.55,
+        1,
+        hairline * 0.75
+      );
     }
   }
   lightCtx.putImageData(lightImage, 0, 0);

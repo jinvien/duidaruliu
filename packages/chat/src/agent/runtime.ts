@@ -40,6 +40,7 @@ import type { AgentMessage, AgentTool } from '@earendil-works/pi-agent-core';
 import type { AssistantMessage, ImageContent, TextContent, ToolCall } from '@earendil-works/pi-ai';
 import type { OllamaModelParams } from '../hooks/useOllama';
 import type { CustomModel } from '../models/customModel';
+import { effectiveProtocol } from '../models/customModel';
 import type { Message } from '../store/chatSlice';
 import type { WebSearchStep } from './custom/webSearch';
 
@@ -74,7 +75,10 @@ let epoch = 0;
 let runEpoch = 0;
 
 function newTrackingId(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`
+  );
 }
 
 function mimeTypeFromDataUrl(dataUrl: string): string {
@@ -101,14 +105,23 @@ function toAgentMessages(messages: Message[]): AgentMessage[] {
       // 页面引用在这里拼进文本，Ollama 和自定义模型都从这里取消息。
       const userImages = message.images ?? [];
       const text = message.page
-        ? formatPageForModel(message.page, message.content, { linkImages, userImageCount: userImages.length })
+        ? formatPageForModel(message.page, message.content, {
+            linkImages,
+            userImageCount: userImages.length,
+          })
         : message.content;
       // 顺序要和 formatPageForModel 里的 [图N] 编号一致。
-      const layout = message.page ? pageImageLayout(message.page, linkImages) : { embedded: [], linked: [] };
+      const layout = message.page
+        ? pageImageLayout(message.page, linkImages)
+        : { embedded: [], linked: [] };
       const images: ImageContent[] = [
         ...layout.embedded.map((image) => embeddedImage(image.dataUrl)),
         ...userImages.map((image) => embeddedImage(image.dataUrl)),
-        ...layout.linked.map((image): ImageContent => ({ type: 'image', data: image.url, mimeType: LINKED_IMAGE_MIME })),
+        ...layout.linked.map((image): ImageContent => ({
+          type: 'image',
+          data: image.url,
+          mimeType: LINKED_IMAGE_MIME,
+        })),
       ];
       if (!images.length) {
         return { role: 'user', content: text, timestamp: message.createdAt };
@@ -215,7 +228,12 @@ function currentCustomRequest(custom: CustomModel): CustomStreamRequest {
     translatePostfix: i18n.t('prompt.aiTranslateSelected.postfix'),
     // 翻译场景会带一个低温度覆盖，其余场景不传，交给服务端默认值。
     temperature: modelParamsOverride?.options?.temperature,
-    thinkingEnabled: !state.customModel.thinkingOff.includes(custom.id),
+    thinkingEnabled: state.customModel.modelToggles[custom.id]?.thinking !== false,
+    // 联网只在 Responses 协议下生效，其它协议即使开着也不带参数。
+    webSearchEnabled:
+      custom.webSearch &&
+      effectiveProtocol(custom) === 'responses' &&
+      state.customModel.modelToggles[custom.id]?.webSearch !== false,
     tracking: { sessionId, qaId },
     onWebSearch(step) {
       if (!runIsCurrent()) return;
@@ -430,117 +448,117 @@ setMcpToolsChangedListener(() => refreshAgentTools());
 
 agent.subscribe((event) => {
   try {
-  if (!runIsCurrent()) return;
+    if (!runIsCurrent()) return;
 
-  if (event.type === 'agent_start') {
-    cancelStreamingPaint();
-    thinkingText = '';
-    visibleText = '';
-    webSearches = [];
-    clearLoadingTimer();
-    const scheduledEpoch = epoch;
-    loadingTimer = setTimeout(() => {
-      loadingTimer = undefined;
-      if (scheduledEpoch !== epoch) return;
-      store.dispatch(setResponseStatus('waiting'));
-    }, 500);
-    return;
-  }
+    if (event.type === 'agent_start') {
+      cancelStreamingPaint();
+      thinkingText = '';
+      visibleText = '';
+      webSearches = [];
+      clearLoadingTimer();
+      const scheduledEpoch = epoch;
+      loadingTimer = setTimeout(() => {
+        loadingTimer = undefined;
+        if (scheduledEpoch !== epoch) return;
+        store.dispatch(setResponseStatus('waiting'));
+      }, 500);
+      return;
+    }
 
-  if (event.type === 'message_start' && event.message.role === 'assistant') {
-    const message = event.message;
-    cancelStreamingPaint();
-    thinkingText = '';
-    visibleText = '';
-    ensureStreamingAssistant(message.model);
-    return;
-  }
+    if (event.type === 'message_start' && event.message.role === 'assistant') {
+      const message = event.message;
+      cancelStreamingPaint();
+      thinkingText = '';
+      visibleText = '';
+      ensureStreamingAssistant(message.model);
+      return;
+    }
 
-  if (event.type === 'message_update') {
-    const update = event.assistantMessageEvent;
-    const message = event.message;
-    if (update.type !== 'text_delta' && update.type !== 'thinking_delta') return;
-    if (message.role !== 'assistant') return;
-    ensureStreamingAssistant(message.model);
-    if (update.type === 'text_delta') visibleText += update.delta;
-    else thinkingText += update.delta;
-    clearLoadingTimer();
-    scheduleStreamingPaint();
-    return;
-  }
+    if (event.type === 'message_update') {
+      const update = event.assistantMessageEvent;
+      const message = event.message;
+      if (update.type !== 'text_delta' && update.type !== 'thinking_delta') return;
+      if (message.role !== 'assistant') return;
+      ensureStreamingAssistant(message.model);
+      if (update.type === 'text_delta') visibleText += update.delta;
+      else thinkingText += update.delta;
+      clearLoadingTimer();
+      scheduleStreamingPaint();
+      return;
+    }
 
-  if (event.type === 'message_end' && event.message.role === 'assistant') {
-    const message = event.message;
-    // 停止时收尾正文可能是空的，要先把还排着队的 partial 写进当前这条。
+    if (event.type === 'message_end' && event.message.role === 'assistant') {
+      const message = event.message;
+      // 停止时收尾正文可能是空的，要先把还排着队的 partial 写进当前这条。
+      flushStreamingPaint();
+      ensureStreamingAssistant(message.model);
+      const { text, thinking, toolCalls } = assistantParts(message);
+      // 停止或失败的收尾消息可能没有正文。空串不能盖掉已经流出来的 partial。
+      // 换会话时 run 已经失效，这里也不会把这次取消写进下一通。
+      const failed = message.stopReason === 'aborted' || message.stopReason === 'error';
+      if (!(failed && text.length === 0)) store.dispatch(updateLastMessage(text));
+      // 没有任何 token 统计（失败、中止、服务不返回）时 usage 为空，界面不显示。
+      const usage = usageFromAssistant(message.usage, selectContextLimit(store.getState()));
+      store.dispatch(
+        patchLastAssistant({
+          ...(thinking ? { thinking } : {}),
+          toolCalls,
+          ...(webSearches.length ? { searches: webSearches } : {}),
+          ...(usage ? { usage } : {}),
+        })
+      );
+      return;
+    }
+
+    if (event.type === 'tool_execution_start') {
+      clearLoadingTimer();
+      store.dispatch(setResponseStatus('tool'));
+      store.dispatch(
+        setPendingTool({
+          id: event.toolCallId,
+          name: event.toolName,
+          displayName: toolDisplayName(event.toolName),
+          argumentsText: JSON.stringify(event.args ?? {}),
+        })
+      );
+      return;
+    }
+
+    if (event.type === 'message_end' && event.message.role === 'toolResult') {
+      const content = event.message.content
+        .map((part) => (part.type === 'text' ? part.text : ''))
+        .filter((text) => text.length > 0)
+        .join('\n');
+      store.dispatch(setPendingTool(null));
+      store.dispatch(
+        addMessage({
+          role: 'tool',
+          content,
+          createdAt: event.message.timestamp || Date.now(),
+          toolCallId: event.message.toolCallId,
+          toolName: event.message.toolName,
+          toolDisplayName: toolDisplayName(event.message.toolName),
+          isError: event.message.isError,
+        })
+      );
+      return;
+    }
+
+    if (event.type !== 'agent_end') return;
     flushStreamingPaint();
-    ensureStreamingAssistant(message.model);
-    const { text, thinking, toolCalls } = assistantParts(message);
-    // 停止或失败的收尾消息可能没有正文。空串不能盖掉已经流出来的 partial。
-    // 换会话时 run 已经失效，这里也不会把这次取消写进下一通。
-    const failed = message.stopReason === 'aborted' || message.stopReason === 'error';
-    if (!(failed && text.length === 0)) store.dispatch(updateLastMessage(text));
-    // 没有任何 token 统计（失败、中止、服务不返回）时 usage 为空，界面不显示。
-    const usage = usageFromAssistant(message.usage, selectContextLimit(store.getState()));
-    store.dispatch(
-      patchLastAssistant({
-        ...(thinking ? { thinking } : {}),
-        toolCalls,
-        ...(webSearches.length ? { searches: webSearches } : {}),
-        ...(usage ? { usage } : {}),
-      })
-    );
-    return;
-  }
-
-  if (event.type === 'tool_execution_start') {
     clearLoadingTimer();
-    store.dispatch(setResponseStatus('tool'));
-    store.dispatch(
-      setPendingTool({
-        id: event.toolCallId,
-        name: event.toolName,
-        displayName: toolDisplayName(event.toolName),
-        argumentsText: JSON.stringify(event.args ?? {}),
-      })
-    );
-    return;
-  }
-
-  if (event.type === 'message_end' && event.message.role === 'toolResult') {
-    const content = event.message.content
-      .map((part) => (part.type === 'text' ? part.text : ''))
-      .filter((text) => text.length > 0)
-      .join('\n');
+    cancelPendingToolApproval();
     store.dispatch(setPendingTool(null));
-    store.dispatch(
-      addMessage({
-        role: 'tool',
-        content,
-        createdAt: event.message.timestamp || Date.now(),
-        toolCallId: event.message.toolCallId,
-        toolName: event.message.toolName,
-        toolDisplayName: toolDisplayName(event.message.toolName),
-        isError: event.message.isError,
-      })
-    );
-    return;
-  }
-
-  if (event.type !== 'agent_end') return;
-  flushStreamingPaint();
-  clearLoadingTimer();
-  cancelPendingToolApproval();
-  store.dispatch(setPendingTool(null));
-  store.dispatch(setResponseStatus('end'));
-  const assistant = lastAssistant(event.messages);
-  if (!assistant || assistant.stopReason === 'stop' || assistant.stopReason === 'length') return;
-  if (assistant.stopReason === 'toolUse') return;
-  const error = new Error(assistant.errorMessage ?? '');
-  if (assistant.stopReason === 'aborted') {
-    error.name = 'AbortError';
-  }
-  console.error('onChatError', error);
-  reportChatError(error);
+    store.dispatch(setResponseStatus('end'));
+    const assistant = lastAssistant(event.messages);
+    if (!assistant || assistant.stopReason === 'stop' || assistant.stopReason === 'length') return;
+    if (assistant.stopReason === 'toolUse') return;
+    const error = new Error(assistant.errorMessage ?? '');
+    if (assistant.stopReason === 'aborted') {
+      error.name = 'AbortError';
+    }
+    console.error('onChatError', error);
+    reportChatError(error);
   } finally {
     // 每个流式片段都通知的话，输入框和顶栏会跟着整棵重渲染。
     // 那里的受控列表会在 layout 里再次 setState，和气泡列表的更新叠在同一次同步渲染里，

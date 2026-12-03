@@ -5,14 +5,7 @@ import {
   type NeutralMessage,
   type NeutralTool,
 } from './neutral';
-import {
-  obj,
-  parseEventData,
-  str,
-  usageNumber,
-  type ChunkSink,
-  type FinishReason,
-} from './core';
+import { obj, parseEventData, str, usageNumber, type ChunkSink, type FinishReason } from './core';
 
 import type { SseEvent } from '../../utils/sseFetch';
 

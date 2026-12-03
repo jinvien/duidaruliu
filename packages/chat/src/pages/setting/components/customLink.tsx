@@ -40,7 +40,10 @@ const CustomLink: React.FC = () => {
             onClick={() => setEditing({ ...link, index })}
           />
         ))}
-        <ActionRow icon={<Plus className="size-4" />} onClick={() => setEditing({ title: '', url: '' })}>
+        <ActionRow
+          icon={<Plus className="size-4" />}
+          onClick={() => setEditing({ title: '', url: '' })}
+        >
           {t('customLinkSetting.addLink')}
         </ActionRow>
       </Group>
@@ -51,7 +54,9 @@ const CustomLink: React.FC = () => {
           onSave={(draft) => {
             const item = { title: draft.title.trim(), url: draft.url.trim() };
             persist(
-              draft.index == null ? [...links, item] : links.map((link, index) => (index === draft.index ? item : link)),
+              draft.index == null
+                ? [...links, item]
+                : links.map((link, index) => (index === draft.index ? item : link))
             );
             setEditing(null);
           }}
@@ -105,7 +110,11 @@ function LinkSheet({
       footer={
         <>
           {isEdit ? (
-            <Button variant="ghost" className="mr-auto text-destructive" onClick={() => onRemove(draft)}>
+            <Button
+              variant="ghost"
+              className="mr-auto text-destructive"
+              onClick={() => onRemove(draft)}
+            >
               {t('formAction.delete')}
             </Button>
           ) : null}

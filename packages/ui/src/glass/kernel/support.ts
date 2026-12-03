@@ -26,7 +26,9 @@ export function prefersReducedTransparency(): boolean {
 }
 
 export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 /** User's material choice on <html data-glass-material>. `clear` thins every regular surface. */

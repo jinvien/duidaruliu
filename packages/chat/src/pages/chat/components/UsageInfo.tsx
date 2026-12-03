@@ -3,12 +3,20 @@ import { Button, Popover, Sheet } from '@ddrl/ui';
 import { Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { formatMessageTime, formatPercent, formatTokenCount, summarizeUsage } from '../../../utils/usage';
+import {
+  formatMessageTime,
+  formatPercent,
+  formatTokenCount,
+  summarizeUsage,
+} from '../../../utils/usage';
 import { useChatLayout } from '../../../shell/layout';
 
 import type { MessageUsage } from '../../../store/chatSlice';
 
-const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({ usages, createdAt }) => {
+const UsageInfo: React.FC<{ usages: MessageUsage[]; createdAt: number }> = ({
+  usages,
+  createdAt,
+}) => {
   const { t, i18n } = useTranslation();
   const layout = useChatLayout();
   const [open, setOpen] = useState(false);

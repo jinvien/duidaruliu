@@ -35,8 +35,8 @@ function PageBody({ page }: { page: SettingsPage }) {
 function BarHeader({ title, onBack }: { title: string; onBack?: () => void }) {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2.5 px-3">
-      <ScrollEdge edge="top" className="z-0 h-[72px]" />
+    <header className="sticky top-0 z-10 flex h-(--bar-h) shrink-0 items-center gap-2.5 px-3">
+      <ScrollEdge edge="top" className="z-0" />
       {onBack ? (
         <GlassGroup className="relative">
           <Button variant="glass" size="icon" aria-label={t('chat.backToChat')} onClick={onBack}>
@@ -44,7 +44,7 @@ function BarHeader({ title, onBack }: { title: string; onBack?: () => void }) {
           </Button>
         </GlassGroup>
       ) : null}
-      <h1 className="relative min-w-0 truncate text-[17px] font-semibold">{title}</h1>
+      <h1 className="relative min-w-0 truncate text-title font-semibold">{title}</h1>
     </header>
   );
 }
@@ -59,7 +59,7 @@ const SettingsPageView: React.FC = () => {
   const pageTitle = t(PAGES.find((item) => item.id === page)?.label ?? 'chat.settingsTitle');
 
   const list = (
-    <div className="space-y-5 px-3 pt-1 pb-6">
+    <div className="space-y-5 px-3 pt-(--page-inset) pb-6">
       {(['general', 'model', 'extension'] as const).map((group) => (
         <Group
           key={group}
@@ -92,7 +92,7 @@ const SettingsPageView: React.FC = () => {
   const detail = (
     <div className="relative min-h-0 flex-1 overflow-y-auto">
       <BarHeader title={pageTitle} onBack={back} />
-      <div className="mx-auto max-w-[880px] px-4 pt-1 pb-10">
+      <div className="mx-auto max-w-[880px] px-4 pt-(--page-inset) pb-10">
         <PageBody page={page} />
       </div>
     </div>
@@ -101,7 +101,7 @@ const SettingsPageView: React.FC = () => {
   if (split) {
     return (
       <div className="flex h-full bg-background">
-        <aside className="relative w-64 shrink-0 overflow-y-auto border-r border-foreground/8">
+        <aside className="relative w-64 shrink-0 overflow-y-auto border-r border-line">
           <BarHeader title={t('chat.settingsTitle')} />
           {list}
         </aside>

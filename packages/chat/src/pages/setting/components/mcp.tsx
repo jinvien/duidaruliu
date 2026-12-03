@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Collapsible, Switch, Textarea } from '@ddrl/ui';
+import { Alert, Card, Collapsible, Switch, Textarea } from '@ddrl/ui';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,9 +17,9 @@ import { setMcpServers, setMcpToolsEnabled } from '../../../store/mcpSlice';
 import { EmptyRow, Group, Row } from './list';
 
 const STATUS_DOT: Partial<Record<SavedServerStatus, string>> = {
-  connected: 'bg-emerald-500',
-  connecting: 'bg-amber-400 animate-pulse',
-  auth: 'bg-amber-500',
+  connected: 'bg-success',
+  connecting: 'bg-warning animate-pulse',
+  auth: 'bg-warning',
   error: 'bg-destructive',
 };
 
@@ -116,14 +116,14 @@ const McpSetting: React.FC = () => {
           const summary = summarizeSavedServer(server, current);
           const tools = summary.status === 'connected' ? (current?.tools ?? []) : [];
           return (
-            <div key={server.name} className="border-b border-foreground/6 px-3 last:border-0">
+            <div key={server.name} className="border-b border-line px-3 last:border-0">
               <Collapsible
                 title={
                   <span className="flex min-w-0 items-center gap-2">
                     <span
                       className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-foreground/25'}`}
                     />
-                    <span className="truncate text-[15px]">{server.name}</span>
+                    <span className="truncate text-body">{server.name}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                       {summary.status === 'connected'
                         ? t('mcpSetting.toolCount', { count: summary.toolCount })
@@ -207,8 +207,8 @@ const McpSetting: React.FC = () => {
         </Alert>
       ) : null}
 
-      <div className="rounded-xl bg-foreground/5 px-3">
-        <Collapsible title={<span className="text-[15px]">{t('mcpSetting.helpTitle')}</span>}>
+      <Card className="px-3">
+        <Collapsible title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}>
           <div className="pb-3">
             <p className="text-xs leading-relaxed text-muted-foreground">
               {t('mcpSetting.jsonHelp')}
@@ -218,7 +218,7 @@ const McpSetting: React.FC = () => {
             </p>
           </div>
         </Collapsible>
-      </div>
+      </Card>
     </div>
   );
 };

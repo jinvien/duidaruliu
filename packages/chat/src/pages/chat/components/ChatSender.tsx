@@ -14,6 +14,7 @@ import {
   CommandGroup,
   CommandItem,
   CommandList,
+  GLASS_RADIUS,
   GlassSurface,
   Menu,
   MenuItem,
@@ -311,7 +312,7 @@ const ChatSender: React.FC = () => {
               data-closing={slashPanel.closing ? '' : undefined}
             >
               <GlassSurface
-                radius={20}
+                radius={GLASS_RADIUS.popover}
                 refraction="always"
                 variant="regular"
                 pad={4}
@@ -336,8 +337,8 @@ const ChatSender: React.FC = () => {
                                 key={command.id}
                                 value={command.id}
                                 data-selected={index === highlight}
-                                className={`cursor-default rounded-lg px-3 py-2 transition-colors duration-150 ${
-                                  index === highlight ? 'bg-foreground/8' : ''
+                                className={`cursor-default rounded-(--inner-radius) px-3 py-2 transition-colors duration-150 ${
+                                  index === highlight ? 'bg-fill-hover' : ''
                                 }`}
                                 onMouseMove={() => {
                                   if (index !== highlight) setHighlight(index);
@@ -360,7 +361,7 @@ const ChatSender: React.FC = () => {
             </div>
           ) : null}
           <GlassSurface
-            radius={24}
+            radius={GLASS_RADIUS.composer}
             refraction="interactive"
             variant="regular"
             pad={6}
@@ -370,7 +371,7 @@ const ChatSender: React.FC = () => {
               ref={composerInputRef}
               value={userContent}
               rows={1}
-              className="max-h-40 w-full resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
+              className="max-h-40 w-full resize-none bg-transparent px-2 py-1.5 text-body outline-none"
               onChange={(event) => setUserContent(event.target.value)}
               onPaste={(event) => {
                 if (!visionEnabled || turnBusy) return;

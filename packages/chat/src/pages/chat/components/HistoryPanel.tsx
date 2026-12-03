@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Button,
   ConfirmDialog,
+  GLASS_RADIUS,
   GlassSurface,
   Input,
   Menu,
@@ -173,8 +174,8 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                   <div
                     key={index}
                     aria-current={viewing ? 'true' : undefined}
-                    className={`group flex items-center gap-1 rounded-lg pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-foreground/6 ${
-                      viewing ? 'bg-foreground/9' : 'hover:bg-foreground/6'
+                    className={`group flex items-center gap-1 rounded-lg pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
+                      viewing ? 'bg-fill-hover' : 'hover:bg-fill'
                     }`}
                   >
                     {renaming === index ? (
@@ -209,8 +210,8 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                       trigger={
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="size-8 shrink-0 text-muted-foreground group-focus-within:opacity-100 group-hover:opacity-100 data-[popup-open]:opacity-100 [@media(hover:hover)]:opacity-0"
+                          size="icon-sm"
+                          className="shrink-0 text-muted-foreground group-focus-within:opacity-100 group-hover:opacity-100 data-[popup-open]:opacity-100 [@media(hover:hover)]:opacity-0"
                           aria-label={t('chat.more')}
                         >
                           <Ellipsis className="size-4" />
@@ -258,7 +259,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
         }}
         title={t('chat.deleteConversation')}
         confirmLabel={t('formAction.delete')}
-        cancelLabel={t('customModel.cancel')}
+        cancelLabel={t('formAction.cancel')}
         destructive
         onConfirm={() => {
           if (pendingDelete == null) return;
@@ -275,7 +276,13 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     if (!isShowHistoryPanel) return null;
     return (
       <aside className="w-[280px] shrink-0 p-2">
-        <GlassSurface radius={24} refraction="rest" variant="thick" pad={8} className="h-full">
+        <GlassSurface
+          radius={GLASS_RADIUS.dialog}
+          refraction="rest"
+          variant="thick"
+          pad={8}
+          className="h-full"
+        >
           {panel}
         </GlassSurface>
       </aside>
@@ -288,6 +295,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
       bare
       dim={false}
       label={t('chat.openSideMenu')}
+      closeLabel={t('formAction.close')}
       open={isShowHistoryPanel}
       onOpenChange={(open) => dispatch(setIsShowHistoryPanel(open))}
     >
