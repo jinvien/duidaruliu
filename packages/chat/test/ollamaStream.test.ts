@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { Agent } from '@earendil-works/pi-agent-core';
-import { streamOllamaChat, foldAssistantText } from '../src/agent/ollamaStream';
+import { streamOllamaChat } from '../src/agent/ollamaStream';
 
 import type { Api, AssistantMessageEvent, Message, Model } from '@earendil-works/pi-ai';
 import type { OllamaStreamRequest } from '../src/agent/ollamaStream';
@@ -181,11 +181,6 @@ async function main() {
     assert(
       events.some((event) => event.type === 'thinking_end'),
       'thinking_end'
-    );
-    assert(foldAssistantText('先想', '答') === '<think>先想</think>答', 'fold thinking');
-    assert(
-      foldAssistantText('先想', '<think>已有</think>答') === '<think>已有</think>答',
-      'one think source'
     );
   }
 

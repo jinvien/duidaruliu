@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Button, Collapsible, GLASS_RADIUS, GlassSurface } from '@ddrl/ui';
+import { Button, Collapsible, GLASS_RADIUS, GlassSurface, usePresentValue } from '@ddrl/ui';
 import { Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,15 +11,19 @@ import {
 
 const ToolApprovalCard: React.FC = () => {
   const { t } = useTranslation();
-  const pending = useSyncExternalStore(
+  const current = useSyncExternalStore(
     subscribeToolApproval,
     getPendingToolApproval,
     getPendingToolApproval
   );
-  if (!pending) return null;
+  const { mounted, closing, value: pending } = usePresentValue(current);
+  if (!mounted || !pending) return null;
   const params = JSON.stringify(pending.args ?? {}, null, 2);
   return (
-    <div className="glass-pop-in [--pop-origin:bottom_center]">
+    <div
+      className="glass-pop-in [--pop-origin:bottom_center]"
+      data-closing={closing ? '' : undefined}
+    >
       <GlassSurface
         radius={GLASS_RADIUS.dialog}
         refraction="always"
@@ -51,7 +55,7 @@ const ToolApprovalCard: React.FC = () => {
           <Button
             size="sm"
             variant="ghost"
-            className="ml-auto text-destructive"
+            className="ml-auto text-danger"
             onClick={() => decideToolApproval('reject')}
           >
             {t('chat.toolReject')}

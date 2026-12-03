@@ -1,18 +1,8 @@
 const CODE_SEGMENT = /```[\s\S]*?```|~~~[\s\S]*?~~~|``[\s\S]*?``|`[^`\n]+`/g;
 
-/**
- * 代码片段以外的 `<` 会让 Markdown 把 `Vec<T>` 当成 HTML 标签，表格会被拆开。
- * `<think>` 要留给 rehype-raw，所以只保护这一个标签。
- */
+/** 代码片段以外的 `<` 会让 Markdown 把 `Vec<T>` 当成 HTML 标签，表格会被拆开。 */
 function escapeLooseHtml(text: string): string {
-  const tags: string[] = [];
-  const masked = text.replace(/<\/?think>/g, (tag) => {
-    tags.push(tag);
-    return `\u0000${tags.length - 1}\u0000`;
-  });
-  return masked.replace(/</g, '&lt;').replace(/\u0000(\d+)\u0000/g, (_, index: string) => {
-    return tags[Number(index)] ?? '';
-  });
+  return text.replace(/</g, '&lt;');
 }
 
 function escapeOutsideCode(raw: string): string {
@@ -35,17 +25,7 @@ function escapeOutsideCode(raw: string): string {
   return parts.join('');
 }
 
-function escapeThinkContent(raw: string) {
-  return raw
-    .replace(/<think>([\s\S]*?)<\/think>/g, (_, thought: string) => {
-      return `<think>${thought.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</think>`;
-    })
-    .replace(/<think>([\s\S]*?)(?=<think>|<\/think>|$)/g, (_, thought: string) => {
-      return `<think>${thought.replace(/</g, '&lt;').replace(/>/g, '&gt;')}`;
-    });
-}
-
 /** 送给 Markdown 渲染前的正文。代码里的 `<` 保持原样，其余转成实体。 */
 export function prepareAssistantMarkdown(raw: string): string {
-  return escapeThinkContent(escapeOutsideCode(raw));
+  return escapeOutsideCode(raw);
 }

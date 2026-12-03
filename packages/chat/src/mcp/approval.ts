@@ -1,5 +1,12 @@
 export type ToolApprovalDecision = 'once' | 'session' | 'reject' | 'aborted';
 
+/** ask 每次调用前请用户允许；allow 直接执行，不再弹批准卡片。 */
+export type ToolApprovalMode = 'ask' | 'allow';
+
+export function normalizeApprovalMode(raw: unknown): ToolApprovalMode {
+  return raw === 'allow' ? 'allow' : 'ask';
+}
+
 export type PendingToolApproval = {
   id: string;
   displayName: string;

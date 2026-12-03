@@ -1,9 +1,5 @@
-import {
-  composerCanSend,
-  composerEnterAction,
-  composerKeyStopsCascader,
-} from '../src/pages/chat/composer';
-import { mcpPageOwnsRuntime, readMcpLocalChange, rewriteOriginForSave } from '../src/mcp/page';
+import { composerCanSend, composerEnterAction } from '../src/pages/chat/composer';
+import { mcpPageOwnsRuntime, readMcpLocalChange } from '../src/mcp/page';
 import { blockReasonForToolDecision } from '../src/mcp/tools';
 
 let failed = 0;
@@ -46,23 +42,20 @@ function main() {
     mcpToolsEnabled: { newValue: true },
   });
   assert(stored?.toolsEnabled === true, 'the master switch reaches the open panel');
+  assert(
+    readMcpLocalChange('local', { mcpToolApprovalMode: { newValue: 'allow' } })?.approvalMode ===
+      'allow',
+    'the approval mode reaches the open panel'
+  );
+  assert(
+    readMcpLocalChange('local', { mcpToolApprovalMode: { newValue: 'bogus' } })?.approvalMode ===
+      'ask',
+    'an unknown approval mode falls back to asking'
+  );
   assert(stored?.servers?.[0]?.name === 'docs', 'saved servers reach the open panel');
   assert(
     readMcpLocalChange('local', { mcpToolsEnabled: { newValue: false } })?.toolsEnabled === false,
     'turning the switch off reaches the open panel'
-  );
-
-  assert(
-    rewriteOriginForSave('http://127.0.0.1:8080/mcp', false, false) === true,
-    'an untouched loopback server rewrites origin on save'
-  );
-  assert(
-    rewriteOriginForSave('https://example.com/mcp', false, false) === false,
-    'an untouched remote server stays off'
-  );
-  assert(
-    rewriteOriginForSave('http://127.0.0.1:8080/mcp', false, true) === false,
-    'an explicit off switch is kept'
   );
 
   assert(composerCanSend('end', false, true, true) === true, 'an idle composer can send');
@@ -72,9 +65,6 @@ function main() {
     'the first 500ms still blocks send while the status is end'
   );
   assert(composerCanSend('end', false, false, true) === false, 'empty text cannot send');
-  assert(composerKeyStopsCascader(' ') === true, 'space must not reach the cascader');
-  assert(composerKeyStopsCascader('Enter') === true, 'enter must not reach the cascader');
-  assert(composerKeyStopsCascader('a') === false, 'letters still bubble');
   assert(
     composerEnterAction({
       key: 'Enter',

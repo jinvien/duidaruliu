@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '../../lib/utils';
 
-const cardVariants = cva('rounded-xl text-sm', {
+const cardVariants = cva('rounded-card text-sm', {
   variants: {
     variant: {
       /** 内容流里的卡片：填充底、无边框。 */
@@ -22,4 +22,4 @@ function Card({
   return <div className={cn(cardVariants({ variant }), className)} {...props} />;
 }
 
-export { Card, cardVariants };
+export { Card };

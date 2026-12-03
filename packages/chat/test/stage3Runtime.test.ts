@@ -89,6 +89,8 @@ async function main() {
   const { replaceConversationForTranslate } =
     await import('../src/pages/chat/translateConversation.ts');
   const runtime = await import('../src/agent/runtime.ts');
+  const approval = await import('../src/mcp/approval.ts');
+  const { setToolApprovalMode } = await import('../src/store/mcpSlice.ts');
 
   store.dispatch(setOllamaUrl('http://127.0.0.1:11434'));
   store.dispatch(setOllamaModelParams({ model: 'qwen2.5' }));
@@ -145,8 +147,8 @@ async function main() {
 
   store.dispatch(setMessages({ messages: [{ role: 'user', content: '查', createdAt: 1 }] }));
   const toolTurn = runtime.startAssistantTurn();
-  await waitFor(() => runtime.getPendingToolApproval()?.id === 'echo');
-  runtime.decideToolApproval('session');
+  await waitFor(() => approval.getPendingToolApproval()?.id === 'echo');
+  approval.decideToolApproval('session');
   await withTimeout(toolTurn);
   const afterTool = store.getState().chat.messages;
   assert(
@@ -168,7 +170,7 @@ async function main() {
   assert(!afterTool[3]?.content.includes('<think>'), 'content is not a second copy of thinking');
   assert(!afterTool[3]?.content.includes('想一下'), 'thinking text stays out of content');
   assert(store.getState().chat.pendingTool === null, 'finished tool clears the running bubble');
-  assert(runtime.isToolAllowedForSession('echo'), 'a later turn keeps session allow');
+  assert(approval.isToolAllowedForSession('echo'), 'a later turn keeps session allow');
 
   store.dispatch(addMessage({ role: 'user', content: '继续', createdAt: 5 }));
   await withTimeout(runtime.startAssistantTurn());
@@ -178,7 +180,7 @@ async function main() {
   assert(replay?.thinking === '想一下', 'replay sends thinking once, on the thinking field');
   assert(!String(replay?.content).includes('想一下'), 'replay content does not repeat thinking');
   assert(
-    runtime.isToolAllowedForSession('echo'),
+    approval.isToolAllowedForSession('echo'),
     'sending another message does not clear session allow'
   );
 
@@ -191,7 +193,7 @@ async function main() {
     saveCurrent: false,
     send: async () => {},
   });
-  assert(!runtime.isToolAllowedForSession('echo'), 'translate drops session allow');
+  assert(!approval.isToolAllowedForSession('echo'), 'translate drops session allow');
   assert(
     store.getState().chat.messages[1]?.content === '句子',
     'translate replaces the transcript'
@@ -241,14 +243,48 @@ async function main() {
   store.dispatch(setMessages({ messages: [{ role: 'user', content: '等', createdAt: 8 }] }));
   const hanging = runtime.startAssistantTurn();
   await waitFor(
-    () => store.getState().chat.pendingTool !== null || runtime.getPendingToolApproval() !== null
+    () => store.getState().chat.pendingTool !== null || approval.getPendingToolApproval() !== null
   );
   await withTimeout(runtime.settleAgent());
   await withTimeout(hanging);
   assert(store.getState().chat.pendingTool === null, 'settle clears the running tool bubble');
-  assert(runtime.getPendingToolApproval() === null, 'settle clears the approval card');
+  assert(approval.getPendingToolApproval() === null, 'settle clears the approval card');
   assert(store.getState().chat.responseStatus === 'end', 'settle ends the response');
   assert(!runtime.agentIsStreaming(), 'aborted tool run is idle');
+
+  let allowedRuns = 0;
+  runtime.setAgentTools([
+    {
+      name: 'echo',
+      label: '回声',
+      description: 'Echo',
+      parameters: { type: 'object', properties: { q: { type: 'string' } } },
+      execute: async () => {
+        allowedRuns += 1;
+        return { content: [{ type: 'text', text: '好' }], details: {} };
+      },
+    },
+  ]);
+  let allowCalls = 0;
+  globalThis.fetch = (async () => {
+    allowCalls += 1;
+    const message =
+      allowCalls === 1
+        ? { role: 'assistant', content: '', tool_calls: [{ function: { name: 'echo' } }] }
+        : { role: 'assistant', content: '完成' };
+    return new Response(ndjson([{ message, done: true, done_reason: 'stop' }]), { status: 200 });
+  }) as typeof fetch;
+  store.dispatch(setToolApprovalMode('allow'));
+  let sawApproval = false;
+  const stopWatching = approval.subscribeToolApproval(() => {
+    if (approval.getPendingToolApproval()) sawApproval = true;
+  });
+  store.dispatch(setMessages({ messages: [{ role: 'user', content: '直接调', createdAt: 9 }] }));
+  await withTimeout(runtime.startAssistantTurn());
+  stopWatching();
+  assert(allowedRuns === 1, 'always allow runs the tool');
+  assert(!sawApproval, 'always allow never shows the approval card');
+  store.dispatch(setToolApprovalMode('ask'));
 
   runtime.setAgentTools([]);
   runtime.resetAgentTranscript();

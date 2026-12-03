@@ -1,27 +1,22 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, GlassSurface, notify, usePresence } from '@ddrl/ui';
+import { Button, GlassGroup, usePresence } from '@ddrl/ui';
 import {
   ArrowDown,
   ArrowUp,
-  Brain,
   Copy,
   FileText,
-  Globe,
   Image as ImageIcon,
   MessageCircle,
   RefreshCw,
-  Wrench,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
 import { useTranslation } from 'react-i18next';
 
-import { hostnameOf } from './PageRefCard';
 import UsageInfo from './UsageInfo';
-import ActivityBlock, { ActivityOutput } from './ActivityBlock';
+import WorkGroup from './WorkGroup';
 
 import { useAppSelector, useAppDispatch } from '../../../hooks/useStore';
 import { useChat } from '../../../hooks/useChat';
@@ -29,82 +24,13 @@ import { setIsViewHistoryMode } from '../../../store/historySlice';
 import { setMessages } from '../../../store/chatSlice';
 import { selectSelectedModelLabel } from '../../../models/selection';
 import { dropLastAssistantTurn } from '../../../utils/chatTurn';
-import { groupChatBlocks, readableToolName, type AssistantSegment } from '../../../utils/chatView';
+import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
-import { copyToClipboard } from '../../../utils/copyToClipboard';
+import { copyWithNotice } from '../../../utils/copyToClipboard';
+import { hostnameOf } from '../../../utils/url';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
-import type { WebSearchStep } from '../../../agent/custom/webSearch';
 import type { PageRef } from '../../../page/types';
-
-function safeHttpUrl(value: string): string | null {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
-  } catch {
-    return null;
-  }
-}
-
-function WebSearchCard({ steps }: { steps: WebSearchStep[] }) {
-  const { t } = useTranslation();
-  const running = steps.some((step) => step.status === 'running');
-  const resultCount = steps.reduce((count, step) => count + (step.results?.length ?? 0), 0);
-  return (
-    <ActivityBlock
-      kind="search"
-      icon={<Globe />}
-      title={running ? t('chat.activity.searchRunning') : t('chat.activity.searchDone')}
-      status={running ? 'running' : 'done'}
-      meta={
-        running || !resultCount
-          ? undefined
-          : t('chat.activity.searchResults', { count: resultCount })
-      }
-    >
-      <ul className="m-0 list-none space-y-2 p-0 pb-2 text-sm">
-        {steps.map((step) => {
-          const query = step.query?.trim();
-          const visit = step.urls?.filter(Boolean) ?? [];
-          const label = query
-            ? t('chat.webSearchQuery', { query })
-            : visit.length
-              ? t('chat.webSearchVisit', { url: visit.join(' ') })
-              : t('chat.webSearchRunning');
-          return (
-            <li key={step.id}>
-              <p className="m-0 text-muted-foreground">
-                {label}
-                {step.goal ? ` · ${step.goal}` : ''}
-              </p>
-              {step.results?.length ? (
-                <ul className="mt-1 space-y-1 pl-0">
-                  {step.results.map((hit) => {
-                    const href = safeHttpUrl(hit.url);
-                    return (
-                      <li key={hit.url} className="truncate">
-                        {href ? (
-                          <a href={href} target="_blank" rel="noreferrer" className="text-brand">
-                            {hit.title || href}
-                          </a>
-                        ) : (
-                          <span>{hit.title || hit.url}</span>
-                        )}
-                        {hit.siteName ? (
-                          <span className="ml-1 text-xs text-muted-foreground">{hit.siteName}</span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </ActivityBlock>
-  );
-}
 
 const Highlighter = SyntaxHighlighter as unknown as React.ComponentType<{
   language?: string;
@@ -189,7 +115,7 @@ const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
     <img
       src={src}
       alt=""
-      className="max-h-40 max-w-full rounded-lg"
+      className="max-h-40 max-w-full rounded-control"
       onError={() => setVisible(false)}
     />
   );
@@ -210,7 +136,6 @@ const MarkdownBody = React.memo(function MarkdownBody({
       <ReactMarkdown
         className="markdown"
         children={processedContent}
-        rehypePlugins={[rehypeRaw]}
         remarkPlugins={[remarkGfm]}
         components={{
           table({ children }) {
@@ -220,19 +145,6 @@ const MarkdownBody = React.memo(function MarkdownBody({
               </div>
             );
           },
-          // @ts-expect-error think 不是 Markdown 的内置标签。
-          think: ({ children: thought }: { children?: React.ReactNode }) => (
-            <ActivityBlock
-              kind="thinking"
-              icon={<Brain />}
-              title={t('chat.activity.thinkingDone')}
-              status="done"
-            >
-              <div className="pb-2 text-sm whitespace-pre-wrap text-muted-foreground">
-                {thought}
-              </div>
-            </ActivityBlock>
-          ),
           code({ className, children, node, style, ...rest }) {
             const match = /language-(\w+)/.exec(className || '');
             const childrenString = String(children).replace(/\n$/, '');
@@ -251,13 +163,10 @@ const MarkdownBody = React.memo(function MarkdownBody({
                   variant="ghost"
                   size="icon-sm"
                   className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
-                  aria-label={t('chat.codeCopy')}
-                  onClick={() => {
-                    copyToClipboard(childrenString);
-                    notify.success(t('chat.codeCopy'));
-                  }}
+                  aria-label={t('chat.copyCode')}
+                  onClick={() => void copyWithNotice(childrenString)}
                 >
-                  <Copy className="size-3.5" />
+                  <Copy className="size-4" />
                 </Button>
                 <Highlighter
                   PreTag="div"
@@ -288,7 +197,6 @@ const ChatContent: React.FC = () => {
   const ignoreScrollRef = useRef(0);
   const prevHeadRef = useRef<number | null>(null);
   const prevUserAtRef = useRef<number | null>(null);
-  const [, setPinned] = useState(true);
   const [atTop, setAtTop] = useState(true);
   const [atBottom, setAtBottom] = useState(true);
   const { sendMessage } = useChat();
@@ -379,7 +287,6 @@ const ChatContent: React.FC = () => {
       requestAnimationFrame(() => {
         if (stopped || userHoldingRef.current || userScrollAtRef.current > mark) return;
         if (isPinnedToBottom(next)) followTailRef.current = true;
-        setPinned(followTailRef.current);
       });
     };
     const onWheel = (event: WheelEvent) => {
@@ -387,7 +294,6 @@ const ChatContent: React.FC = () => {
       const mark = performance.now();
       userScrollAtRef.current = mark;
       followTailRef.current = false;
-      setPinned(false);
       resumeIfPinned(mark);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -395,14 +301,12 @@ const ChatContent: React.FC = () => {
       const mark = performance.now();
       userScrollAtRef.current = mark;
       followTailRef.current = false;
-      setPinned(false);
       resumeIfPinned(mark);
     };
     const onTouchStart = () => {
       userHoldingRef.current = true;
       noteUserScroll();
       followTailRef.current = false;
-      setPinned(false);
     };
     const onTouchEnd = () => {
       const mark = performance.now();
@@ -412,7 +316,6 @@ const ChatContent: React.FC = () => {
         requestAnimationFrame(() => {
           if (stopped || userHoldingRef.current || userScrollAtRef.current > mark) return;
           followTailRef.current = isPinnedToBottom(next);
-          setPinned(followTailRef.current);
         });
       });
     };
@@ -423,24 +326,20 @@ const ChatContent: React.FC = () => {
       noteUserScroll();
       if (userHoldingRef.current) {
         followTailRef.current = false;
-        setPinned(false);
         return;
       }
       followTailRef.current = isPinnedToBottom(next);
-      setPinned(followTailRef.current);
     };
     const onPointerDown = (event: PointerEvent) => {
       if (!isScrollbarPointer(event, next)) return;
       userHoldingRef.current = true;
       noteUserScroll();
       followTailRef.current = false;
-      setPinned(false);
     };
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || !userHoldingRef.current) return;
       userHoldingRef.current = false;
       followTailRef.current = isPinnedToBottom(next);
-      setPinned(followTailRef.current);
     };
     next.addEventListener('wheel', onWheel, { passive: true });
     next.addEventListener('keydown', onKeyDown);
@@ -515,154 +414,97 @@ const ChatContent: React.FC = () => {
             return null;
           }
           const waiting = isLast && responseStatus === 'waiting';
-          const segments: AssistantSegment[] =
+          const parts = withPendingTool(
+            block.parts,
             pendingTool && isLast
-              ? [
-                  ...block.segments,
-                  {
-                    type: 'tool',
-                    name:
-                      readableToolName(pendingTool.displayName, pendingTool.name) ||
-                      t('chat.toolResult'),
-                    content: pendingTool.argumentsText,
-                    pending: true,
-                  },
-                ]
-              : block.segments;
-          if (segments.length === 0 && !(pendingTool && isLast) && !waiting) return null;
-          const hasVisibleText = segments.some(
-            (segment) =>
-              segment.type === 'text' &&
-              (segment.text || segment.thinking || segment.searches?.length)
+              ? {
+                  name: readableToolName(pendingTool.displayName, pendingTool.name),
+                  content: pendingTool.argumentsText,
+                }
+              : null
           );
-          const thinkingLive =
-            isLast && (responseStatus === 'outputting' || responseStatus === 'waiting');
+          if (parts.length === 0 && !waiting) return null;
+          const turnLive = isLast && responseStatus !== 'end';
           const model = block.model || selectedModel;
           return (
             <article key={`assistant-${block.lastIndex}`} className="my-4">
               {model && model !== 'unknown' ? (
                 <div className="mb-1 text-xs font-semibold text-muted-foreground">{model}</div>
               ) : null}
-              {waiting && !hasVisibleText && !pendingTool ? (
-                <span className="inline-block size-2 animate-pulse rounded-full bg-foreground/50" />
+              {waiting && parts.length === 0 ? (
+                <span className="inline-block size-2 animate-pulse rounded-full bg-muted-foreground" />
               ) : null}
-              {segments.map((segment, segmentIndex) => {
-                if (segment.type === 'text') {
-                  const thinking = segment.thinking?.trim();
-                  const thinkingRunning = thinkingLive && !segment.text;
-                  return (
-                    <div key={segmentIndex}>
-                      {thinking ? (
-                        <ActivityBlock
-                          kind="thinking"
-                          icon={<Brain />}
-                          title={
-                            thinkingRunning
-                              ? t('chat.activity.thinkingRunning')
-                              : t('chat.activity.thinkingDone')
-                          }
-                          status={thinkingRunning ? 'running' : 'done'}
-                        >
-                          <p className="m-0 pb-2 text-sm whitespace-pre-wrap text-muted-foreground">
-                            {thinking}
-                          </p>
-                        </ActivityBlock>
-                      ) : null}
-                      {segment.searches?.length ? <WebSearchCard steps={segment.searches} /> : null}
-                      {segment.text ? (
-                        <MarkdownBody content={segment.text} isDarkMode={isDarkMode} />
-                      ) : null}
-                    </div>
-                  );
-                }
-                const title = segment.pending
-                  ? t('chat.activity.toolRunning', { name: segment.name })
-                  : segment.isError
-                    ? t('chat.activity.toolFailed', { name: segment.name || t('chat.toolResult') })
-                    : segment.name
-                      ? t('chat.activity.toolDone', { name: segment.name })
-                      : t('chat.toolResult');
-                return (
-                  <ActivityBlock
-                    key={segmentIndex}
-                    kind="tool"
-                    icon={<Wrench />}
-                    title={title}
-                    status={segment.pending ? 'running' : segment.isError ? 'error' : 'done'}
-                  >
-                    {segment.pending && !segment.content ? null : (
-                      <ActivityOutput content={segment.content} error={segment.isError} />
-                    )}
-                  </ActivityBlock>
-                );
-              })}
-              <div className="mt-1 flex flex-wrap items-center gap-1">
-                {block.copyText ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className=""
-                    aria-label={t('chat.messageCopy')}
-                    onClick={() => {
-                      copyToClipboard(block.copyText);
-                      notify.success(t('chat.messageCopy'));
-                    }}
-                  >
-                    <Copy className="size-4" />
-                  </Button>
-                ) : null}
-                {isLast && responseStatus === 'end' ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className=""
-                    aria-label={t('chat.regenerate')}
-                    onClick={() => void reGenerator()}
-                  >
-                    <RefreshCw className="size-4" />
-                  </Button>
-                ) : null}
-                {block.usages.length ? (
-                  <UsageInfo usages={block.usages} createdAt={block.createdAt} />
-                ) : null}
-              </div>
+              {parts.map((part, partIndex) =>
+                part.type === 'work' ? (
+                  <WorkGroup
+                    key={partIndex}
+                    steps={part.steps}
+                    live={turnLive && partIndex === parts.length - 1}
+                  />
+                ) : (
+                  <MarkdownBody key={partIndex} content={part.text} isDarkMode={isDarkMode} />
+                )
+              )}
+              {turnLive ? null : (
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                  {block.copyText ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('chat.copyMessage')}
+                      onClick={() => void copyWithNotice(block.copyText)}
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                  ) : null}
+                  {isLast ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('chat.regenerate')}
+                      onClick={() => void reGenerator()}
+                    >
+                      <RefreshCw className="size-4" />
+                    </Button>
+                  ) : null}
+                  {block.usages.length ? (
+                    <UsageInfo usages={block.usages} createdAt={block.createdAt} />
+                  ) : null}
+                </div>
+              )}
             </article>
           );
         })}
       </div>
       {jumpButtons.mounted ? (
         <div
-          className="glass-pop-in absolute right-4 bottom-[calc(var(--composer-h,160px)+12px)] z-30 flex items-center gap-2"
+          className="glass-pop-in absolute right-4 bottom-[calc(var(--composer-h,160px)+12px)] z-30"
           data-closing={jumpButtons.closing ? '' : undefined}
         >
-          <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
-            <button
-              type="button"
-              className="flex size-full items-center justify-center rounded-full outline-none"
+          <GlassGroup>
+            <Button
+              variant="glass"
+              size="icon"
               aria-label={t('chat.scrollToTop')}
               onClick={() => {
                 followTailRef.current = false;
-                setPinned(false);
                 scrollToHead();
               }}
             >
-              <ArrowUp className="size-4" />
-            </button>
-          </GlassSurface>
-          <GlassSurface radius={999} refraction="interactive" pressable className="size-10">
-            <button
-              type="button"
-              className="flex size-full items-center justify-center rounded-full outline-none"
+              <ArrowUp className="size-5" />
+            </Button>
+            <Button
+              variant="glass"
+              size="icon"
               aria-label={t('chat.scrollToBottom')}
               onClick={() => {
                 followTailRef.current = true;
-                setPinned(true);
                 scrollToTail();
               }}
             >
-              <ArrowDown className="size-4" />
-            </button>
-          </GlassSurface>
+              <ArrowDown className="size-5" />
+            </Button>
+          </GlassGroup>
         </div>
       ) : null}
     </div>
@@ -687,7 +529,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
             rel="noreferrer"
             className="user-page-card flex w-full min-w-0 items-center gap-2.5 rounded-sheet border py-1.5 pr-3.5 pl-2.5 text-foreground shadow-card transition-colors duration-150 [corner-shape:squircle]"
           >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
               <FileText className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
@@ -706,7 +548,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
           {text ? <div className="px-3.5 pt-1 pb-1.5 whitespace-pre-wrap">{text}</div> : null}
         </div>
       ) : text ? (
-        <div className="max-w-[85%] rounded-xl bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
         </div>
       ) : null}

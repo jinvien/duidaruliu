@@ -1,15 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  ConfirmDialog,
-  Field,
-  Input,
-  Menu,
-  MenuItem,
-  Sheet,
-  Textarea,
-  notify,
-} from '@ddrl/ui';
+import { useEffect, useState } from 'react';
+import { Button, ConfirmDialog, Field, Input, Menu, MenuItem, Textarea } from '@ddrl/ui';
 import { Ellipsis, FolderPlus, Plus, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -21,7 +11,8 @@ import {
   normalizeQuickCommands,
   type QuickCommandCategory,
 } from '../../../utils/quickCommand';
-import { ActionRow, EmptyRow, Group, NavRow } from './list';
+import { EditSheet, useSheetDraft } from './editSheet';
+import { ActionRow, EmptyRow, Group, NavRow, PageIntro } from './list';
 
 type CommandDraft = { categoryId: string; id?: string; title: string; content: string };
 type CategoryDraft = { id?: string; name: string };
@@ -89,9 +80,7 @@ const QuickCommandSetting: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <p className="px-1 text-label leading-relaxed text-muted-foreground">
-        {t('quickCommandSetting.description')}
-      </p>
+      <PageIntro>{t('quickCommandSetting.description')}</PageIntro>
       {categories.map((item) => {
         const isDefault = item.id === ARTICLE_CATEGORY_ID;
         return (
@@ -117,7 +106,7 @@ const QuickCommandSetting: React.FC = () => {
                   {t('quickCommandSetting.renameCategory')}
                 </MenuItem>
                 <MenuItem
-                  className="text-destructive"
+                  className="text-danger"
                   disabled={isDefault}
                   onClick={() => setRemovingCategory(item)}
                 >
@@ -180,7 +169,9 @@ const QuickCommandSetting: React.FC = () => {
         onOpenChange={(open) => {
           if (!open) setRemovingCategory(null);
         }}
-        title={`${t('quickCommandSetting.deleteCategory')}「${removingCategory?.name ?? ''}」`}
+        title={t('quickCommandSetting.deleteCategoryConfirm', {
+          name: removingCategory?.name ?? '',
+        })}
         confirmLabel={t('formAction.delete')}
         cancelLabel={t('formAction.cancel')}
         destructive
@@ -200,7 +191,6 @@ const QuickCommandSetting: React.FC = () => {
         destructive
         onConfirm={() => {
           persist(buildDefaultQuickCommands(navigator.language));
-          notify.success(t('quickCommandSetting.restoredNow'));
         }}
       />
     </div>
@@ -221,78 +211,55 @@ function CommandSheet({
   onRemove: (draft: CommandDraft) => void;
 }) {
   const { t } = useTranslation();
-  const held = useRef(draft);
-  if (draft) held.current = draft;
-  const current = held.current ?? { categoryId: '', title: '', content: '' };
-  const [title, setTitle] = useState(current.title);
-  const [content, setContent] = useState(current.content);
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (!open || !draft) return;
-    setTitle(draft.title);
-    setContent(draft.content);
-    setTouched(false);
-  }, [open, draft]);
-  const titleError =
-    touched && !title.trim() ? t('quickCommandSetting.commandTitleRequired') : undefined;
-  const contentError =
-    touched && !content.trim() ? t('quickCommandSetting.commandContentRequired') : undefined;
-  const submit = () => {
-    setTouched(true);
-    if (!title.trim() || !content.trim()) return;
-    onSave({ ...current, title, content });
-  };
+  const { current, values, set, touched, setTouched } = useSheetDraft(open, draft, {
+    categoryId: '',
+    title: '',
+    content: '',
+  });
   return (
-    <Sheet
+    <EditSheet
       open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
       title={t(current.id ? 'quickCommandSetting.editCommand' : 'quickCommandSetting.addCommand')}
-      closeLabel={t('formAction.close')}
-      footer={
-        <>
-          {current.id ? (
-            <Button
-              variant="ghost"
-              className="mr-auto text-destructive"
-              onClick={() => onRemove(current)}
-            >
-              {t('formAction.delete')}
-            </Button>
-          ) : null}
-          <Button variant="prominent" onClick={submit}>
-            {t('formAction.save')}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      onRemove={current.id ? () => onRemove(current) : undefined}
+      onSubmit={() => {
+        setTouched(true);
+        if (!values.title.trim() || !values.content.trim()) return;
+        onSave({ ...current, ...values });
+      }}
     >
-      <form
-        className="space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
+      <Field
+        label={t('quickCommandSetting.titleLabel')}
+        error={
+          touched && !values.title.trim()
+            ? t('quickCommandSetting.commandTitleRequired')
+            : undefined
+        }
       >
-        <Field label={t('quickCommandSetting.titleLabel')} error={titleError}>
-          <Input
-            autoFocus={!current.id}
-            value={title}
-            placeholder={t('quickCommandSetting.commandTitlePlaceholder')}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </Field>
-        <Field label={t('quickCommandSetting.contentLabel')} error={contentError}>
-          <Textarea
-            rows={8}
-            className="min-h-40"
-            value={content}
-            placeholder={t('quickCommandSetting.commandContentPlaceholder')}
-            onChange={(event) => setContent(event.target.value)}
-          />
-        </Field>
-      </form>
-    </Sheet>
+        <Input
+          autoFocus={!current.id}
+          value={values.title}
+          placeholder={t('quickCommandSetting.commandTitlePlaceholder')}
+          onChange={(event) => set('title', event.target.value)}
+        />
+      </Field>
+      <Field
+        label={t('quickCommandSetting.contentLabel')}
+        error={
+          touched && !values.content.trim()
+            ? t('quickCommandSetting.commandContentRequired')
+            : undefined
+        }
+      >
+        <Textarea
+          rows={8}
+          className="min-h-40"
+          value={values.content}
+          placeholder={t('quickCommandSetting.commandContentPlaceholder')}
+          onChange={(event) => set('content', event.target.value)}
+        />
+      </Field>
+    </EditSheet>
   );
 }
 
@@ -308,57 +275,33 @@ function CategorySheet({
   onSave: (draft: CategoryDraft) => void;
 }) {
   const { t } = useTranslation();
-  const held = useRef(draft);
-  if (draft) held.current = draft;
-  const current = held.current ?? { name: '' };
-  const [name, setName] = useState(current.name);
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (!open || !draft) return;
-    setName(draft.name);
-    setTouched(false);
-  }, [open, draft]);
-  const submit = () => {
-    setTouched(true);
-    if (!name.trim()) return;
-    onSave({ ...current, name });
-  };
+  const { current, values, set, touched, setTouched } = useSheetDraft(open, draft, { name: '' });
   return (
-    <Sheet
+    <EditSheet
       open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
       title={t(
         current.id ? 'quickCommandSetting.renameCategory' : 'quickCommandSetting.addCategory'
       )}
-      closeLabel={t('formAction.close')}
-      footer={
-        <Button variant="prominent" onClick={submit}>
-          {t('formAction.save')}
-        </Button>
-      }
+      onClose={onClose}
+      onSubmit={() => {
+        setTouched(true);
+        if (!values.name.trim()) return;
+        onSave({ ...current, ...values });
+      }}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
+      <Field
+        error={
+          touched && !values.name.trim() ? t('quickCommandSetting.categoryNameRequired') : undefined
+        }
       >
-        <Field
-          error={
-            touched && !name.trim() ? t('quickCommandSetting.categoryNameRequired') : undefined
-          }
-        >
-          <Input
-            autoFocus
-            value={name}
-            placeholder={t('quickCommandSetting.categoryNamePlaceholder')}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </Field>
-      </form>
-    </Sheet>
+        <Input
+          autoFocus
+          value={values.name}
+          placeholder={t('quickCommandSetting.categoryNamePlaceholder')}
+          onChange={(event) => set('name', event.target.value)}
+        />
+      </Field>
+    </EditSheet>
   );
 }
 

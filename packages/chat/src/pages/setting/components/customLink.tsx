@@ -1,25 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Field, Input, Sheet } from '@ddrl/ui';
+import { useEffect, useState } from 'react';
+import { Field, Input } from '@ddrl/ui';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { storageGet, storageSet } from '../../../host';
+import { parseLinks, type LinkItem } from '../../../utils/links';
+import { parseHttpUrl } from '../../../utils/url';
+import { EditSheet, useSheetDraft } from './editSheet';
 import { ActionRow, EmptyRow, Group, NavRow } from './list';
 
-type LinkItem = { title: string; url: string };
 type LinkDraft = LinkItem & { index?: number };
-
-const URL_PATTERN = /^https?:\/\/.+/i;
 
 const CustomLink: React.FC = () => {
   const { t } = useTranslation();
   const [links, setLinks] = useState<LinkItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState<LinkDraft | null>(null);
 
   useEffect(() => {
     void (async () => {
       const { customLinks } = await storageGet('sync', 'customLinks');
-      setLinks(Array.isArray(customLinks) ? customLinks : []);
+      setLinks(parseLinks(customLinks));
+      setLoaded(true);
     })();
   }, []);
 
@@ -31,7 +33,7 @@ const CustomLink: React.FC = () => {
   return (
     <div className="space-y-5">
       <Group note={t('customLinkSetting.usedForQuickOpen')}>
-        {links.length === 0 ? <EmptyRow>{t('customLinkSetting.empty')}</EmptyRow> : null}
+        {loaded && links.length === 0 ? <EmptyRow>{t('customLinkSetting.empty')}</EmptyRow> : null}
         {links.map((link, index) => (
           <NavRow
             key={`${index}:${link.url}`}
@@ -83,84 +85,51 @@ function LinkSheet({
   onRemove: (draft: LinkDraft) => void;
 }) {
   const { t } = useTranslation();
-  const held = useRef(draft);
-  if (draft) held.current = draft;
-  const current = held.current ?? { title: '', url: '' };
-  const [title, setTitle] = useState(current.title);
-  const [url, setUrl] = useState(current.url);
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (!open || !draft) return;
-    setTitle(draft.title);
-    setUrl(draft.url);
-    setTouched(false);
-  }, [open, draft]);
-  const titleError = touched && !title.trim() ? t('customLinkSetting.inputTitle') : undefined;
+  const { current, values, set, touched, setTouched } = useSheetDraft(open, draft, {
+    title: '',
+    url: '',
+  });
+  const titleError =
+    touched && !values.title.trim() ? t('customLinkSetting.inputTitle') : undefined;
   const urlError = !touched
     ? undefined
-    : !url.trim()
+    : !values.url.trim()
       ? t('customLinkSetting.inputWebSite')
-      : URL_PATTERN.test(url.trim())
+      : parseHttpUrl(values.url)
         ? undefined
-        : t('customLinkSetting.inputWebSitePlaceholder');
-  const submit = () => {
-    setTouched(true);
-    if (!title.trim() || !URL_PATTERN.test(url.trim())) return;
-    onSave({ ...current, title, url });
-  };
+        : t('customLinkSetting.urlInvalid');
   const isEdit = current.index != null;
   return (
-    <Sheet
+    <EditSheet
       open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
       title={t(isEdit ? 'customLinkSetting.editLink' : 'customLinkSetting.addLink')}
-      closeLabel={t('formAction.close')}
-      footer={
-        <>
-          {isEdit ? (
-            <Button
-              variant="ghost"
-              className="mr-auto text-destructive"
-              onClick={() => onRemove(current)}
-            >
-              {t('formAction.delete')}
-            </Button>
-          ) : null}
-          <Button variant="prominent" onClick={submit}>
-            {t('formAction.save')}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      onRemove={isEdit ? () => onRemove(current) : undefined}
+      onSubmit={() => {
+        setTouched(true);
+        if (!values.title.trim() || !parseHttpUrl(values.url)) return;
+        onSave({ ...current, ...values });
+      }}
     >
-      <form
-        className="space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-      >
-        <Field label={t('customLinkSetting.titleLabel')} error={titleError}>
-          <Input
-            autoFocus={!isEdit}
-            value={title}
-            placeholder={t('customLinkSetting.inputTitlePlaceholder')}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </Field>
-        <Field label={t('customLinkSetting.linkAddress')} error={urlError}>
-          <Input
-            type="url"
-            value={url}
-            placeholder="https://"
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => setUrl(event.target.value)}
-          />
-        </Field>
-      </form>
-    </Sheet>
+      <Field label={t('customLinkSetting.titleLabel')} error={titleError}>
+        <Input
+          autoFocus={!isEdit}
+          value={values.title}
+          placeholder={t('customLinkSetting.inputTitlePlaceholder')}
+          onChange={(event) => set('title', event.target.value)}
+        />
+      </Field>
+      <Field label={t('customLinkSetting.linkAddress')} error={urlError}>
+        <Input
+          type="url"
+          value={values.url}
+          placeholder="https://"
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(event) => set('url', event.target.value)}
+        />
+      </Field>
+    </EditSheet>
   );
 }
 

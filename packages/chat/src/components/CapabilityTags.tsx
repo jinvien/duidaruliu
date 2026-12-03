@@ -1,4 +1,3 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** 能力标记。false 不渲染；pending/unknown 用更淡的字色表示尚未确认。 */
@@ -13,7 +12,7 @@ const LABEL_KEYS: Record<CapabilityKind, string> = {
 };
 
 /** 视觉 / 工具 / 思考 / 联网的纯文字。不用图标，避免在下拉里悬停提示被挡住。 */
-function CapabilityIcons({
+function CapabilityTags({
   marks,
 }: {
   marks: Partial<Record<CapabilityKind, CapabilityMarkState>>;
@@ -37,4 +36,4 @@ function CapabilityIcons({
   );
 }
 
-export default CapabilityIcons;
+export default CapabilityTags;

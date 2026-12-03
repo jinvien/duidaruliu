@@ -10,7 +10,6 @@ import {
 import {
   Button,
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandItem,
   CommandList,
@@ -18,13 +17,17 @@ import {
   GlassSurface,
   Menu,
   MenuItem,
+  MenuLabel,
   notify,
   usePresence,
+  usePresentValue,
 } from '@ddrl/ui';
-import { ArrowUp, FileText, ImagePlus, Plus, Square, X } from 'lucide-react';
+import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { agentIsStreaming, getAgentActivity, subscribeAgentActivity } from '../../../agent/runtime';
+import { decideToolApproval, getPendingToolApproval } from '../../../mcp/approval';
+import { saveToolApprovalMode } from '../../../store/mcpSlice';
 import { useAppSelector, useAppDispatch } from '../../../hooks/useStore';
 import { composerCanSend, composerEnterAction, composerStopVisible } from '../composer';
 import store from '../../../store';
@@ -58,14 +61,73 @@ import {
   toSuggestionOptions,
 } from '../../../utils/quickCommand';
 
+import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
 import ModelPicker from './ModelPicker';
 import ModelStatusCard from './ModelStatusCard';
 import ToolApprovalCard from './ToolApproval';
 import PageRefCard, { PageStatusCard, type PageChip } from './PageRefCard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
+import type { ToolApprovalMode } from '../../../mcp/approval';
 
 type PendingImage = ChatImage & { id: string };
+
+/** 工具调用前是否询问。只在工具开着时出现，切到始终允许会顺手放行正在等待的那一次。 */
+const ApprovalModeMenu: React.FC = () => {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const mode = useAppSelector((state) => state.mcp.approvalMode);
+  const choose = (next: ToolApprovalMode) => {
+    dispatch(saveToolApprovalMode(next));
+    if (next === 'allow' && getPendingToolApproval()) decideToolApproval('once');
+  };
+  const options: { value: ToolApprovalMode; icon: React.ReactNode; label: string; hint: string }[] =
+    [
+      {
+        value: 'ask',
+        icon: <Hand className="size-4" />,
+        label: t('chat.approval.ask'),
+        hint: t('chat.approval.askHint'),
+      },
+      {
+        value: 'allow',
+        icon: <Zap className="size-4" />,
+        label: t('chat.approval.allow'),
+        hint: t('chat.approval.allowHint'),
+      },
+    ];
+  const current = options.find((option) => option.value === mode) ?? options[0];
+  return (
+    <Menu
+      side="top"
+      trigger={
+        <Button
+          variant="glass"
+          size="icon-sm"
+          aria-label={`${t('chat.approval.title')}: ${current.label}`}
+          className="text-muted-foreground"
+        >
+          {current.icon}
+        </Button>
+      }
+    >
+      <MenuLabel>{t('chat.approval.title')}</MenuLabel>
+      {options.map((option) => (
+        <MenuItem
+          key={option.value}
+          checked={option.value === mode}
+          onClick={() => choose(option.value)}
+        >
+          {option.icon}
+          <span className="min-w-0">
+            <span className="block">{option.label}</span>
+            <span className="block text-xs text-muted-foreground">{option.hint}</span>
+          </span>
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+};
 
 const ChatSender: React.FC = () => {
   const { t } = useTranslation();
@@ -77,6 +139,7 @@ const ChatSender: React.FC = () => {
   const selectedKey = useAppSelector(selectSelectedModelKey);
   const { responseStatus } = useAppSelector((state) => state.chat);
   const quickCategories = useAppSelector((state) => state.quickCommand.categories);
+  const toolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
   const quickOptions = useMemo(() => toSuggestionOptions(quickCategories), [quickCategories]);
 
   const page = useAppSelector((state) => state.page);
@@ -107,6 +170,7 @@ const ChatSender: React.FC = () => {
     if (!visionEnabled) setPendingImages([]);
   }, [visionEnabled]);
 
+  const pageCard = usePresentValue(page.ref);
   const pageImagesActive = page.imageStatus !== 'off';
   useEffect(() => {
     if (!visionEnabled && pageImagesActive) disablePageImages(dispatch);
@@ -240,7 +304,7 @@ const ChatSender: React.FC = () => {
   const canSend =
     composerCanSend(responseStatus, agentIsStreaming(), userContent.length > 0, backendReady) &&
     !pageImagesLoading;
-  const slashPanel = usePresence(slashOpen && slashItems.length > 0, 160);
+  const slashPanel = usePresence(slashOpen && slashItems.length > 0);
   const lastSlashItems = useRef(slashItems);
   if (slashItems.length) lastSlashItems.current = slashItems;
   const shownSlashItems = slashItems.length ? slashItems : lastSlashItems.current;
@@ -253,9 +317,10 @@ const ChatSender: React.FC = () => {
       {pageErrorText ? (
         <PageStatusCard state="error" text={pageErrorText} onClose={() => discardPage(dispatch)} />
       ) : null}
-      {page.ref ? (
+      {pageCard.mounted && pageCard.value ? (
         <PageRefCard
-          page={page.ref}
+          page={pageCard.value}
+          closing={pageCard.closing}
           chips={pageChips}
           contextLimit={contextLimit}
           disabled={
@@ -272,18 +337,13 @@ const ChatSender: React.FC = () => {
       {visionEnabled && pendingImages.length > 0 ? (
         <div className="flex gap-2">
           {pendingImages.map((image) => (
-            <div key={image.id} className="relative size-14 overflow-hidden rounded-lg">
+            <div key={image.id} className="relative size-14 overflow-hidden rounded-control">
               <img src={image.dataUrl} alt="" className="size-full object-cover" />
-              <button
-                type="button"
-                className="absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75"
-                aria-label={t('chat.removeImage')}
+              <ThumbRemoveButton
                 onClick={() =>
                   setPendingImages((current) => current.filter((item) => item.id !== image.id))
                 }
-              >
-                <X className="size-3" />
-              </button>
+              />
             </div>
           ))}
         </div>
@@ -320,7 +380,6 @@ const ChatSender: React.FC = () => {
               >
                 <Command shouldFilter={false} label={t('quickCommandSetting.title')}>
                   <CommandList>
-                    <CommandEmpty>{t('quickCommandSetting.emptyCategory')}</CommandEmpty>
                     {quickCategories.map((category) => {
                       const commands = shownSlashItems.filter(
                         (item) => item.category === category.name
@@ -461,12 +520,13 @@ const ChatSender: React.FC = () => {
                 </Menu>
               ) : null}
               <ModelPicker />
+              {toolsEnabled ? <ApprovalModeMenu /> : null}
               <div className="ml-auto">
                 {stopVisible ? (
                   <Button
                     variant="secondary"
                     size="icon"
-                    aria-label={t('chat.waitingForEnd')}
+                    aria-label={t('chat.stop')}
                     onClick={() => abortControl()}
                   >
                     <Square className="size-4 fill-current" />

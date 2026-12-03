@@ -41,7 +41,10 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
     const retryLabel =
       readiness.kind === 'noModels' ? t('chat.setup.refreshModels') : t('chat.serviceRetry');
     return (
-      <div className="flex items-center gap-2 text-sm" role="status">
+      <div
+        className="glass-pop-in [--pop-origin:bottom_center] flex items-center gap-2 text-sm"
+        role="status"
+      >
         <span className="min-w-0 flex-1 text-muted-foreground">{stripText}</span>
         {canRetry ? (
           <Button size="sm" variant="secondary" disabled={retrying} onClick={retryService}>
@@ -84,8 +87,8 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
 
   const body = (
     <>
-      <Icon className={`size-8 ${isNoModels ? 'text-muted-foreground' : 'text-destructive'}`} />
-      <div className="text-lg font-semibold">{title}</div>
+      <Icon className={`size-8 ${isNoModels ? 'text-muted-foreground' : 'text-danger'}`} />
+      <div className="text-title font-semibold">{title}</div>
       {detail ? <div className="text-xs text-muted-foreground">{detail}</div> : null}
       <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
       <div className="flex flex-wrap justify-center gap-2">
@@ -117,7 +120,7 @@ const ModelStatusCard: React.FC<ModelStatusCardProps> = ({ readiness, variant })
   }
 
   return (
-    <Card className="p-3" role="status">
+    <Card className="glass-pop-in [--pop-origin:bottom_center] p-3" role="status">
       <div className="flex flex-col items-start gap-2">{body}</div>
     </Card>
   );

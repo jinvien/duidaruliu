@@ -1,11 +1,7 @@
 name: deploy website to Pages
 
+# 发布流水线已关闭：不再随 main 自动部署。需要时再恢复 push 触发。
 on:
-  push:
-    branches: ['main']
-    # 添加路径过滤，仅当 apps/web 目录下的文件发生变化时触发
-    paths:
-      - 'apps/web/**'
   workflow_dispatch:
 
 permissions:

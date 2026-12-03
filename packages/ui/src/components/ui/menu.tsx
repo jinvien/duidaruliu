@@ -54,7 +54,7 @@ function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        'flex cursor-default items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-fill-hover',
+        'flex cursor-default items-center gap-2 rounded-control px-3 py-2 text-sm outline-none transition-colors duration-150 data-[disabled]:opacity-40 data-[highlighted]:bg-fill-hover',
         className
       )}
       {...props}

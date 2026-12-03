@@ -107,6 +107,7 @@ async function main() {
   } = await import('../src/models/selection.ts');
   const { selectContextLimit } = await import('../src/page/contextLimit.ts');
   const runtime = await import('../src/agent/runtime.ts');
+  const approval = await import('../src/mcp/approval.ts');
 
   store.dispatch(setOllamaUrl('http://127.0.0.1:11434'));
   store.dispatch(setOllamaModelParams({ model: 'qwen2.5' }));
@@ -259,8 +260,8 @@ async function main() {
   ];
   const before = calls.length;
   const toolTurn = runtime.startAssistantTurn();
-  await waitFor(() => runtime.getPendingToolApproval()?.id === 'echo');
-  runtime.decideToolApproval('session');
+  await waitFor(() => approval.getPendingToolApproval()?.id === 'echo');
+  approval.decideToolApproval('session');
   await withTimeout(toolTurn);
   const loop = calls.slice(before);
   equal(loop.length, 2, 'tool loop makes two requests');

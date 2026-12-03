@@ -15,21 +15,13 @@ import { useTranslation } from 'react-i18next';
 
 import { APPROX_IMAGE_TOKENS, listPageImageUrls } from '../../../page/images';
 import { estimateTokens } from '../../../page/tokens';
+import { hostnameOf } from '../../../utils/url';
+import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
 
 import type { PageImageStatus } from '../../../store/pageSlice';
 import type { PageRef } from '../../../page/types';
 
 export type PageChip = { key: string; label: string; text: string };
-
-export function hostnameOf(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
-}
-
-/** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
 
 /** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
 export const PageStatusCard: FC<{
@@ -39,15 +31,11 @@ export const PageStatusCard: FC<{
 }> = ({ state, text, onClose }) => {
   const { t } = useTranslation();
   return (
-    <Card
-      variant="raised"
-      className="p-3 transition-[opacity,translate] duration-220 ease-out starting:translate-y-1 starting:opacity-0"
-      role="status"
-    >
+    <Card variant="raised" className="glass-pop-in [--pop-origin:bottom_center] p-3" role="status">
       <div className="flex items-center gap-2.5">
         <span
-          className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
-            state === 'error' ? 'bg-warning-soft text-warning' : 'bg-fill text-muted-foreground'
+          className={`flex size-8 shrink-0 items-center justify-center rounded-control ${
+            state === 'error' ? 'bg-danger-soft text-danger' : 'bg-fill text-muted-foreground'
           }`}
         >
           {state === 'error' ? (
@@ -87,6 +75,8 @@ type Props = {
   onChip: (text: string) => void;
   onToggleImages: () => void;
   onRemoveImage: (url: string) => void;
+  /** 退场动画进行中。 */
+  closing?: boolean;
 };
 
 const PageRefCard: FC<Props> = ({
@@ -100,6 +90,7 @@ const PageRefCard: FC<Props> = ({
   onChip,
   onToggleImages,
   onRemoveImage,
+  closing,
 }) => {
   const { t } = useTranslation();
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -130,9 +121,13 @@ const PageRefCard: FC<Props> = ({
       : t('chat.page.imagesOff');
 
   return (
-    <Card variant="raised" className="p-3">
+    <Card
+      variant="raised"
+      className="glass-pop-in [--pop-origin:bottom_center] p-3"
+      data-closing={closing ? '' : undefined}
+    >
       <div className="flex items-start gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-fill text-muted-foreground">
           <FileText className="size-4" />
         </span>
         <button
@@ -209,7 +204,7 @@ const PageRefCard: FC<Props> = ({
           {images.map((image, index) => (
             <div
               key={image.url}
-              className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-fill"
+              className="relative size-11 shrink-0 overflow-hidden rounded-control bg-fill"
             >
               {image.dataUrl ? (
                 <img
@@ -225,14 +220,7 @@ const PageRefCard: FC<Props> = ({
                   <Link2 className="size-4" />
                 </span>
               )}
-              <button
-                type="button"
-                className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75"
-                aria-label={t('chat.removeImage')}
-                onClick={() => onRemoveImage(image.url)}
-              >
-                <X className="size-2.5" />
-              </button>
+              <ThumbRemoveButton onClick={() => onRemoveImage(image.url)} />
             </div>
           ))}
         </div>
@@ -245,15 +233,9 @@ const PageRefCard: FC<Props> = ({
       {chips.length ? (
         <div className="mt-2 flex flex-wrap gap-2">
           {chips.map((chip) => (
-            <Button
-              key={chip.key}
-              size="sm"
-              variant="secondary"
-              disabled={disabled}
-              onClick={() => onChip(chip.text)}
-            >
+            <Chip key={chip.key} disabled={disabled} onClick={() => onChip(chip.text)}>
               {chip.label}
-            </Button>
+            </Chip>
           ))}
         </div>
       ) : null}
@@ -273,7 +255,9 @@ const PageRefCard: FC<Props> = ({
               img: ({ src, alt }) => {
                 const dataUrl = typeof src === 'string' ? imageByUrl.get(src) : undefined;
                 if (dataUrl)
-                  return <img src={dataUrl} alt={alt ?? ''} className="my-2 max-h-80 rounded-lg" />;
+                  return (
+                    <img src={dataUrl} alt={alt ?? ''} className="my-2 max-h-80 rounded-control" />
+                  );
                 return <span>{alt ? `[${alt}]` : ''}</span>;
               },
               a: ({ href, children }) => (

@@ -26,7 +26,7 @@ export type GlassRefraction = 'rest' | 'interactive' | 'always';
 
 type Props = HTMLAttributes<HTMLDivElement> & {
   variant?: GlassVariant;
-  radius?: number;
+  radius: number;
   refraction?: GlassRefraction;
   /** Padding used to derive the concentric inner radius: outer − pad. */
   pad?: number;
@@ -66,7 +66,7 @@ function appearanceSnapshot() {
 
 export function GlassSurface({
   variant: ownVariant = 'regular',
-  radius = 22,
+  radius,
   refraction: ownRefraction = 'interactive',
   pad = 0,
   tint,

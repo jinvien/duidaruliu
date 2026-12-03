@@ -8,6 +8,7 @@ import {
   ConfirmDialog,
   Field,
   Input,
+  InputBox,
   Select,
   Sheet,
   SwitchRow,
@@ -40,7 +41,7 @@ import {
   saveCustomService,
   setActiveCustomModel,
 } from '../../../store/customModelSlice';
-import { ActionRow, EmptyRow, Group } from './list';
+import { ActionRow, EmptyRow, Group, PageIntro } from './list';
 
 const PROTOCOL_LABEL: Record<CustomProtocol, string> = {
   chat_completions: 'Chat Completions',
@@ -83,7 +84,7 @@ function TagsField({
     setDraft('');
   };
   return (
-    <div className="rounded-lg border bg-background px-3 py-2" onFocus={onFocus}>
+    <InputBox onFocus={onFocus}>
       <div className="flex flex-wrap gap-1">
         {value.map((item) => (
           <Chip
@@ -125,7 +126,7 @@ function TagsField({
             ))}
         </div>
       ) : null}
-    </div>
+    </InputBox>
   );
 }
 
@@ -216,7 +217,6 @@ const ServiceDialog: React.FC<{
           draftToCustomService({ ...current, ...values, models: cleanModelNames(values.models) })
         )
       );
-      notify.success(t('customModel.saved'));
       onClose();
     } finally {
       setSaving(false);
@@ -237,7 +237,7 @@ const ServiceDialog: React.FC<{
           {isEdit ? (
             <Button
               variant="ghost"
-              className="mr-auto text-destructive"
+              className="mr-auto text-danger"
               onClick={() => {
                 onRemove(draftToCustomService(current));
                 onClose();
@@ -318,7 +318,7 @@ const ServiceDialog: React.FC<{
         ) : null}
         <Card className="overflow-hidden px-3">
           <Collapsible
-            triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
+            variant="inset"
             title={
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="shrink-0">{t('customModel.advanced')}</span>
@@ -370,11 +370,9 @@ const ServiceDialog: React.FC<{
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {CONTEXT_CHIPS.map((value) => (
-                    <Button
+                    <Chip
                       key={value}
-                      type="button"
-                      size="sm"
-                      variant="ghost"
+                      aria-pressed={contextWindows.includes(value * TOKEN_K)}
                       onClick={() => {
                         const tokens = value * TOKEN_K;
                         const picked = cleanContextWindows(form.getValues('contextWindows'));
@@ -387,7 +385,7 @@ const ServiceDialog: React.FC<{
                       }}
                     >
                       {value}K
-                    </Button>
+                    </Chip>
                   ))}
                 </div>
               </Field>
@@ -404,15 +402,13 @@ const ServiceDialog: React.FC<{
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {OUTPUT_CHIPS.map((value) => (
-                    <Button
+                    <Chip
                       key={value}
-                      type="button"
-                      size="sm"
-                      variant="ghost"
+                      aria-pressed={maxOutputTokens === value * TOKEN_K}
                       onClick={() => form.setValue('maxOutputTokens', value * TOKEN_K)}
                     >
                       {value}K
-                    </Button>
+                    </Chip>
                   ))}
                 </div>
               </Field>
@@ -433,10 +429,8 @@ const CustomModelSetting: React.FC = () => {
   const [removing, setRemoving] = useState<CustomService | null>(null);
 
   return (
-    <section className="space-y-4">
-      <p className="px-1 text-label leading-relaxed text-muted-foreground">
-        {t('customModel.description')}
-      </p>
+    <section className="space-y-5">
+      <PageIntro>{t('customModel.description')}</PageIntro>
       {services.map((service) => {
         const summary = [
           PROTOCOL_LABEL[effectiveProtocol(service)],
@@ -463,7 +457,7 @@ const CustomModelSetting: React.FC = () => {
                     key={model.id}
                     selected={active}
                     icon={active ? <Check className="size-3.5" /> : undefined}
-                    className={active ? '' : 'bg-background shadow-[0_0_0_0.5px_var(--border)]'}
+                    className={active ? '' : 'bg-background shadow-card'}
                     onClick={() => void dispatch(setActiveCustomModel(model.id))}
                   >
                     {model.model}
@@ -509,7 +503,6 @@ const CustomModelSetting: React.FC = () => {
         onConfirm={() => {
           if (!removing) return;
           void dispatch(removeCustomService(removing.id));
-          notify.success(t('customModel.deleted'));
           setRemoving(null);
         }}
       />

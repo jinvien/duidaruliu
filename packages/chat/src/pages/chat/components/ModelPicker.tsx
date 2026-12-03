@@ -3,10 +3,10 @@ import { Button, Popover, Segmented, SwitchRow, Tooltip } from '@ddrl/ui';
 import { Brain, Check, ChevronDown, Globe, TriangleAlert, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import CapabilityIcons, {
+import CapabilityTags, {
   type CapabilityKind,
   type CapabilityMarkState,
-} from '../../../components/CapabilityIcons';
+} from '../../../components/CapabilityTags';
 import { storageSet } from '../../../host';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
 import {
@@ -15,7 +15,7 @@ import {
   setCustomModelThinking,
   setCustomModelWebSearch,
 } from '../../../store/customModelSlice';
-import { setMcpToolsEnabled } from '../../../store/mcpSlice';
+import { saveMcpToolsEnabled } from '../../../store/mcpSlice';
 import {
   customModelIdFromKey,
   customModelKey,
@@ -151,7 +151,9 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         {groups.map((group, index) => (
           <React.Fragment key={group.label ?? index}>
             {group.label ? (
-              <div className="px-2.5 pt-1.5 pb-1 text-xs text-muted-foreground">{group.label}</div>
+              <div className="px-3 pt-1.5 pb-1 text-xs font-semibold text-muted-foreground">
+                {group.label}
+              </div>
             ) : null}
             {group.entries.map((entry) => {
               const selected = entry.key === selectedKey;
@@ -172,11 +174,11 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-fill-hover focus-visible:bg-fill-hover"
+                  className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-fill-hover focus-visible:bg-fill-hover"
                   onClick={() => choose(entry.key)}
                 >
                   <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                  <CapabilityIcons marks={marks} />
+                  <CapabilityTags marks={marks} />
                   {unsupported ? (
                     <Tooltip content={t('chat.toolsGate.modelUnsupportedShort')}>
                       <TriangleAlert className="size-3.5 shrink-0 text-muted-foreground" />
@@ -222,10 +224,7 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           checked={mcpToolsEnabled}
           disabled={toolsDisabled}
           hint={toolsHint}
-          onCheckedChange={(checked) => {
-            dispatch(setMcpToolsEnabled(checked));
-            void storageSet('local', { mcpToolsEnabled: checked });
-          }}
+          onCheckedChange={(checked) => dispatch(saveMcpToolsEnabled(checked))}
         />
         {activeCustom ? (
           <div className="flex items-center justify-between gap-2 px-1 py-1.5">
@@ -301,10 +300,9 @@ const ModelPicker: React.FC = () => {
       }
       aria-haspopup="listbox"
       className="max-w-44"
-      onMouseDown={(event) => event.stopPropagation()}
     >
       <span
-        className={`size-1.5 rounded-full ${backendReady ? 'bg-success' : 'bg-foreground/30'}`}
+        className={`size-1.5 rounded-full ${backendReady ? 'bg-success' : 'bg-muted-foreground'}`}
       />
       <span className="truncate">{triggerText}</span>
       {thinkingOn ? <Brain className="size-3.5 shrink-0 text-muted-foreground" /> : null}

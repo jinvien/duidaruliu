@@ -13,7 +13,7 @@ import {
   type AppState,
 } from '../store/appSlice';
 import { initializeQuickCommands, setQuickCommands } from '../store/quickCommandSlice';
-import { initializeOllama, setOllamaModelParams, setOllamaUrl } from '../store/ollamaSlice';
+import { initializeOllama, setOllamaModelParams } from '../store/ollamaSlice';
 import {
   ACTIVE_CUSTOM_MODEL_STORAGE_KEY,
   CONTEXT_CHOICE_STORAGE_KEY,
@@ -24,7 +24,12 @@ import {
 } from '../store/customModelSlice';
 import { selectCombinedModels, selectSelectedModelKey } from '../models/selection';
 import type { OllamaModelParams } from '../hooks/useOllama';
-import { initializeMcp, setMcpServers, setMcpToolsEnabled } from '../store/mcpSlice';
+import {
+  initializeMcp,
+  setMcpServers,
+  setMcpToolsEnabled,
+  setToolApprovalMode,
+} from '../store/mcpSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useStore';
 import { refreshAgentTools } from '../agent/runtime';
 import { readMcpLocalChange } from '../mcp/page';
@@ -32,8 +37,8 @@ import { closeMcpSessions, syncMcpSessions } from '../mcp/session';
 import { getChatHost, type SettingTab } from '../host';
 import { loadStoredLanguage } from '../i18n';
 import { seedStorageDefaults } from '../storage/seed';
-import { ChatLayoutProvider, useMinWidth } from './layout';
-import { OPEN_SETTINGS_EVENT, SHELL_MODE_EVENT } from './types';
+import { ChatLayoutProvider, useSplitSettings } from './layout';
+import { OPEN_SETTINGS_EVENT } from './types';
 import { isShellView, shellViewFromLocation, type ShellView } from './nav';
 
 import '@ddrl/ui/globals.css';
@@ -62,69 +67,16 @@ export function useShellNav() {
 }
 
 const SidePanelMain: React.FC = () => {
-  const dispatch = useAppDispatch();
   const { view, back } = useShellNav();
-  const wide = useMinWidth(800);
-  const splitSettings = (getChatHost().layout ?? 'compact') === 'desktop' && wide;
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleThemeChange = (event: MediaQueryListEvent) => {
-      if (store.getState().app.theme === 'system') dispatch(syncSystemTheme(event.matches));
-    };
-    mediaQuery.addEventListener('change', handleThemeChange);
-
-    const unsubscribe = getChatHost().storage.subscribe((changes, area) => {
-      if (area === 'local') {
-        const services = changes[CUSTOM_SERVICES_STORAGE_KEY];
-        const active = changes[ACTIVE_CUSTOM_MODEL_STORAGE_KEY];
-        const toggles = changes[MODEL_TOGGLES_STORAGE_KEY];
-        const contextChoice = changes[CONTEXT_CHOICE_STORAGE_KEY];
-        if (services || active || toggles || contextChoice) {
-          dispatch(
-            hydrateCustomModels({
-              services: services?.newValue,
-              activeId: active?.newValue,
-              modelToggles: toggles?.newValue,
-              hasServices: Boolean(services),
-              hasActive: Boolean(active),
-              hasToggles: Boolean(toggles),
-              contextChoice: contextChoice?.newValue,
-              hasContextChoice: Boolean(contextChoice),
-            })
-          );
-        }
-        return;
-      }
-      if (area !== 'sync') return;
-      if (changes.appSettings?.newValue) {
-        dispatch(updateAppSettings(changes.appSettings.newValue as AppState));
-      }
-      if (changes.ollamaModelParams?.newValue) {
-        dispatch(setOllamaModelParams(changes.ollamaModelParams.newValue as OllamaModelParams));
-      }
-      const settings = changes.ollamaSettings?.newValue as { url?: string } | undefined;
-      if (settings?.url) {
-        dispatch(setOllamaUrl(settings.url));
-        dispatch(initializeOllama());
-      }
-    });
-
-    return () => {
-      mediaQuery.removeEventListener('change', handleThemeChange);
-      unsubscribe();
-    };
-  }, [dispatch]);
+  const splitSettings = useSplitSettings();
 
   const page =
     view.name === 'iframe' ? (
       <Iframe url={view.url} onBack={back} />
     ) : view.name === 'settings' || view.name === 'detail' ? (
       <Setting />
-    ) : view.name === 'chat' ? (
-      <Chat />
     ) : (
-      <div>404</div>
+      <Chat />
     );
   return (
     <div key={pageKey(view, splitSettings)} className="nav-page">
@@ -179,11 +131,9 @@ const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
     };
     window.addEventListener('popstate', onPop);
     window.addEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
-    window.addEventListener(SHELL_MODE_EVENT, onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
-      window.removeEventListener(SHELL_MODE_EVENT, onPop);
     };
   }, []);
 
@@ -224,22 +174,58 @@ const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
     };
   }, [dispatch, ownsRuntime, onRuntimeStop]);
 
+  // 其它页面（设置页、另一个侧栏）改了存储，这里跟着更新。所有键都在这一个订阅里分发。
   useEffect(() => {
-    return getChatHost().storage.subscribe((changes, area) => {
-      if (area === 'sync' && changes.quickCommands) {
-        dispatch(setQuickCommands(changes.quickCommands.newValue));
-      }
-    });
-  }, [dispatch]);
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleThemeChange = (event: MediaQueryListEvent) => {
+      if (store.getState().app.theme === 'system') dispatch(syncSystemTheme(event.matches));
+    };
+    mediaQuery.addEventListener('change', handleThemeChange);
 
-  useEffect(() => {
-    if (!ownsRuntime) return;
-    return getChatHost().storage.subscribe((changes, area) => {
-      const next = readMcpLocalChange(area, changes);
-      if (!next) return;
-      if (next.servers) dispatch(setMcpServers(next.servers));
-      if (next.toolsEnabled !== undefined) dispatch(setMcpToolsEnabled(next.toolsEnabled));
+    const unsubscribe = getChatHost().storage.subscribe((changes, area) => {
+      if (area === 'local') {
+        const services = changes[CUSTOM_SERVICES_STORAGE_KEY];
+        const active = changes[ACTIVE_CUSTOM_MODEL_STORAGE_KEY];
+        const toggles = changes[MODEL_TOGGLES_STORAGE_KEY];
+        const contextChoice = changes[CONTEXT_CHOICE_STORAGE_KEY];
+        if (services || active || toggles || contextChoice) {
+          dispatch(
+            hydrateCustomModels({
+              services: services?.newValue,
+              activeId: active?.newValue,
+              modelToggles: toggles?.newValue,
+              hasServices: Boolean(services),
+              hasActive: Boolean(active),
+              hasToggles: Boolean(toggles),
+              contextChoice: contextChoice?.newValue,
+              hasContextChoice: Boolean(contextChoice),
+            })
+          );
+        }
+        // 设置页那份文档不持有 MCP 连接，不跟着改。
+        const mcp = ownsRuntime ? readMcpLocalChange(area, changes) : null;
+        if (mcp?.servers) dispatch(setMcpServers(mcp.servers));
+        if (mcp?.toolsEnabled !== undefined) dispatch(setMcpToolsEnabled(mcp.toolsEnabled));
+        if (mcp?.approvalMode) dispatch(setToolApprovalMode(mcp.approvalMode));
+        return;
+      }
+      if (area !== 'sync') return;
+      if (changes.appSettings?.newValue) {
+        dispatch(updateAppSettings(changes.appSettings.newValue as AppState));
+      }
+      if (changes.ollamaModelParams?.newValue) {
+        dispatch(setOllamaModelParams(changes.ollamaModelParams.newValue as OllamaModelParams));
+      }
+      if ((changes.ollamaSettings?.newValue as { url?: string } | undefined)?.url) {
+        dispatch(initializeOllama());
+      }
+      if (changes.quickCommands) dispatch(setQuickCommands(changes.quickCommands.newValue));
     });
+
+    return () => {
+      mediaQuery.removeEventListener('change', handleThemeChange);
+      unsubscribe();
+    };
   }, [dispatch, ownsRuntime]);
 
   useEffect(() => {

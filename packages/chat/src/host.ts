@@ -19,8 +19,6 @@ export type HostCommand = { type: string; text?: string };
 
 export type PageRequest = { tabId: number };
 
-export type McpRuntimeListener = (runtime: unknown[]) => void;
-
 export type ChatLayout = 'compact' | 'desktop';
 
 export type SettingTab = 'ollamaSetting' | 'customModel' | 'mcp' | 'quickCommand' | 'customLink';

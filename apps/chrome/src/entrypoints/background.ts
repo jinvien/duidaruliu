@@ -1,16 +1,10 @@
 import { defineBackground } from 'wxt/sandbox';
 import { browser } from 'wxt/browser';
-import { SELECTION_COMMANDS, SYNC_VALUE_CHANGED } from '@ddrl/chat/constants';
+import { SELECTION_COMMANDS } from '@ddrl/chat/constants';
 import { seedStorageDefaults } from '@ddrl/chat/storage';
 
 import { chromeStorage } from '@/platform/chromeStorage';
 import { postPageRequest } from '@/platform/pageRequest';
-
-export type StorageChangeMessage = {
-  type: string;
-  key: string;
-  payload: any;
-};
 
 export default defineBackground(() => {
   // 监听 icon 点击事件，展开侧边栏
@@ -56,52 +50,13 @@ export default defineBackground(() => {
     // 等待一小段时间确保 sidepanel 已打开
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    switch (info.menuItemId) {
-      case SELECTION_COMMANDS.TRANSLATE_SELECTED:
-        if (info.selectionText) {
-          await chrome.runtime.sendMessage({
-            type: SELECTION_COMMANDS.TRANSLATE_SELECTED,
-            text: info.selectionText,
-          });
-        }
-        break;
-
-      case SELECTION_COMMANDS.RECORD_SELECTED:
-        await chrome.runtime.sendMessage({
-          type: SELECTION_COMMANDS.RECORD_SELECTED,
-        });
-        break;
-
-      case SELECTION_COMMANDS.TRANSLATE_PAGE:
-        await chrome.runtime.sendMessage({
-          type: SELECTION_COMMANDS.TRANSLATE_PAGE,
-        });
-        break;
-
-      case SELECTION_COMMANDS.RECORD_PAGE:
-        await chrome.runtime.sendMessage({
-          type: SELECTION_COMMANDS.RECORD_PAGE,
-        });
-        break;
+    if (info.menuItemId === SELECTION_COMMANDS.TRANSLATE_SELECTED && info.selectionText) {
+      await chrome.runtime.sendMessage({
+        type: SELECTION_COMMANDS.TRANSLATE_SELECTED,
+        text: info.selectionText,
+      });
     }
   });
 
   void seedStorageDefaults(chromeStorage, navigator.language);
-
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    // 检查是否是 `sync` 存储区域的变化
-    if (areaName === 'sync') {
-      // 遍历所有变化的键
-      for (const [key, { oldValue, newValue }] of Object.entries(changes)) {
-        console.log(`${key} in sync changed`, oldValue, newValue);
-
-        // 派发事件
-        chrome.runtime.sendMessage({
-          type: SYNC_VALUE_CHANGED,
-          key,
-          payload: newValue,
-        } as StorageChangeMessage);
-      }
-    }
-  });
 });

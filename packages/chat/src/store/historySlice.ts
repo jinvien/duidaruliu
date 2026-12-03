@@ -30,11 +30,9 @@ export function conversationKey(conversation: Conversation): number | null {
   return conversation.messages[0]?.createdAt ?? null;
 }
 
-// 异步获取存储数据
-export const storeCurrentMessagesFunc = async (messages: Message[]) => {
-  if (!messages.length) {
-    return;
-  }
+/** 把当前对话存成一条历史记录，放在最前面。返回存储里的完整列表。 */
+async function persistConversation(messages: Message[]) {
+  if (!messages.length) return undefined;
   try {
     const { historyConversations } = await storageGet('local', 'historyConversations');
     const stored = Array.isArray(historyConversations) ? historyConversations : [];
@@ -57,10 +55,9 @@ export const storeCurrentMessagesFunc = async (messages: Message[]) => {
     notify.error(i18n.t('chat.historySaveFailed'));
     return undefined;
   }
-};
+}
 
-// 异步获取存储数据
-export const storeCurrentMessages = createAsyncThunk('history/store', storeCurrentMessagesFunc);
+export const storeCurrentMessages = createAsyncThunk('history/store', persistConversation);
 
 export function normalizeConversation(raw: unknown): Conversation | null {
   if (!raw || typeof raw !== 'object') return null;

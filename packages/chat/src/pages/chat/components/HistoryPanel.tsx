@@ -8,10 +8,8 @@ import {
   Menu,
   MenuItem,
   Sheet,
-  notify,
 } from '@ddrl/ui';
 import { Ellipsis } from 'lucide-react';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import Links from './Links';
@@ -33,7 +31,7 @@ import { setActiveCustomModel } from '../../../store/customModelSlice';
 import { selectCustomModels } from '../../../models/selection';
 import { setMessages } from '../../../store/chatSlice';
 import { getTimeGroup, classifyHistoryListTime } from '../../../utils/date';
-import { exportJsonArrayToFile } from '../../../utils/filesHelper';
+import { exportConversations } from '../../../utils/filesHelper';
 import { contentWithPromptTag } from '../../../utils/promptHelper';
 import { answerModelName, lastAnswerModel } from '../../../utils/chatView';
 
@@ -41,13 +39,13 @@ import type { Message } from '../../../store/chatSlice';
 
 const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
   const dispatch = useAppDispatch();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const DATE_GROUP_MAP = {
-    today: i18n.t('utils.today'),
-    lastDay: i18n.t('utils.lastDay'),
-    last7Day: i18n.t('utils.last7Day'),
-    last30Day: i18n.t('utils.last30Day'),
-    earlier: i18n.t('utils.earlier'),
+    today: t('utils.today'),
+    lastDay: t('utils.lastDay'),
+    last7Day: t('utils.last7Day'),
+    last30Day: t('utils.last30Day'),
+    earlier: t('utils.earlier'),
   };
   const { isShowHistoryPanel, conversations, isViewHistoryMode, viewingConversationAt } =
     useAppSelector((state) => state.history);
@@ -147,7 +145,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-3 pb-1">
         {conversations?.length ? null : (
-          <div className="px-3 py-10 text-center text-sm text-muted-foreground">
+          <div className="px-3 py-10 text-center text-label text-muted-foreground">
             {t('chat.noHistory')}
           </div>
         )}
@@ -174,7 +172,7 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                   <div
                     key={index}
                     aria-current={viewing ? 'true' : undefined}
-                    className={`group flex items-center gap-1 rounded-lg pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
+                    className={`group flex items-center gap-1 rounded-control pr-1 pl-2.5 transition-colors duration-150 has-[[data-popup-open]]:bg-fill ${
                       viewing ? 'bg-fill-hover' : 'hover:bg-fill'
                     }`}
                   >
@@ -226,21 +224,10 @@ const HistoryPanel: React.FC<{ docked?: boolean }> = ({ docked = false }) => {
                       >
                         {t('chat.renameConversation')}
                       </MenuItem>
-                      <MenuItem
-                        onClick={() => {
-                          exportJsonArrayToFile(
-                            [conversation],
-                            `ddrl_chat_${dayjs(conversation.lastUpdatedAt).format('YYYY_MM_DD')}.json`
-                          );
-                          notify.success(t('chat.exportSuccess'));
-                        }}
-                      >
+                      <MenuItem onClick={() => exportConversations('chat', [conversation])}>
                         {t('chat.exportThis')}
                       </MenuItem>
-                      <MenuItem
-                        className="text-destructive"
-                        onClick={() => setPendingDelete(index)}
-                      >
+                      <MenuItem className="text-danger" onClick={() => setPendingDelete(index)}>
                         {t('chat.deleteConversation')}
                       </MenuItem>
                     </Menu>

@@ -1,17 +1,9 @@
 {
   "chat": {
-    "think": "Réflexion...",
-    "codeCopy": "Code copié",
     "renderError": "Erreur de rendu",
-    "messageCopy": "Message copié",
     "waitingForEnd": "Veuillez attendre la fin de la conversation en cours",
-    "isLatest": "Déjà la conversation la plus récente",
-    "serverNotStart": "Service Ollama non démarré",
     "newChat": "Nouvelle conversation",
     "openSideMenu": "Ouvrir le menu latéral",
-    "openSettingPanel": "Ouvrir le panneau des paramètres",
-    "toggleTheme": "Changer le thème",
-    "toggleLang": "Changer la langue",
     "uploadSuccess": "Historique des discussions importé avec succès",
     "fileExtFailed": "Format de fichier invalide",
     "chatHistoryFailed": "Format d'historique de discussion invalide",
@@ -33,7 +25,6 @@
     "imageReadFailed": "Échec de la lecture de l'image",
     "imageLimit": "{{count}} images maximum",
     "tools": "Outils",
-    "web": "Web",
     "toolsChecking": "Vérification des outils",
     "toolsUnknown": "Outils inconnus",
     "toolAllowOnce": "Autoriser une fois",
@@ -41,21 +32,14 @@
     "toolReject": "Refuser",
     "toolParams": "Paramètres",
     "toolResult": "Résultat de l'outil",
-    "toolRunning": "{{name}} en cours",
-    "webSearch": "Recherche web",
     "webSearchRunning": "Recherche sur le web",
     "webSearchQuery": "Rechercher {{query}}",
     "webSearchVisit": "Consulter {{url}}",
     "mcpServerError": "Échec de connexion : {{names}}",
     "mcpServerAuth": "Connexion requise : {{names}}",
-    "toolsActive": "Cette conversation enverra {{count}} outils. Une autorisation sera encore demandée avant chaque appel.",
+    "toolsActive": "Cette conversation enverra {{count}} outils.",
     "toolsGate": {
-      "switchOff": "Un serveur peut apparaître connecté dans les réglages, mais Donner les outils au modèle actuel est encore désactivé. Cette conversation n'enverra pas d'outils.",
-      "modelPending": "Vérification de la capacité tools de ce modèle. Tant qu'elle n'est pas connue, cette conversation n'enverra pas d'outils. Connecté dans les réglages signifie seulement que le serveur répond.",
-      "modelUnknown": "La capacité tools de ce modèle n'a pas pu être confirmée. Cette conversation n'enverra pas d'outils. Connecté dans les réglages signifie seulement que le serveur répond.",
-      "modelUnsupported": "Ce modèle n'a pas la capacité tools. Cette conversation ne lui enverra pas d'outils. Connecté dans les réglages signifie seulement que le serveur répond, pas que le modèle peut les appeler.",
-      "modelUnsupportedShort": "Sans outils",
-      "noTools": "L'interrupteur est activé et le modèle accepte les outils, mais aucun outil connecté n'est disponible. Cette conversation n'enverra pas d'outils."
+      "modelUnsupportedShort": "Sans outils"
     },
     "page": {
       "attach": "Citer la page actuelle",
@@ -68,7 +52,6 @@
       "tokens": "Environ {{count}} tokens",
       "overContext": "Dépasse la fenêtre de contexte ({{limit}} tokens) ; le modèle risque de ne pas voir le texte complet",
       "truncated": "Contenu trop long, tronqué",
-      "sourceLabel": "Page citée",
       "imagesOff": "Inclure les images",
       "imagesOn": "{{count}} images incluses",
       "imagesLoading": "Chargement des images",
@@ -83,11 +66,7 @@
       "title": "Choisir un modèle",
       "empty": "Choisir un modèle",
       "thinking": "Réflexion",
-      "thinkingOn": "Activée",
-      "thinkingOff": "Désactivée",
-      "thinkingOffShort": "Sans réflexion",
       "thinkingDefault": "Par défaut du service",
-      "thinkingUndeclared": "Ce service n'a pas déclaré le mode réflexion, les requêtes n'envoient donc aucun paramètre de réflexion. Activez-le dans les réglages pour le changer ici.",
       "context": "Fenêtre de contexte",
       "contextUnset": "Non défini",
       "contextHint": "Budget de contexte côté client pour vérifier si une page citée est trop longue. Il n'est pas envoyé à l'API du modèle",
@@ -124,31 +103,21 @@
     "send": "Envoyer",
     "noHistory": "Aucune conversation pour le moment",
     "activity": {
-      "thinkingRunning": "Réflexion",
-      "thinkingDone": "Réflexion terminée",
-      "searchRunning": "Recherche sur le web",
-      "searchDone": "Recherche terminée",
       "searchResults": "{{count}} résultats",
-      "toolRunning": "Appel de {{name}}",
-      "toolDone": "{{name}} appelé",
-      "toolFailed": "Échec de {{name}}",
-      "copyOutput": "Copier le résultat"
+      "copyOutput": "Copier le résultat",
+      "working": "En cours",
+      "workDone": "Terminé · {{count}} étapes"
     },
     "capability": {
       "vision": "Vision",
       "tools": "Outils",
       "thinking": "Raisonnement",
-      "web": "Recherche web",
-      "unconfirmed": "non confirmé"
+      "web": "Recherche web"
     },
     "backToChat": "Retour au chat",
-    "modelsLoadFailed": "Impossible de charger les modèles depuis {{url}}",
     "regenerate": "Régénérer",
     "serviceRetry": "Réessayer",
-    "serviceUnreachable": "Impossible de joindre {{url}}",
-    "serviceUnreachableDetail": "Impossible de joindre {{url}} : {{detail}}",
     "settingsTitle": "Paramètres",
-    "thinkDone": "Réflexion",
     "usage": {
       "cached": "Cache atteinte",
       "calls": "Appels du modèle",
@@ -160,7 +129,19 @@
       "output": "Sortie",
       "total": "Total",
       "unit": "tok"
-    }
+    },
+    "approval": {
+      "title": "Appels d’outils",
+      "ask": "Toujours demander",
+      "askHint": "Confirmer avant chaque appel",
+      "allow": "Toujours autoriser",
+      "allowHint": "Exécuter les outils sans demander"
+    },
+    "copyCode": "Copier le code",
+    "copyMessage": "Copier le message",
+    "copied": "Copié",
+    "copyFailed": "Échec de la copie",
+    "stop": "Arrêter"
   },
   "links": {
     "shortCut": "Liens rapides"
@@ -173,7 +154,6 @@
     "customModel": "Modèles personnalisés"
   },
   "mcpSetting": {
-    "title": "Outils / MCP",
     "storageNotice": "Ces valeurs restent uniquement dans le stockage local de l'extension. Le stockage de l'extension n'est pas un coffre-fort de secrets.",
     "statusIdle": "Non connecté",
     "statusConnecting": "Connexion",
@@ -182,7 +162,6 @@
     "statusErrorDetail": "Échec de la connexion : {{detail}}",
     "authRequired": "Connexion requise. Cette version ne prend en charge que les en-têtes de requête saisis à l'avance.",
     "stdioOnly": "Cette version ne prend en charge que Streamable HTTP.",
-    "tools": "Outils",
     "noTools": "Aucun outil",
     "toolsEnabled": "Donner les outils au modèle actuel",
     "toolsEnabledExtra": "Si c'est désactivé, la requête n'inclut pas tools. Seul un modèle qui déclare explicitement la capacité tools les reçoit.",
@@ -191,10 +170,9 @@
     "jsonHelp": "Cette version ne connecte qu'une url Streamable HTTP. command, args, env et cwd (stdio), un type ou transport sse de l'ancien HTTP+SSE, et oauth sont refusés et ne sont pas ignorés en silence. Une réponse POST /mcp réussie peut être text/event-stream : c'est normal pour Streamable HTTP, il ne faut pas écrire type: \"sse\" pour cela. Champs conservés : url, headers, enabled, timeout (secondes), description, rewriteOrigin. Sans rewriteOrigin, 127.0.0.1, localhost et [::1] réécrivent Origin par défaut, pas les adresses distantes. headers reste dans le stockage local de l'extension, n'est pas synchronisé et n'est pas écrit dans les journaux.",
     "jsonExamples": "Exemples publics en lecture seule déjà vérifiés, pas une recherche web : DeepWiki pour les dépôts publics sur https://mcp.deepwiki.com/mcp ; Context7 pour la documentation de bibliothèques sur https://mcp.context7.com/mcp . https://mcp.exa.ai/mcp peut initialiser et lister les outils sans clé, mais web_search_exa peut répondre 429 quand le quota partagé est épuisé, donc ce n'est pas garanti.",
     "jsonRejected": "Ce JSON n'a pas été enregistré. L'ancienne configuration est inchangée.",
-    "jsonSaved": "Enregistré. Le panneau de discussion ouvert se reconnecte avec.",
     "savedServers": "Serveurs enregistrés",
     "noServers": "Aucun serveur enregistré.",
-    "connectionIsNotChat": "Connecté ici signifie seulement que le serveur répond. Cela ne signifie pas que cette conversation enverra des outils au modèle. Cela dépend de l'interrupteur et de la capacité tools du modèle. Une confirmation est demandée avant chaque appel.",
+    "connectionIsNotChat": "Connecté ici signifie seulement que le serveur répond. Cela ne signifie pas que cette conversation enverra des outils au modèle. Cela dépend de l'interrupteur et de la capacité tools du modèle. La demande de confirmation se règle dans le mode d’appel d’outils de la zone de saisie.",
     "issueJson": "Le JSON n'a pas pu être lu.",
     "issueShape": "Il faut un objet comme {\"mcpServers\":{\"nom\":{\"url\":\"https://.../mcp\"}}}. Un ancien tableau de serveurs est aussi accepté.",
     "issueName": "Le nom {{server}} ne peut contenir que des lettres, chiffres, tirets bas ou tirets, et doit être identique à la clé.",
@@ -209,21 +187,20 @@
     "helpTitle": "Notes et exemples",
     "loading": "Lecture de la configuration enregistrée",
     "jsonSavedShort": "Enregistré",
-    "jsonUnsaved": "Non enregistré : corrigez les erreurs"
+    "jsonUnsaved": "Non enregistré : corrigez les erreurs",
+    "serverToggle": "Activer {{name}}"
   },
   "customLinkSetting": {
-    "linkSetting": "Paramètres des liens",
     "usedForQuickOpen": "Liens personnalisés dans la barre latérale",
-    "link": "Lien",
     "inputTitle": "Entrez un titre",
     "inputTitlePlaceholder": "Titre (4 caractères max recommandés)",
     "inputWebSite": "Entrez une URL",
-    "inputWebSitePlaceholder": "URL valide requise",
     "linkAddress": "Adresse du lien",
     "addLink": "Ajouter un lien",
     "editLink": "Modifier le lien",
     "titleLabel": "Titre",
-    "empty": "Aucun lien rapide pour le moment"
+    "empty": "Aucun lien rapide pour le moment",
+    "urlInvalid": "Saisissez une URL commençant par http:// ou https://"
   },
   "quickCommandSetting": {
     "title": "Commandes rapides",
@@ -240,19 +217,15 @@
     "addCommand": "Ajouter une commande",
     "emptyCategory": "Aucune commande dans cette catégorie",
     "restoreDefault": "Restaurer les valeurs par défaut",
-    "restored": "Valeurs par défaut restaurées. Cliquez sur Enregistrer pour appliquer.",
     "editCommand": "Modifier la commande",
     "renameCategory": "Renommer la catégorie",
     "restoreConfirm": "La restauration remplace toutes les catégories et commandes actuelles.",
-    "restoredNow": "Valeurs par défaut restaurées",
     "titleLabel": "Titre",
-    "contentLabel": "Contenu"
+    "contentLabel": "Contenu",
+    "deleteCategoryConfirm": "Supprimer la catégorie « {{name}} » ?"
   },
   "ollamaSetting": {
-    "ollamaSettingSuccess": "Configuration Ollama enregistrée avec succès",
-    "modelSettingSuccess": "Configuration du modèle enregistrée avec succès",
     "baseSetting": "Paramètres de base",
-    "reset": "Restaurer les valeurs par défaut",
     "modelParamsTip": "Paramètres des modèles",
     "modelParamsTip1": "Paramètres des modèles Ollama. Référence :",
     "keepAliveLabel": "Durée de maintien en vie (keep_alive)",
@@ -267,21 +240,19 @@
     "resetUrl": "Rétablir l'URL par défaut",
     "clearParams": "Effacer les paramètres du modèle",
     "clearParamsConfirm": "Les valeurs par défaut d'Ollama seront ensuite utilisées.",
-    "urlInvalid": "Saisissez une adresse commençant par http:// ou https://"
+    "urlInvalid": "Saisissez une adresse commençant par http:// ou https://",
+    "urlLabel": "URL d’Ollama"
   },
   "formAction": {
-    "add": "Ajouter",
     "delete": "Supprimer",
     "save": "Enregistrer",
     "clear": "Effacer",
-    "saveSuccess": "Enregistré avec succès",
     "cancel": "Annuler",
     "close": "Fermer",
     "autoSaveHint": "Les modifications sont enregistrées automatiquement"
   },
   "prompt": {
     "aiTranslateSelected": {
-      "welcome": "Traducteur",
       "systemPrompt": "Vous êtes un traducteur hautement qualifié, expert en plusieurs langues. Votre tâche est d'identifier la langue du texte que je fournis et de le traduire avec précision dans la langue cible spécifiée, en préservant le sens, le ton et les nuances du texte original. Veillez à maintenir une grammaire, une orthographe et une ponctuation correctes dans la version traduite.",
       "postfix": "Veuillez traduire le contenu ci-dessus en"
     }
@@ -305,7 +276,6 @@
     "system": "Système",
     "light": "Clair",
     "dark": "Sombre",
-    "glass": "Verre",
     "glassClear": "Clair",
     "glassRegular": "Standard",
     "glassSolid": "Opaque",
@@ -333,7 +303,7 @@
   },
   "customModel": {
     "capabilities": "Capacités",
-    "add": "Ajouter un modèle",
+    "add": "Ajouter un service",
     "advanced": "Avancé",
     "apiKeyPlaceholder": "Saisissez votre clé API",
     "context": "Fenêtre de contexte",
@@ -341,15 +311,12 @@
     "contextPlaceholder": "ex. 300K, 600K, 960K",
     "customProtocol": "Protocole personnalisé",
     "deleteConfirm": "Supprimer le service {{name}} et tous ses modèles ?",
-    "deleted": "Supprimé",
     "description": "Configurez le point de terminaison et la clé une fois par service, puis ajoutez autant de modèles que nécessaire. Compatible avec OpenAI Chat Completions, Responses et Claude Messages. Responses peut activer la recherche web intégrée. Les clés API restent sur cet appareil et ne sont pas synchronisées avec votre compte.",
-    "edit": "Modifier le modèle",
+    "edit": "Modifier le service",
     "editAction": "Modifier",
     "empty": "Pas encore de modèles personnalisés.",
     "group": "Modèles personnalisés",
     "imageInput": "Entrée d'images",
-    "inUse": "En cours d'utilisation",
-    "listHint": "Cliquez sur un nom de modèle pour l'utiliser",
     "modelName": "Nom du modèle",
     "modelNameExtra": "Appuyez sur Entrée pour en ajouter plusieurs. Une fois l'URL et la clé renseignées, vous pouvez choisir dans la liste de modèles du service.",
     "modelNamePlaceholder": "ex. gpt-4o ou openai/gpt-4o",
@@ -359,7 +326,6 @@
     "protocol": "Protocole",
     "providerDefault": "Utiliser la valeur par défaut du fournisseur",
     "save": "Enregistrer",
-    "saved": "Enregistré",
     "sessionHeaders": "Envoyer les identifiants de session",
     "sessionHeadersExtra": "Envoie les en-têtes X-Session-Id, X-QA-Id et X-Model-Request-Id ainsi que prompt_cache_key pour l'affinité de session et les succès de cache. Laissez désactivé si le service ne les prend pas en charge.",
     "sharedHint": "Ces réglages s'appliquent à tous les modèles de ce service. Ajoutez séparément les modèles aux capacités différentes.",
@@ -368,7 +334,6 @@
     "testNeedFields": "Saisissez d'abord une URL valide et un nom de modèle",
     "testOk": "Connecté ({{count}} modèles). Première réponse la plus lente : {{ms}} ms",
     "thinking": "Raisonnement",
-    "title": "Modèles personnalisés",
     "toolCalling": "Appel d'outils",
     "urlExtra": "URL complète du point de terminaison. Le protocole est déduit du chemin.",
     "urlInvalid": "Saisissez une URL complète commençant par http:// ou https://",

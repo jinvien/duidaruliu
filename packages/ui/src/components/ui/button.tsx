@@ -17,7 +17,7 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary text-primary-foreground shadow-xs hover:opacity-90 active:opacity-80',
         prominent: 'bg-brand text-white shadow-sm hover:brightness-110 active:brightness-95',
-        destructive: 'bg-destructive text-white hover:opacity-90 active:opacity-80',
+        destructive: 'bg-danger text-white hover:opacity-90 active:opacity-80',
         outline: 'border bg-background hover:bg-accent',
         secondary: 'bg-fill-hover text-foreground hover:bg-fill-pressed active:bg-fill-pressed',
         ghost: 'hover:bg-fill-hover active:bg-fill-pressed',

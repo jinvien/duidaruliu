@@ -1,3 +1,5 @@
+import { parseHttpUrl } from '../utils/url';
+
 /**
  * 自定义模型：直连 OpenAI 兼容 / Responses / Claude Messages 协议的云端或自建服务。
  * 与 Ollama 并存，只在被选中时才走这里的请求链路。
@@ -101,22 +103,13 @@ export function emptyCustomServiceDraft(): CustomServiceDraft {
   };
 }
 
-function parseUrl(value: string): URL | null {
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
-  } catch {
-    return null;
-  }
-}
-
 export function isValidModelUrl(value: string): boolean {
-  return parseUrl(value) !== null;
+  return parseHttpUrl(value) !== null;
 }
 
 /** 按路径末段推断协议。认不出来的一律按最通用的 Chat Completions 处理。 */
 export function inferProtocol(url: string): CustomProtocol {
-  const parsed = parseUrl(url);
+  const parsed = parseHttpUrl(url);
   const path = (parsed?.pathname ?? url).replace(/\/+$/, '').toLowerCase();
   if (path.endsWith('/responses')) return 'responses';
   if (path.endsWith('/messages')) return 'messages';
@@ -133,7 +126,7 @@ const ENDPOINT_SUFFIX = /\/(chat\/completions|responses|messages)\/?$/i;
 
 /** 由请求地址推出 /models 列表地址。地址不合法时返回 null。 */
 export function modelsListUrl(url: string): string | null {
-  const parsed = parseUrl(url);
+  const parsed = parseHttpUrl(url);
   if (!parsed) return null;
   const path = parsed.pathname.replace(/\/+$/, '');
   parsed.search = '';

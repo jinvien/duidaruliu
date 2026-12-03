@@ -3,6 +3,8 @@ import {
   groupChatBlocks,
   lastAnswerModel,
   readableToolName,
+  splitThinkTags,
+  withPendingTool,
 } from '../src/utils/chatView';
 
 import type { Message } from '../src/store/chatSlice';
@@ -47,12 +49,17 @@ function main() {
   assert(turn?.kind === 'assistant', 'tool follow-up stays in the assistant turn');
   if (turn?.kind === 'assistant') {
     assert(turn.model === 'qwen3.5', 'unknown follow-up model does not replace the header');
-    assert(turn.segments.length === 3, 'text, tool, and follow-up text are one sequence');
+    assert(
+      turn.parts.map((part) => part.type).join(',') === 'work,text,work,text',
+      'thinking, answer, tool, and follow-up keep their order'
+    );
     assert(turn.copyText === '我先列出来\n\n搜索结果是这样', 'copy keeps answers only');
     assert(!turn.copyText.includes('先看列表'), 'copy omits thinking');
     assert(!turn.copyText.includes('raw'), 'copy omits tool output');
     assert(
-      turn.segments[1]?.type === 'tool' && turn.segments[1].name === 'Web Search',
+      turn.parts[2]?.type === 'work' &&
+        turn.parts[2].steps[0]?.type === 'tool' &&
+        turn.parts[2].steps[0].name === 'Web Search',
       'display name wins'
     );
   }
@@ -80,8 +87,9 @@ function main() {
   const replay = history[1];
   assert(
     replay?.kind === 'assistant' &&
-      replay.segments[1]?.type === 'tool' &&
-      replay.segments[1].name === 'Ask Wiki Question',
+      replay.parts[1]?.type === 'work' &&
+      replay.parts[1].steps[0]?.type === 'tool' &&
+      replay.parts[1].steps[0].name === 'Ask Wiki Question',
     'history without a display name still reads as one turn'
   );
 
@@ -104,8 +112,9 @@ function main() {
   const held = placeholder[1];
   assert(
     held?.kind === 'assistant' &&
-      held.segments.length === 2 &&
-      held.segments[0]?.type === 'tool' &&
+      held.parts.length === 2 &&
+      held.parts[0]?.type === 'work' &&
+      held.parts[0].steps[0]?.type === 'tool' &&
       held.copyText === '完成',
     'an empty tool-call placeholder stays inside the same answer'
   );
@@ -126,10 +135,56 @@ function main() {
   const searchTurn = searching[1];
   assert(
     searchTurn?.kind === 'assistant' &&
-      searchTurn.segments[0]?.type === 'text' &&
-      searchTurn.segments[0].searches?.[0]?.query === '新闻' &&
+      searchTurn.parts[0]?.type === 'work' &&
+      searchTurn.parts[0].steps[0]?.type === 'search' &&
+      searchTurn.parts[0].steps[0].searches[0]?.query === '新闻' &&
       searchTurn.copyText === '',
     'search progress shows before the answer and is not copied'
+  );
+
+  const working = groupChatBlocks([
+    message({ role: 'user', content: '查一下' }),
+    message({ role: 'assistant', content: '', thinking: '先想' }),
+    message({ role: 'tool', content: '甲', toolName: 'a' }),
+    message({ role: 'assistant', content: '', thinking: '再想' }),
+    message({ role: 'tool', content: '乙', toolName: 'b' }),
+    message({ role: 'assistant', content: '答案' }),
+  ])[1];
+  assert(
+    working?.kind === 'assistant' &&
+      working.parts.length === 2 &&
+      working.parts[0]?.type === 'work' &&
+      working.parts[0].steps.length === 4,
+    'consecutive thinking and tool steps share one work group'
+  );
+  if (working?.kind === 'assistant') {
+    const pending = withPendingTool(working.parts.slice(0, 1), { name: 'C', content: '{}' });
+    assert(
+      pending.length === 1 &&
+        pending[0]?.type === 'work' &&
+        pending[0].steps.at(-1)?.type === 'tool' &&
+        pending.at(-1)?.type === 'work',
+      'a running tool joins the trailing work group'
+    );
+    const afterText = withPendingTool(working.parts, { name: 'C', content: '{}' });
+    assert(afterText.length === 3, 'a running tool after an answer starts a new group');
+  }
+
+  const inline = splitThinkTags('<think>想 a < b</think>\n\n正文');
+  assert(inline.thinking === '想 a < b' && inline.text === '正文', 'think tags leave the answer');
+  assert(splitThinkTags('<think>还在想').text === '', 'an open think tag hides the rest');
+  assert(
+    splitThinkTags('想过了</think>答').thinking === '想过了',
+    'a lone closing tag still splits'
+  );
+  assert(splitThinkTags('普通回答').thinking === '', 'plain text has no thinking');
+  const tagged = groupChatBlocks([
+    message({ role: 'user', content: '问' }),
+    message({ role: 'assistant', content: '<think>推理</think>结论' }),
+  ])[1];
+  assert(
+    tagged?.kind === 'assistant' && tagged.copyText === '结论',
+    'copy leaves out inline thinking'
   );
 
   assert(lastAnswerModel(historyMessages, 'unknown') === 'qwen2.5', 'tag skips a trailing unknown');

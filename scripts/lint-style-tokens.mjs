@@ -14,6 +14,15 @@ const RULES = [
       'rounded-[...] 不允许：用 rounded-xs/control/card/sheet/bubble/full 或 rounded-(--inner-radius)',
   },
   {
+    pattern: /\brounded(?:-[trblse]{1,2})?-(?:sm|md|lg|xl|2xl|3xl)\b/,
+    message: 'rounded-sm/md/lg/xl 已移除：控件用 rounded-control，卡片用 rounded-card',
+  },
+  {
+    pattern: /\btext-(?:base|lg|xl|[2-9]xl)\b/,
+    only: ['packages/'],
+    message: 'text-base/lg/xl 不允许：用 text-micro/xs/label/sm/body/title',
+  },
+  {
     pattern: /text-\[\d+(?:\.\d+)?px\]/,
     message: 'text-[Npx] 不允许：用 text-micro/xs/label/sm/body/title',
   },
@@ -21,6 +30,14 @@ const RULES = [
     pattern:
       /(?:bg|hover:bg|active:bg|focus-visible:bg|data-\[[^\]]+\]:bg)-foreground\/(?:[4-9]|1[0-4])\b/,
     message: 'bg-foreground/N (4-14) 不允许：用 bg-fill / bg-fill-hover / bg-fill-pressed',
+  },
+  {
+    pattern: /\bbg-foreground\/\d+\b/,
+    message: 'bg-foreground/N 不允许：填充用 bg-fill 阶梯，中性圆点用 bg-muted-foreground',
+  },
+  {
+    pattern: /\bbg-black\/\d+\b/,
+    message: 'bg-black/N 不允许：用 bg-scrim / bg-scrim-strong / bg-scrim-stronger',
   },
   {
     pattern: /border-foreground\/\d+\b/,
@@ -32,6 +49,10 @@ const RULES = [
       'var(--accent-blue) 不允许直接写在类名里：用 bg-brand / text-brand / border-brand / ring-brand',
   },
   {
+    pattern: /\b(?:bg|text|border)-destructive\b/,
+    message: 'destructive 色已合并：状态色用 danger，destructive 只是 Button 的 variant 名',
+  },
+  {
     pattern: /\b(?:bg|text|border)-(?:amber|emerald)-\d+/,
     message: 'amber/emerald 不允许：用 warning / success / danger 语义色',
   },
@@ -40,8 +61,8 @@ const RULES = [
     message: '手写卡片阴影不允许：用 shadow-card',
   },
   {
-    pattern: /duration-(?:200|250)\b/,
-    message: 'duration-200/250 不允许：动效只有 150 / 220 / 380 三档',
+    pattern: /\bduration-(?!(?:150|220|380)\b)\d+\b/,
+    message: '动效只有 150 / 220 / 380 三档',
   },
   {
     pattern: /radius=\{(?!GLASS_RADIUS|999)[0-9]+\}/,
@@ -63,6 +84,7 @@ function scan(dir) {
     const lines = readFileSync(path, 'utf8').split('\n');
     lines.forEach((line, index) => {
       for (const rule of RULES) {
+        if (rule.only && !rule.only.some((prefix) => path.startsWith(prefix))) continue;
         if (rule.pattern.test(line)) {
           hits.push(`${path}:${index + 1}  ${rule.message}\n    ${line.trim()}`);
         }

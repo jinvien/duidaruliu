@@ -3,7 +3,7 @@ import { Alert, Card, Collapsible, Switch, Textarea } from '@ddrl/ui';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { getChatHost, storageSet } from '../../../host';
+import { getChatHost } from '../../../host';
 import { getMcpRuntime, subscribeMcpRuntime, type McpServerRuntime } from '../../../mcp/session';
 import {
   parseMcpServersDocument,
@@ -13,14 +13,14 @@ import {
 import { summarizeSavedServer, type SavedServerStatus } from '../../../mcp/serverSummary';
 import { MCP_MODEL_TOOL_CAP } from '../../../mcp/tools';
 import { useAppDispatch, useAppSelector } from '../../../hooks/useStore';
-import { setMcpServers, setMcpToolsEnabled } from '../../../store/mcpSlice';
+import { saveMcpServers, saveMcpToolsEnabled } from '../../../store/mcpSlice';
 import { EmptyRow, Group, Row } from './list';
 
 const STATUS_DOT: Partial<Record<SavedServerStatus, string>> = {
   connected: 'bg-success',
   connecting: 'bg-warning animate-pulse',
   auth: 'bg-warning',
-  error: 'bg-destructive',
+  error: 'bg-danger',
 };
 
 const ISSUE_KEY: Record<McpConfigIssue['code'], string> = {
@@ -62,15 +62,22 @@ const McpSetting: React.FC = () => {
     return subscribeMcpRuntime(() => setRuntime(getMcpRuntime()));
   }, []);
 
-  const save = async () => {
+  const toggleServer = (name: string, enabled: boolean) => {
+    dispatch(
+      saveMcpServers(
+        servers.map((server) => (server.name === name ? { ...server, enabled } : server))
+      )
+    );
+  };
+
+  const save = () => {
     const parsed = parseMcpServersDocument(text);
     if (!parsed.ok) {
       setIssues(parsed.issues);
       setSaveState('invalid');
       return;
     }
-    await storageSet('local', { mcpServers: parsed.servers });
-    dispatch(setMcpServers(parsed.servers));
+    dispatch(saveMcpServers(parsed.servers));
     dirty.current = false;
     setText(serversToMcpDocument(parsed.servers));
     setIssues([]);
@@ -100,10 +107,7 @@ const McpSetting: React.FC = () => {
           <Switch
             aria-label={t('mcpSetting.toolsEnabled')}
             checked={toolsEnabled}
-            onCheckedChange={(checked) => {
-              dispatch(setMcpToolsEnabled(checked));
-              void storageSet('local', { mcpToolsEnabled: checked });
-            }}
+            onCheckedChange={(checked) => dispatch(saveMcpToolsEnabled(checked))}
           />
         </Row>
       </Group>
@@ -116,19 +120,22 @@ const McpSetting: React.FC = () => {
           const summary = summarizeSavedServer(server, current);
           const tools = summary.status === 'connected' ? (current?.tools ?? []) : [];
           return (
-            <div key={server.name} className="border-b border-line px-3 last:border-0">
+            <div key={server.name} className="relative border-b border-line px-3 last:border-0">
               <Collapsible
-                triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
+                variant="inset"
+                triggerClassName="h-12 py-0 pr-20"
                 title={
                   <span className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-foreground/25'}`}
+                      className={`size-2 shrink-0 rounded-full ${STATUS_DOT[summary.status] ?? 'bg-muted-foreground'}`}
                     />
                     <span className="truncate text-body">{server.name}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                       {summary.status === 'connected'
                         ? t('mcpSetting.toolCount', { count: summary.toolCount })
-                        : statusLabel(summary.status)}
+                        : summary.status === 'disabled'
+                          ? null
+                          : statusLabel(summary.status)}
                     </span>
                   </span>
                 }
@@ -154,6 +161,14 @@ const McpSetting: React.FC = () => {
                   )}
                 </div>
               </Collapsible>
+              <div className="absolute top-0 right-3 flex h-12 items-center">
+                <Switch
+                  size="sm"
+                  aria-label={t('mcpSetting.serverToggle', { name: server.name })}
+                  checked={server.enabled}
+                  onCheckedChange={(checked) => toggleServer(server.name, checked)}
+                />
+              </div>
             </div>
           );
         })}
@@ -171,7 +186,7 @@ const McpSetting: React.FC = () => {
               {t('mcpSetting.jsonSavedShort')}
             </span>
           ) : saveState === 'invalid' ? (
-            <span className="text-xs text-destructive">{t('mcpSetting.jsonUnsaved')}</span>
+            <span className="text-xs text-danger">{t('mcpSetting.jsonUnsaved')}</span>
           ) : null
         }
         note={`${t('formAction.autoSaveHint')} · ${t('mcpSetting.storageNotice')}`}
@@ -210,7 +225,7 @@ const McpSetting: React.FC = () => {
 
       <Card className="overflow-hidden px-3">
         <Collapsible
-          triggerClassName="-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3"
+          variant="inset"
           title={<span className="text-body">{t('mcpSetting.helpTitle')}</span>}
         >
           <div className="pb-3">

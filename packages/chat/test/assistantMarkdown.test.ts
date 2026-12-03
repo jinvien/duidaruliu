@@ -1,7 +1,6 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 
 import { prepareAssistantMarkdown } from '../src/utils/assistantMarkdown';
@@ -19,7 +18,6 @@ function renderMd(raw: string) {
   return renderToStaticMarkup(
     React.createElement(ReactMarkdown, {
       children: prepareAssistantMarkdown(raw),
-      rehypePlugins: [rehypeRaw],
       remarkPlugins: [remarkGfm],
     })
   );
@@ -43,13 +41,9 @@ function main() {
   assert(coded.includes('<code>Vec&lt;T&gt;</code>'), 'inline code keeps the generic');
   assert(!coded.includes('&amp;lt;'), 'code is not double escaped');
 
-  const thought = renderMd('前文 <think>a < b</think> 后文 <T>');
-  assert(thought.includes('<think>'), 'think tags stay for the custom renderer');
-  assert(
-    thought.includes('a &lt; b') || thought.includes('a &lt; b&gt;'),
-    'text inside think is escaped'
-  );
-  assert(!thought.includes('<t>'), 'a trailing generic is not an HTML tag');
+  const html = renderMd('<div>raw</div>\n\n后文 <T>');
+  assert(!html.includes('<div>'), 'raw HTML is shown as text');
+  assert(!html.includes('<t>'), 'a trailing generic is not an HTML tag');
 
   if (failed) throw new Error(`${failed} assertion(s) failed`);
   console.log('assistant markdown fixtures passed');

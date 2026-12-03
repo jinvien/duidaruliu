@@ -1,17 +1,9 @@
 {
   "chat": {
-    "think": "思考中...",
-    "codeCopy": "コードをコピーしました",
     "renderError": "レンダリングエラー",
-    "messageCopy": "メッセージをコピーしました",
     "waitingForEnd": "現在の会話が終了するまでお待ちください",
-    "isLatest": "最新の会話です",
-    "serverNotStart": "Ollamaサービスが起動していません",
     "newChat": "新しいチャット",
     "openSideMenu": "サイドメニューを開く",
-    "openSettingPanel": "設定パネルを開く",
-    "toggleTheme": "テーマを切り替え",
-    "toggleLang": "言語を切り替え",
     "uploadSuccess": "チャット履歴のインポートに成功しました",
     "fileExtFailed": "無効なファイル形式です",
     "chatHistoryFailed": "チャット履歴の形式が無効です",
@@ -33,7 +25,6 @@
     "imageReadFailed": "画像の読み込みに失敗しました",
     "imageLimit": "画像は最大 {{count}} 枚までです",
     "tools": "ツール",
-    "web": "ウェブ",
     "toolsChecking": "ツールを確認中",
     "toolsUnknown": "ツール不明",
     "toolAllowOnce": "一度だけ許可",
@@ -41,21 +32,14 @@
     "toolReject": "拒否",
     "toolParams": "パラメータ",
     "toolResult": "ツールの結果",
-    "toolRunning": "{{name}} を実行中",
-    "webSearch": "ウェブ検索",
     "webSearchRunning": "ウェブを検索しています",
     "webSearchQuery": "検索 {{query}}",
     "webSearchVisit": "アクセス {{url}}",
     "mcpServerError": "{{names}} の接続に失敗しました",
     "mcpServerAuth": "{{names}} はログインが必要です",
-    "toolsActive": "この会話は {{count}} 個のツールを送ります。呼び出す前に許可を求めます。",
+    "toolsActive": "この会話は {{count}} 個のツールを送ります。",
     "toolsGate": {
-      "switchOff": "設定ではサーバーが接続済みでも、「ツールを現在のモデルに渡す」がオフなら、この会話はツールを送りません。",
-      "modelPending": "このモデルが tools 能力を報告するか確認しています。分かるまでこの会話はツールを送りません。設定の接続済みはサーバーがつながっていることだけを指します。",
-      "modelUnknown": "このモデルの tools 能力を確認できませんでした。この会話はツールを送りません。設定の接続済みはサーバーがつながっていることだけを指します。",
-      "modelUnsupported": "このモデルには tools 能力がありません。この会話はツールを送りません。設定の接続済みはサーバーがつながっていることだけで、モデルがツールを呼べるという意味ではありません。",
-      "modelUnsupportedShort": "ツールなし",
-      "noTools": "スイッチはオンで、このモデルはツールに対応していますが、接続済みの使えるツールがありません。この会話はツールを送りません。"
+      "modelUnsupportedShort": "ツールなし"
     },
     "page": {
       "attach": "現在のページを引用",
@@ -68,7 +52,6 @@
       "tokens": "約 {{count}} トークン",
       "overContext": "コンテキストウィンドウ（{{limit}} トークン）を超えています。モデルが全文を参照できない可能性があります",
       "truncated": "本文が長すぎるため切り詰めました",
-      "sourceLabel": "引用ページ",
       "imagesOff": "画像を含める",
       "imagesOn": "画像 {{count}} 枚を含めます",
       "imagesLoading": "画像を読み込み中",
@@ -83,11 +66,7 @@
       "title": "モデルを選択",
       "empty": "モデルを選択",
       "thinking": "思考",
-      "thinkingOn": "オン",
-      "thinkingOff": "オフ",
-      "thinkingOffShort": "思考なし",
       "thinkingDefault": "サービス既定",
-      "thinkingUndeclared": "このサービスは思考モードを宣言していないため、リクエストに思考パラメータは含まれません。設定で「思考モード」を有効にすると、ここで切り替えられます。",
       "context": "コンテキストウィンドウ",
       "contextUnset": "未設定",
       "contextHint": "参照ページが長すぎないか判定するためのクライアント側の予算です。モデル API には送信されません",
@@ -124,31 +103,21 @@
     "send": "送信",
     "noHistory": "まだ会話はありません",
     "activity": {
-      "thinkingRunning": "思考中",
-      "thinkingDone": "思考済み",
-      "searchRunning": "ウェブ検索中",
-      "searchDone": "ウェブ検索完了",
       "searchResults": "{{count}}件の結果",
-      "toolRunning": "{{name}}を実行中",
-      "toolDone": "{{name}}を実行済み",
-      "toolFailed": "{{name}}が失敗しました",
-      "copyOutput": "結果をコピー"
+      "copyOutput": "結果をコピー",
+      "working": "処理中",
+      "workDone": "{{count}} ステップ完了"
     },
     "capability": {
       "vision": "画像認識",
       "tools": "ツール",
       "thinking": "思考",
-      "web": "ウェブ検索",
-      "unconfirmed": "未確認"
+      "web": "ウェブ検索"
     },
     "backToChat": "チャットに戻る",
-    "modelsLoadFailed": "{{url}} からモデルを読み込めませんでした",
     "regenerate": "再生成",
     "serviceRetry": "再試行",
-    "serviceUnreachable": "{{url}} に接続できません",
-    "serviceUnreachableDetail": "{{url}} に接続できません：{{detail}}",
     "settingsTitle": "設定",
-    "thinkDone": "思考",
     "usage": {
       "cached": "キャッシュヒット",
       "calls": "モデル呼び出し",
@@ -160,7 +129,19 @@
       "output": "出力",
       "total": "合計",
       "unit": "トークン"
-    }
+    },
+    "approval": {
+      "title": "ツール呼び出し",
+      "ask": "毎回確認",
+      "askHint": "ツールを呼び出す前に毎回確認します",
+      "allow": "常に許可",
+      "allowHint": "確認せずにツールを呼び出します"
+    },
+    "copyCode": "コードをコピー",
+    "copyMessage": "メッセージをコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーに失敗しました",
+    "stop": "停止"
   },
   "links": {
     "shortCut": "クイックリンク"
@@ -173,7 +154,6 @@
     "customModel": "カスタムモデル"
   },
   "mcpSetting": {
-    "title": "ツール / MCP",
     "storageNotice": "これらの値は拡張機能のローカルストレージにだけ保存されます。拡張機能のストレージは秘密情報の保管庫ではありません。",
     "statusIdle": "未接続",
     "statusConnecting": "接続中",
@@ -182,7 +162,6 @@
     "statusErrorDetail": "接続失敗：{{detail}}",
     "authRequired": "ログインが必要です。このバージョンは、あらかじめ記入したリクエストヘッダーだけに対応しています。",
     "stdioOnly": "このバージョンは Streamable HTTP のみ対応しています。",
-    "tools": "ツール",
     "noTools": "ツールはありません",
     "toolsEnabled": "ツールを現在のモデルに渡す",
     "toolsEnabledExtra": "オフのとき、リクエストに tools は付きません。tools 能力を明示しているモデルだけがツールを受け取ります。",
@@ -191,10 +170,9 @@
     "jsonHelp": "この版が接続するのは Streamable HTTP の url だけです。command、args、env、cwd（stdio）、type または transport が sse の古い HTTP+SSE、oauth は保存を拒否し、黙って捨てません。POST /mcp の成功応答自体が text/event-stream でも、それは Streamable HTTP の通常の本体なので type: \"sse\" にはしないでください。残すフィールドは url、headers、enabled、timeout（秒）、description、rewriteOrigin です。rewriteOrigin を省略すると、127.0.0.1、localhost、[::1] は既定で Origin を書き換え、リモートは書き換えません。headers は拡張のローカル保存だけに置き、同期せず、ログにも書きません。",
     "jsonExamples": "確認済みの公開読み取り専用の例で、ウェブ検索ではありません。公開リポジトリ用の DeepWiki は https://mcp.deepwiki.com/mcp 、ライブラリ文書用の Context7 は https://mcp.context7.com/mcp です。キー不要の https://mcp.exa.ai/mcp は initialize と tools/list はできますが、web_search_exa は共有枠が尽きると 429 になることがあり、使えるとは限りません。",
     "jsonRejected": "この JSON は保存していません。以前の設定のままです。",
-    "jsonSaved": "保存しました。開いているチャットのサイドパネルがこれで再接続します。",
     "savedServers": "保存済みのサーバー",
     "noServers": "保存済みのサーバーはまだありません。",
-    "connectionIsNotChat": "ここの「接続済み」はサーバーがつながっていることだけを指します。この会話がモデルにツールを送るという意味ではありません。ツールを送るかはスイッチとモデルの tools 能力で決まり、呼び出す前に確認します。",
+    "connectionIsNotChat": "ここの「接続済み」はサーバーがつながっていることだけを指します。この会話がモデルにツールを送るという意味ではありません。ツールを送るかはスイッチとモデルの tools 能力で決まります。呼び出し前に確認するかは入力欄のツール呼び出しモードで切り替えます。",
     "issueJson": "JSON を解析できません。",
     "issueShape": "{\"mcpServers\":{\"名前\":{\"url\":\"https://.../mcp\"}}} のようなオブジェクトが必要です。古い配列も受け付けます。",
     "issueName": "名前 {{server}} は英数字、アンダースコア、ハイフンだけで、キーと一致している必要があります。",
@@ -209,21 +187,20 @@
     "helpTitle": "説明と例",
     "loading": "保存済みの設定を読み込んでいます",
     "jsonSavedShort": "保存しました",
-    "jsonUnsaved": "エラーのため未保存"
+    "jsonUnsaved": "エラーのため未保存",
+    "serverToggle": "{{name}} を有効にする"
   },
   "customLinkSetting": {
-    "linkSetting": "リンク設定",
     "usedForQuickOpen": "サイドバーでのクイックアクセス用",
-    "link": "リンク",
     "inputTitle": "タイトルを入力",
     "inputTitlePlaceholder": "タイトル（4文字以内推奨）",
     "inputWebSite": "URLを入力",
-    "inputWebSitePlaceholder": "有効なURLを入力してください",
     "linkAddress": "リンクアドレス",
     "addLink": "リンクを追加",
     "editLink": "リンクを編集",
     "titleLabel": "タイトル",
-    "empty": "クイックリンクはまだありません"
+    "empty": "クイックリンクはまだありません",
+    "urlInvalid": "http:// または https:// で始まる URL を入力してください"
   },
   "quickCommandSetting": {
     "title": "クイックコマンド",
@@ -240,19 +217,15 @@
     "addCommand": "コマンドを追加",
     "emptyCategory": "このカテゴリにはまだコマンドがありません",
     "restoreDefault": "既定に戻す",
-    "restored": "既定に戻しました。保存すると反映されます。",
     "editCommand": "コマンドを編集",
     "renameCategory": "カテゴリ名を変更",
     "restoreConfirm": "既定に戻すと、現在のカテゴリとコマンドがすべて置き換わります。",
-    "restoredNow": "既定に戻しました",
     "titleLabel": "タイトル",
-    "contentLabel": "本文"
+    "contentLabel": "本文",
+    "deleteCategoryConfirm": "カテゴリ「{{name}}」を削除しますか？"
   },
   "ollamaSetting": {
-    "ollamaSettingSuccess": "Ollama設定を保存しました",
-    "modelSettingSuccess": "モデル設定を保存しました",
     "baseSetting": "基本設定",
-    "reset": "デフォルトに戻す",
     "modelParamsTip": "モデルパラメータ設定",
     "modelParamsTip1": "Ollamaモデルパラメータ設定。参照:",
     "keepAliveLabel": "メモリ保持時間（keep_alive）",
@@ -267,21 +240,19 @@
     "resetUrl": "既定の URL に戻す",
     "clearParams": "モデルパラメータをクリア",
     "clearParamsConfirm": "以後は Ollama の既定値が使われます。",
-    "urlInvalid": "http:// または https:// で始まるアドレスを入力してください"
+    "urlInvalid": "http:// または https:// で始まるアドレスを入力してください",
+    "urlLabel": "Ollama の URL"
   },
   "formAction": {
-    "add": "追加",
     "delete": "削除",
     "save": "保存",
     "clear": "クリア",
-    "saveSuccess": "正常に保存されました",
     "cancel": "キャンセル",
     "close": "閉じる",
     "autoSaveHint": "変更は自動で保存されます"
   },
   "prompt": {
     "aiTranslateSelected": {
-      "welcome": "翻訳者",
       "systemPrompt": "あなたは多くの言語に精通した高度なスキルを持つ翻訳者です。私が提供するテキストの言語を識別し、指定されたターゲット言語に正確に翻訳するのがあなたの任務です。元のテキストの意味、トーン、ニュアンスを保ちつつ、文法、スペル、句読点を正しく維持してください。",
       "postfix": "上記の内容を次の言語に翻訳してください:"
     }
@@ -302,7 +273,6 @@
     "system": "システム",
     "light": "ライト",
     "dark": "ダーク",
-    "glass": "ガラス",
     "glassClear": "クリア",
     "glassRegular": "標準",
     "glassSolid": "塗り",
@@ -330,7 +300,7 @@
   },
   "customModel": {
     "capabilities": "機能",
-    "add": "モデルを追加",
+    "add": "サービスを追加",
     "advanced": "詳細設定",
     "apiKeyPlaceholder": "APIキーを入力",
     "context": "コンテキストウィンドウ",
@@ -338,15 +308,12 @@
     "contextPlaceholder": "例：300K、600K、960K",
     "customProtocol": "プロトコルを指定",
     "deleteConfirm": "サービス {{name}} とそのすべてのモデルを削除しますか？",
-    "deleted": "削除しました",
     "description": "サービスごとにエンドポイントとキーを一度だけ設定し、必要なだけモデルを追加できます。OpenAI Chat Completions、Responses、Claude Messages に対応し、Responses では内蔵ウェブ検索を有効にできます。APIキーはこの端末にのみ保存され、アカウントとは同期されません。",
-    "edit": "モデルを編集",
+    "edit": "サービスを編集",
     "editAction": "編集",
     "empty": "カスタムモデルはまだありません。",
     "group": "カスタムモデル",
     "imageInput": "画像入力",
-    "inUse": "使用中",
-    "listHint": "モデル名をクリックすると切り替わります",
     "modelName": "モデル名",
     "modelNameExtra": "Enter で複数追加できます。URL とキーを入力すると、サービスのモデル一覧から選べます。",
     "modelNamePlaceholder": "例：gpt-4o または openai/gpt-4o",
@@ -356,7 +323,6 @@
     "protocol": "プロトコル",
     "providerDefault": "プロバイダーの既定値を使用",
     "save": "保存",
-    "saved": "保存しました",
     "sessionHeaders": "セッション識別子を送信",
     "sessionHeadersExtra": "X-Session-Id、X-QA-Id、X-Model-Request-Id ヘッダーと prompt_cache_key を送信し、セッションの親和性とキャッシュヒットを高めます。サービスが対応していない場合はオフのままにしてください。",
     "sharedHint": "これらの設定はこのサービスのすべてのモデルに適用されます。能力が異なるモデルは別々に追加してください。",
@@ -365,7 +331,6 @@
     "testNeedFields": "先に有効な URL とモデル名を入力してください",
     "testOk": "接続しました（{{count}} モデル）。最遅の初回応答：{{ms}} ms",
     "thinking": "思考",
-    "title": "カスタムモデル",
     "toolCalling": "ツール呼び出し",
     "urlExtra": "エンドポイントの完全な URL。プロトコルはパスから自動判別されます。",
     "urlInvalid": "http:// または https:// で始まる完全な URL を入力してください",

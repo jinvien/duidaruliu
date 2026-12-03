@@ -1,14 +1,30 @@
-export function copyToClipboard(text: string): void {
-  // 创建一个临时的文本区域
+import { notify } from '@ddrl/ui/notify';
+
+import i18n from '../i18n';
+
+function legacyCopy(text: string): boolean {
   const textArea = document.createElement('textarea');
-  // 将需要复制的文本放入这个文本区域
   textArea.value = text;
-  // 将文本区域添加到文档中
   document.body.appendChild(textArea);
-  // 选择文本区域的内容
   textArea.select();
-  // 执行复制命令
-  document.execCommand('copy');
-  // 移除临时文本区域
-  document.body.removeChild(textArea);
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    document.body.removeChild(textArea);
+  }
+}
+
+/** 复制并提示结果。剪贴板 API 在页面失焦或没有权限时会失败，再退回 execCommand。 */
+export async function copyWithNotice(text: string) {
+  let copied: boolean;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    copied = legacyCopy(text);
+  }
+  if (copied) notify.success(i18n.t('chat.copied'));
+  else notify.error(i18n.t('chat.copyFailed'));
 }
