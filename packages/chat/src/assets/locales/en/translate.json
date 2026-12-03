@@ -65,6 +65,7 @@
       "remove": "Remove page reference",
       "preview": "Preview",
       "previewTitle": "Page content preview",
+      "openOriginal": "Open original",
       "tokens": "About {{count}} tokens",
       "overContext": "Exceeds the context window ({{limit}} tokens); the model may not see the full text",
       "truncated": "Content too long, truncated",

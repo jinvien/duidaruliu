@@ -49,6 +49,7 @@
       "remove": "Retirer la référence de page",
       "preview": "Aperçu",
       "previewTitle": "Aperçu du contenu de la page",
+      "openOriginal": "Ouvrir l'original",
       "tokens": "Environ {{count}} tokens",
       "overContext": "Dépasse la fenêtre de contexte ({{limit}} tokens) ; le modèle risque de ne pas voir le texte complet",
       "truncated": "Contenu trop long, tronqué",

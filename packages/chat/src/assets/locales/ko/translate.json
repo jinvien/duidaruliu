@@ -49,6 +49,7 @@
       "remove": "페이지 인용 제거",
       "preview": "미리보기",
       "previewTitle": "페이지 내용 미리보기",
+      "openOriginal": "원문 열기",
       "tokens": "약 {{count}} 토큰",
       "overContext": "컨텍스트 창({{limit}} 토큰)을 초과했습니다. 모델이 전문을 보지 못할 수 있습니다",
       "truncated": "본문이 너무 길어 잘렸습니다",

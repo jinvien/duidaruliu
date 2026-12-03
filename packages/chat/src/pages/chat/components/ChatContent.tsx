@@ -1,20 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, GlassGroup, usePresence } from '@ddrl/ui';
-import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  FileText,
-  Image as ImageIcon,
-  MessageCircle,
-  RefreshCw,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
+import SentPageRef from './SentPageRef';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
 
@@ -27,7 +20,6 @@ import { dropLastAssistantTurn } from '../../../utils/chatTurn';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
-import { hostnameOf } from '../../../utils/url';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
@@ -521,25 +513,7 @@ function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; 
           ))}
         </div>
       ) : null}
-      {page ? (
-        <a
-          href={page.url}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex w-fit max-w-[85%] min-w-0 items-center gap-1.5 rounded-card border border-line px-3 py-1.5 text-xs text-muted-foreground"
-        >
-          <FileText className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-brand" />
-          <span className="truncate underline-offset-4 transition-colors duration-150 group-hover:text-brand group-hover:underline">
-            {page.title} · {hostnameOf(page.url)}
-          </span>
-          {page.images?.length ? (
-            <span className="inline-flex shrink-0 items-center gap-0.5 transition-colors duration-150 group-hover:text-brand">
-              <ImageIcon className="size-3" />
-              {page.images.length}
-            </span>
-          ) : null}
-        </a>
-      ) : null}
+      {page ? <SentPageRef page={page} /> : null}
       {text ? (
         <div className="max-w-[85%] rounded-card bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
           {text}
