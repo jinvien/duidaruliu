@@ -18,13 +18,16 @@ import {
   GlassSurface,
   Menu,
   MenuItem,
+  MenuLabel,
   notify,
   usePresence,
 } from '@ddrl/ui';
-import { ArrowUp, FileText, ImagePlus, Plus, Square, X } from 'lucide-react';
+import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, X, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { agentIsStreaming, getAgentActivity, subscribeAgentActivity } from '../../../agent/runtime';
+import { decideToolApproval, getPendingToolApproval } from '../../../mcp/approval';
+import { saveToolApprovalMode } from '../../../store/mcpSlice';
 import { useAppSelector, useAppDispatch } from '../../../hooks/useStore';
 import { composerCanSend, composerEnterAction, composerStopVisible } from '../composer';
 import store from '../../../store';
@@ -64,8 +67,66 @@ import ToolApprovalCard from './ToolApproval';
 import PageRefCard, { PageStatusCard, type PageChip } from './PageRefCard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
+import type { ToolApprovalMode } from '../../../mcp/approval';
 
 type PendingImage = ChatImage & { id: string };
+
+/** 工具调用前是否询问。只在工具开着时出现，切到始终允许会顺手放行正在等待的那一次。 */
+const ApprovalModeMenu: React.FC = () => {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const mode = useAppSelector((state) => state.mcp.approvalMode);
+  const choose = (next: ToolApprovalMode) => {
+    dispatch(saveToolApprovalMode(next));
+    if (next === 'allow' && getPendingToolApproval()) decideToolApproval('once');
+  };
+  const options: { value: ToolApprovalMode; icon: React.ReactNode; label: string; hint: string }[] =
+    [
+      {
+        value: 'ask',
+        icon: <Hand className="size-4" />,
+        label: t('chat.approval.ask'),
+        hint: t('chat.approval.askHint'),
+      },
+      {
+        value: 'allow',
+        icon: <Zap className="size-4" />,
+        label: t('chat.approval.allow'),
+        hint: t('chat.approval.allowHint'),
+      },
+    ];
+  const current = options.find((option) => option.value === mode) ?? options[0];
+  return (
+    <Menu
+      side="top"
+      trigger={
+        <Button
+          variant="glass"
+          size="icon-sm"
+          aria-label={`${t('chat.approval.title')}: ${current.label}`}
+          className="text-muted-foreground"
+        >
+          {current.icon}
+        </Button>
+      }
+    >
+      <MenuLabel>{t('chat.approval.title')}</MenuLabel>
+      {options.map((option) => (
+        <MenuItem
+          key={option.value}
+          checked={option.value === mode}
+          onClick={() => choose(option.value)}
+        >
+          {option.icon}
+          <span className="min-w-0">
+            <span className="block">{option.label}</span>
+            <span className="block text-xs text-muted-foreground">{option.hint}</span>
+          </span>
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+};
 
 const ChatSender: React.FC = () => {
   const { t } = useTranslation();
@@ -77,6 +138,7 @@ const ChatSender: React.FC = () => {
   const selectedKey = useAppSelector(selectSelectedModelKey);
   const { responseStatus } = useAppSelector((state) => state.chat);
   const quickCategories = useAppSelector((state) => state.quickCommand.categories);
+  const toolsEnabled = useAppSelector((state) => state.mcp.toolsEnabled);
   const quickOptions = useMemo(() => toSuggestionOptions(quickCategories), [quickCategories]);
 
   const page = useAppSelector((state) => state.page);
@@ -461,6 +523,7 @@ const ChatSender: React.FC = () => {
                 </Menu>
               ) : null}
               <ModelPicker />
+              {toolsEnabled ? <ApprovalModeMenu /> : null}
               <div className="ml-auto">
                 {stopVisible ? (
                   <Button

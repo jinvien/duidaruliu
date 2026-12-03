@@ -17,13 +17,9 @@ import { modelHasTools, modelHasVision } from '../utils/modelCapability';
 import {
   cancelPendingToolApproval,
   clearSessionToolAllows,
-  decideToolApproval,
-  getPendingToolApproval,
   isToolAllowedForSession,
   requestToolApproval,
 } from '../mcp/approval';
-
-export { decideToolApproval, getPendingToolApproval, isToolAllowedForSession };
 import { listCallableMcpTools, setMcpToolsChangedListener } from '../mcp/session';
 import { blockReasonForToolDecision, buildAgentTools } from '../mcp/tools';
 
@@ -355,6 +351,7 @@ const agent = new Agent({
     if (signal?.aborted) {
       return { block: true, reason: blockReasonForToolDecision('aborted', true) ?? '' };
     }
+    if (store.getState().mcp.approvalMode === 'allow') return undefined;
     if (isToolAllowedForSession(toolCall.name)) return undefined;
     const decision = await requestToolApproval(
       {

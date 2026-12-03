@@ -5,11 +5,6 @@ export function composerStopVisible(status: ResponseStatus): boolean {
   return status === 'waiting' || status === 'outputting' || status === 'tool';
 }
 
-/** 外层快捷指令用了 Cascader。空格和回车冒泡上去会被当成打开菜单，并 preventDefault。 */
-export function composerKeyStopsCascader(key: string): boolean {
-  return key === 'Enter' || key === ' ';
-}
-
 export type ComposerEnterAction = 'send' | 'break-line' | 'insert-line' | 'ignore';
 
 /**

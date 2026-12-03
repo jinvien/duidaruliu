@@ -22,4 +22,4 @@ function Card({
   return <div className={cn(cardVariants({ variant }), className)} {...props} />;
 }
 
-export { Card, cardVariants };
+export { Card };

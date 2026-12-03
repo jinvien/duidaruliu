@@ -11,6 +11,7 @@ function Collapsible({
   open,
   onOpenChange,
   triggerClassName,
+  panelClassName,
 }: {
   title: React.ReactNode;
   children: React.ReactNode;
@@ -19,6 +20,8 @@ function Collapsible({
   onOpenChange?: (open: boolean) => void;
   /** 标题行的额外内边距。默认贴着容器左缘，卡片行自己补 12px。 */
   triggerClassName?: string;
+  /** 展开区默认缩进到标题文字处，自带层级线的内容可以改掉。 */
+  panelClassName?: string;
 }) {
   const [inner, setInner] = useState(defaultOpen);
   const isOpen = open ?? inner;
@@ -41,7 +44,12 @@ function Collapsible({
         />
         <span className="min-w-0 flex-1">{title}</span>
       </CollapsiblePrimitive.Trigger>
-      <CollapsiblePrimitive.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-220 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none">
+      <CollapsiblePrimitive.Panel
+        className={cn(
+          'h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-220 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none',
+          panelClassName
+        )}
+      >
         {children}
       </CollapsiblePrimitive.Panel>
     </CollapsiblePrimitive.Root>

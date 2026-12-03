@@ -24,7 +24,12 @@ import {
 } from '../store/customModelSlice';
 import { selectCombinedModels, selectSelectedModelKey } from '../models/selection';
 import type { OllamaModelParams } from '../hooks/useOllama';
-import { initializeMcp, setMcpServers, setMcpToolsEnabled } from '../store/mcpSlice';
+import {
+  initializeMcp,
+  setMcpServers,
+  setMcpToolsEnabled,
+  setToolApprovalMode,
+} from '../store/mcpSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useStore';
 import { refreshAgentTools } from '../agent/runtime';
 import { readMcpLocalChange } from '../mcp/page';
@@ -239,6 +244,7 @@ const ThemedApp: React.FC<ChatRootProps> = ({ ownsRuntime, onRuntimeStop }) => {
       if (!next) return;
       if (next.servers) dispatch(setMcpServers(next.servers));
       if (next.toolsEnabled !== undefined) dispatch(setMcpToolsEnabled(next.toolsEnabled));
+      if (next.approvalMode) dispatch(setToolApprovalMode(next.approvalMode));
     });
   }, [dispatch, ownsRuntime]);
 

@@ -1,19 +1,12 @@
 {
   "chat": {
-    "think": "思考中...",
     "codeCopy": "代码复制成功",
     "renderError": "渲染出错",
     "messageCopy": "消息复制成功",
     "waitingForEnd": "请等待当前对话结束",
-    "isLatest": "已是最新的对话",
-    "serverNotStart": "ollama 服务未启动",
-    "serviceUnreachable": "连不上 {{url}}",
-    "serviceUnreachableDetail": "连不上 {{url}}：{{detail}}",
     "serviceRetry": "重试",
-    "modelsLoadFailed": "没读到 {{url}} 的模型列表",
     "backToChat": "返回聊天",
     "settingsTitle": "设置",
-    "thinkDone": "思考",
     "regenerate": "重新生成",
     "usage": {
       "label": "用量",
@@ -29,9 +22,6 @@
     },
     "newChat": "新建对话",
     "openSideMenu": "打开侧栏",
-    "openSettingPanel": "打开设置面板",
-    "toggleTheme": "切换主题",
-    "toggleLang": "切换语言",
     "uploadSuccess": "聊天记录导入成功",
     "fileExtFailed": "文件格式不正确",
     "chatHistoryFailed": "聊天记录格式不正确",
@@ -53,7 +43,6 @@
     "imageReadFailed": "图片读取失败",
     "imageLimit": "最多添加 {{count}} 张图片",
     "tools": "工具",
-    "web": "联网",
     "toolsChecking": "工具检测中",
     "toolsUnknown": "工具未知",
     "toolAllowOnce": "允许一次",
@@ -61,21 +50,14 @@
     "toolReject": "拒绝",
     "toolParams": "参数",
     "toolResult": "工具结果",
-    "toolRunning": "{{name}} 执行中",
-    "webSearch": "联网搜索",
     "webSearchRunning": "正在联网搜索",
     "webSearchQuery": "搜索 {{query}}",
     "webSearchVisit": "访问 {{url}}",
     "mcpServerError": "{{names}} 连接失败",
     "mcpServerAuth": "{{names}} 需要登录",
-    "toolsActive": "这次对话会带上 {{count}} 个工具。调用前仍会请你允许。",
+    "toolsActive": "这次对话会带上 {{count}} 个工具。",
     "toolsGate": {
-      "switchOff": "设置里的服务器可以显示已连接，但「把工具交给当前模型」还关着。这次对话不会带上工具。",
-      "modelPending": "正在确认当前模型有没有 tools 能力。确认前这次对话不会带上工具。设置里的已连接只表示服务器连上了。",
-      "modelUnknown": "没能确认当前模型有没有 tools 能力。这次对话不会带上工具。设置里的已连接只表示服务器连上了。",
-      "modelUnsupported": "当前模型已确认没有 tools 能力，这次对话不会把工具发给它。设置里的已连接只表示服务器连上了，和模型能不能调用工具不是一回事。",
-      "modelUnsupportedShort": "无工具",
-      "noTools": "总开关已打开，当前模型也支持工具，但还没有已连接的可用工具。这次对话不会带上工具。"
+      "modelUnsupportedShort": "无工具"
     },
     "page": {
       "attach": "引用当前页面",
@@ -88,7 +70,6 @@
       "tokens": "约 {{count}} tokens",
       "overContext": "超出上下文窗口（{{limit}} tokens），模型可能看不到全文",
       "truncated": "正文过长，已截断",
-      "sourceLabel": "引用页面",
       "imagesOff": "附带图片",
       "imagesOn": "已附带 {{count}} 张图片",
       "imagesLoading": "正在加载图片",
@@ -103,11 +84,7 @@
       "title": "选择模型",
       "empty": "选择模型",
       "thinking": "思考",
-      "thinkingOn": "开启",
-      "thinkingOff": "关闭",
-      "thinkingOffShort": "不思考",
       "thinkingDefault": "服务默认",
-      "thinkingUndeclared": "这个服务没有声明思考模式，请求不会带思考参数。在设置里勾选「思考模式」后可在这里开关。",
       "context": "上下文窗口",
       "contextUnset": "未设置",
       "contextHint": "客户端上下文预算，用于判断引用页面是否超限，不会发给模型接口",
@@ -152,14 +129,22 @@
       "toolRunning": "正在调用 {{name}}",
       "toolDone": "已调用 {{name}}",
       "toolFailed": "{{name}} 调用失败",
-      "copyOutput": "复制结果"
+      "copyOutput": "复制结果",
+      "working": "处理中",
+      "workDone": "已完成 {{count}} 步"
     },
     "capability": {
       "vision": "视觉",
       "tools": "工具",
       "thinking": "思考",
-      "web": "联网搜索",
-      "unconfirmed": "未确认"
+      "web": "联网搜索"
+    },
+    "approval": {
+      "title": "工具调用",
+      "ask": "始终询问",
+      "askHint": "每次调用工具前先请你确认",
+      "allow": "始终允许",
+      "allowHint": "直接调用工具，不再询问"
     }
   },
   "links": {
@@ -173,7 +158,6 @@
     "customModel": "自定义模型"
   },
   "mcpSetting": {
-    "title": "工具 / MCP",
     "storageNotice": "这些值只保存在本机扩展的本地存储里。扩展存储不是密钥保险库。",
     "statusIdle": "未连接",
     "statusConnecting": "连接中",
@@ -182,7 +166,6 @@
     "statusErrorDetail": "连接失败：{{detail}}",
     "authRequired": "需要登录；当前版本只支持预先填写的请求头",
     "stdioOnly": "当前版本只支持 Streamable HTTP",
-    "tools": "工具",
     "noTools": "没有工具",
     "toolsEnabled": "把工具交给当前模型",
     "toolsEnabledExtra": "关闭时请求不带 tools。只有明确具备 tools 能力的模型才会收到工具。",
@@ -191,10 +174,9 @@
     "jsonHelp": "当前版本只连接 Streamable HTTP 的 url。command、args、env、cwd（stdio）、type 或 transport 为 sse 的旧 HTTP+SSE，以及 oauth，都会拒绝保存，不会静默丢掉。POST /mcp 的成功响应本身可以是 text/event-stream，那是 Streamable HTTP 的正常返回，不要因此写成 type: \"sse\"。会保留的字段：url、headers（名字到字符串）、enabled、timeout（秒）、description、rewriteOrigin。没写 rewriteOrigin 时，127.0.0.1、localhost、[::1] 默认改写 Origin，远程地址默认不改写。headers 只存在本机扩展本地存储，不会同步，也不会写进日志。",
     "jsonExamples": "已核对过的公开只读示例，不是全网搜索：DeepWiki 查公共仓库 https://mcp.deepwiki.com/mcp ；Context7 查库文档 https://mcp.context7.com/mcp 。免 key 的 https://mcp.exa.ai/mcp 能完成 initialize 和 tools/list，但 web_search_exa 可能因共享额度返回 429，不保证可用。",
     "jsonRejected": "这份 JSON 没有保存，原来的配置还在。",
-    "jsonSaved": "已保存。打开着的聊天侧栏会按它重新连接。",
     "savedServers": "已保存的服务器",
     "noServers": "还没有已保存的服务器。",
-    "connectionIsNotChat": "这里的「已连接」只表示服务器连上了，不表示这次对话会把工具发给模型。是否带上工具，看总开关和当前模型的 tools 能力。调用前仍会请你允许。",
+    "connectionIsNotChat": "这里的「已连接」只表示服务器连上了，不表示这次对话会把工具发给模型。是否带上工具，看总开关和当前模型的 tools 能力；调用前是否询问，在输入框的工具调用模式里切换。",
     "issueJson": "JSON 无法解析。",
     "issueShape": "需要 {\"mcpServers\":{\"名称\":{\"url\":\"https://.../mcp\"}}} 这样的对象。旧的服务器数组也可以。",
     "issueName": "名称 {{server}} 只能是字母、数字、下划线或短横线，并且要和键一致。",
@@ -209,12 +191,11 @@
     "helpTitle": "说明与示例",
     "loading": "正在读取已保存的配置",
     "jsonSavedShort": "已保存",
-    "jsonUnsaved": "有错误，未保存"
+    "jsonUnsaved": "有错误，未保存",
+    "serverToggle": "启用 {{name}}"
   },
   "customLinkSetting": {
-    "linkSetting": "链接设置",
     "usedForQuickOpen": "自定义链接用于在侧边栏快速打开",
-    "link": "链接",
     "inputTitle": "请输入标题",
     "inputTitlePlaceholder": "标题，建议不超过四个字",
     "inputWebSite": "请输入网址",
@@ -240,7 +221,6 @@
     "addCommand": "添加指令",
     "emptyCategory": "这个分类下还没有指令",
     "restoreDefault": "恢复默认",
-    "restored": "已恢复默认，点保存后生效",
     "editCommand": "编辑指令",
     "renameCategory": "重命名分类",
     "restoreConfirm": "恢复默认会替换当前所有分类和指令。",
@@ -249,10 +229,7 @@
     "contentLabel": "正文"
   },
   "ollamaSetting": {
-    "ollamaSettingSuccess": "Ollama 配置保存成功",
-    "modelSettingSuccess": "模型配置保存成功",
     "baseSetting": "基本设置",
-    "reset": "恢复默认",
     "modelParamsTip": "模型参数设置",
     "modelParamsTip1": "Ollama 模型参数设置，参考：",
     "keepAliveLabel": "保留时间(keep_alive)",
@@ -270,18 +247,15 @@
     "urlInvalid": "请输入以 http:// 或 https:// 开头的地址"
   },
   "formAction": {
-    "add": "添加",
     "delete": "删除",
     "save": "保存",
     "clear": "清空",
-    "saveSuccess": "保存成功",
     "cancel": "取消",
     "close": "关闭",
     "autoSaveHint": "修改后自动保存"
   },
   "prompt": {
     "aiTranslateSelected": {
-      "welcome": "翻译助手",
       "systemPrompt": "你是一位精通多种语言的高级翻译专家。你的任务是识别我提供的文本的语言,并将其准确翻译成指定的目标语言,同时保持原文的含义、语气和细微差别。请在翻译版本中保持正确的语法、拼写和标点符号。",
       "postfix": "请将上方内容翻译成"
     }
@@ -299,12 +273,10 @@
   },
   "customModel": {
     "group": "自定义模型",
-    "title": "自定义模型",
     "description": "一个服务只需配置一次地址和 Key，下面可以添加多个模型。支持 OpenAI Chat Completions、Responses 和 Claude Messages 协议。Responses 可以打开内置联网搜索。API Key 只保存在本机，不会随账号同步。",
     "add": "添加模型",
     "edit": "编辑模型",
     "editAction": "编辑",
-    "inUse": "使用中",
     "empty": "还没有自定义模型。",
     "urlExtra": "填写完整接口地址，协议按末尾路径识别",
     "urlInvalid": "请输入以 http:// 或 https:// 开头的完整请求地址",
@@ -333,7 +305,6 @@
     "saved": "已保存",
     "deleted": "已删除",
     "deleteConfirm": "删除服务 {{name}} 及其下所有模型？",
-    "listHint": "点击模型名即可切换使用",
     "modelNameExtra": "输入后回车，可添加多个；填好地址和 Key 后可从服务的模型列表里选",
     "sharedHint": "以上能力对该服务下的所有模型生效，能力不同的模型请分开添加",
     "context": "上下文窗口",
@@ -346,7 +317,6 @@
     "system": "跟随系统",
     "light": "浅色",
     "dark": "深色",
-    "glass": "玻璃",
     "glassClear": "透明",
     "glassRegular": "标准",
     "glassSolid": "着色",

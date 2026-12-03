@@ -1,7 +1,9 @@
 import { validateMcpServerConfig } from '@earendil-works/pi-mcp';
 
 import {
+  assignOwn,
   headerRecord,
+  isRecord,
   isHttpHeaderName,
   isHttpHeaderValue,
   mcpOriginRewriteDefault,
@@ -34,10 +36,6 @@ export type McpConfigIssue = {
 export type McpConfigParse =
   { ok: true; servers: McpServerRecord[] } | { ok: false; issues: McpConfigIssue[] };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function issue(code: McpConfigIssue['code'], server?: string, detail?: string): McpConfigIssue {
   return {
     code,
@@ -47,15 +45,6 @@ function issue(code: McpConfigIssue['code'], server?: string, detail?: string): 
 }
 
 const STREAMABLE_HTTP = new Set(['http', 'streamable-http']);
-
-function assignOwn(target: Record<string, unknown>, key: string, value: unknown) {
-  Object.defineProperty(target, key, {
-    value,
-    enumerable: true,
-    writable: true,
-    configurable: true,
-  });
-}
 
 /** 编辑器里展示的社区格式。请求头是对象，不写进日志。 */
 export function serversToMcpDocument(servers: readonly McpServerRecord[]): string {

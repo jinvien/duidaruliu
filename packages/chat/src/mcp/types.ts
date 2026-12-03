@@ -27,7 +27,7 @@ export function mcpOriginRewriteDefault(url: string): boolean {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -67,7 +67,7 @@ export function isHttpHeaderValue(value: string): boolean {
   return true;
 }
 
-function assignOwn(target: Record<string, string>, key: string, value: string) {
+export function assignOwn<T>(target: Record<string, T>, key: string, value: T) {
   Object.defineProperty(target, key, {
     value,
     enumerable: true,

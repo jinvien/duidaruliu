@@ -1,8 +1,6 @@
-import type { Dispatch, SetStateAction } from 'react';
 import type { SettingTab } from '../host';
 
 export type AppMode = 'chat' | 'setting' | string;
-export type SetAppMode = Dispatch<SetStateAction<AppMode>>;
 
 export const SHELL_MODE_EVENT = 'ddrl-shell';
 /** In-sidebar navigation. Does not put appMode=setting on the URL, so a refresh keeps the MCP runtime. */

@@ -14,8 +14,7 @@ import {
   PlayCircleStrokeIcon,
 } from 'tdesign-icons-react';
 
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, Button } from '@ddrl/ui';
 
 import LogoIcon from '/logo.svg';
 import pkg from '../../../chrome/package.json';

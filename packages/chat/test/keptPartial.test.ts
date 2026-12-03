@@ -109,6 +109,7 @@ async function main() {
   const { answerModelName, groupChatBlocks, lastAnswerModel } =
     await import('../src/utils/chatView.ts');
   const runtime = await import('../src/agent/runtime.ts');
+  const approval = await import('../src/mcp/approval.ts');
 
   const reported: unknown[] = [];
   runtime.setChatErrorReporter((error) => {
@@ -184,7 +185,7 @@ async function main() {
       if (block.kind !== 'assistant') return [];
       const isLast = index === blocks.length - 1;
       const waiting = isLast && responseStatus === 'waiting';
-      if (block.segments.length === 0 && !(pendingTool && isLast) && !waiting) return [];
+      if (block.parts.length === 0 && !(pendingTool && isLast) && !waiting) return [];
       return [block];
     });
   };
@@ -351,8 +352,8 @@ async function main() {
     ]);
     store.dispatch(setMessages({ messages: [{ role: 'user', content: '用工具', createdAt: 1 }] }));
     const turn = runtime.startAssistantTurn();
-    await waitFor(() => runtime.getPendingToolApproval()?.id === 'echo');
-    runtime.decideToolApproval('once');
+    await waitFor(() => approval.getPendingToolApproval()?.id === 'echo');
+    approval.decideToolApproval('once');
     await waitFor(() => store.getState().chat.messages.at(-1)?.content === '跟进');
     runtime.abortAgent();
     await withTimeout(turn);

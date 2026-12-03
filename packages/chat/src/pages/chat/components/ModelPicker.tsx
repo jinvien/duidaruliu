@@ -15,7 +15,7 @@ import {
   setCustomModelThinking,
   setCustomModelWebSearch,
 } from '../../../store/customModelSlice';
-import { setMcpToolsEnabled } from '../../../store/mcpSlice';
+import { saveMcpToolsEnabled } from '../../../store/mcpSlice';
 import {
   customModelIdFromKey,
   customModelKey,
@@ -222,10 +222,7 @@ const ModelPickerPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           checked={mcpToolsEnabled}
           disabled={toolsDisabled}
           hint={toolsHint}
-          onCheckedChange={(checked) => {
-            dispatch(setMcpToolsEnabled(checked));
-            void storageSet('local', { mcpToolsEnabled: checked });
-          }}
+          onCheckedChange={(checked) => dispatch(saveMcpToolsEnabled(checked))}
         />
         {activeCustom ? (
           <div className="flex items-center justify-between gap-2 px-1 py-1.5">

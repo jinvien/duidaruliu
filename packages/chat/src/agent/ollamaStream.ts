@@ -68,15 +68,6 @@ type OllamaChunk = {
   error?: unknown;
 };
 
-/**
- * 思考字段折进现有 `<think>` 渲染。正文里已经有 think 标签时只保留这一处，避免两段思考叠在一起。
- */
-export function foldAssistantText(thinking: string, content: string): string {
-  if (!thinking) return content;
-  if (content.includes('<think>')) return content;
-  return `<think>${thinking}</think>${content}`;
-}
-
 function countField(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
     ? Math.round(value)

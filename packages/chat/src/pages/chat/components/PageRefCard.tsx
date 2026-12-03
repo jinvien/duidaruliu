@@ -30,8 +30,6 @@ export function hostnameOf(url: string): string {
 }
 
 /** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
-
-/** 引用页面的加载态和失败态，和引用卡片占同一个位置，不再单独弹横条。 */
 export const PageStatusCard: FC<{
   state: 'loading' | 'error';
   text: string;

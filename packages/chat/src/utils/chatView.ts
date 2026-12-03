@@ -2,16 +2,20 @@ import type { Message, MessageUsage } from '../store/chatSlice';
 
 import type { WebSearchStep } from '../agent/custom/webSearch';
 
-export type AssistantSegment =
-  | { type: 'text'; text: string; thinking?: string; searches?: WebSearchStep[] }
+/** 回答之前的过程：思考、联网搜索、工具调用。界面上连续的几步收进同一个工作条。 */
+export type WorkStep =
+  | { type: 'thinking'; text: string }
+  | { type: 'search'; searches: WebSearchStep[] }
   | { type: 'tool'; name: string; content: string; isError?: boolean; pending?: boolean };
+
+export type AssistantPart = { type: 'text'; text: string } | { type: 'work'; steps: WorkStep[] };
 
 export type ChatBlock =
   | { kind: 'message'; message: Message; index: number }
   | {
       kind: 'assistant';
       model: string;
-      segments: AssistantSegment[];
+      parts: AssistantPart[];
       copyText: string;
       lastIndex: number;
       /** 这一块里每次模型调用的用量，按调用顺序。 */
@@ -64,6 +68,43 @@ function prettifyToolSegment(name: string): string {
   return words.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
 
+const THINK_TAG = /<think>([\s\S]*?)(?:<\/think>|$)/g;
+
+/**
+ * 部分本地模型把思考写在正文的 `<think>` 里，有的只输出闭合标签。
+ * 拆出来和思考字段走同一个工作条，复制时也不会带上。
+ */
+export function splitThinkTags(content: string): { thinking: string; text: string } {
+  if (!content.includes('<think>')) {
+    const close = content.indexOf('</think>');
+    if (close < 0) return { thinking: '', text: content };
+    return {
+      thinking: content.slice(0, close).trim(),
+      text: content.slice(close + '</think>'.length).replace(/^\s+/, ''),
+    };
+  }
+  const thoughts: string[] = [];
+  const text = content.replace(THINK_TAG, (_, thought: string) => {
+    thoughts.push(thought.trim());
+    return '';
+  });
+  return { thinking: thoughts.filter(Boolean).join('\n\n'), text: text.replace(/^\s+/, '') };
+}
+
+/** 正在执行的工具还没有结果消息，先接在最后一个工作条后面。 */
+export function withPendingTool(
+  parts: readonly AssistantPart[],
+  tool: { name: string; content: string } | null
+): AssistantPart[] {
+  if (!tool) return [...parts];
+  const step: WorkStep = { type: 'tool', name: tool.name, content: tool.content, pending: true };
+  const last = parts.at(-1);
+  if (last?.type === 'work') {
+    return [...parts.slice(0, -1), { type: 'work', steps: [...last.steps, step] }];
+  }
+  return [...parts, { type: 'work', steps: [step] }];
+}
+
 /**
  * 同一轮用户提问后的助手正文、工具结果和后续正文在界面上合成一块。
  * Redux 仍按条保存，避免跟进正文丢失。
@@ -103,25 +144,29 @@ function toAssistantBlock(
       ?.model,
     selectedModel
   );
-  const segments: AssistantSegment[] = [];
+  const parts: AssistantPart[] = [];
   const answers: string[] = [];
   const usages: MessageUsage[] = [];
   const createdAt = messages[0]?.createdAt ?? 0;
+  const pushStep = (step: WorkStep) => {
+    const last = parts.at(-1);
+    if (last?.type === 'work') last.steps.push(step);
+    else parts.push({ type: 'work', steps: [step] });
+  };
   for (const message of messages) {
     if (message.role === 'assistant') {
       if (message.usage) usages.push(message.usage);
-      const searches = message.searches?.length ? message.searches : undefined;
-      if (!message.content.trim() && !message.thinking?.trim() && !searches) continue;
-      segments.push({
-        type: 'text',
-        text: message.content,
-        ...(message.thinking ? { thinking: message.thinking } : {}),
-        ...(searches ? { searches } : {}),
-      });
-      if (message.content.trim()) answers.push(message.content.trim());
+      const inline = splitThinkTags(message.content);
+      const thinking = [message.thinking?.trim(), inline.thinking].filter(Boolean).join('\n\n');
+      if (thinking) pushStep({ type: 'thinking', text: thinking });
+      if (message.searches?.length) pushStep({ type: 'search', searches: message.searches });
+      if (inline.text.trim()) {
+        parts.push({ type: 'text', text: inline.text });
+        answers.push(inline.text.trim());
+      }
       continue;
     }
-    segments.push({
+    pushStep({
       type: 'tool',
       name: readableToolName(message.toolDisplayName, message.toolName),
       content: message.content,
@@ -131,7 +176,7 @@ function toAssistantBlock(
   return {
     kind: 'assistant',
     model,
-    segments,
+    parts,
     copyText: answers.join('\n\n'),
     lastIndex,
     usages,

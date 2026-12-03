@@ -14,5 +14,3 @@ export const GLASS_RADIUS = {
   /** 整屏或半屏 Sheet。 */
   sheet: 28,
 } as const;
-
-export type GlassRadiusKey = keyof typeof GLASS_RADIUS;
