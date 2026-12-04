@@ -24,6 +24,7 @@
     "imageUnsupported": "Format d'image non pris en charge",
     "imageReadFailed": "Échec de la lecture de l'image",
     "imageLimit": "{{count}} images maximum",
+    "imageAdding": "Ajout des images",
     "imagePreview": {
       "label": "Aperçu de l'image",
       "open": "Prévisualiser l'image",
@@ -118,6 +119,7 @@
       "searchResults": "{{count}} résultats",
       "copyOutput": "Copier le résultat",
       "working": "En cours",
+      "waiting": "En attente de confirmation",
       "workDone": "Terminé · {{count}} étapes"
     },
     "capability": {

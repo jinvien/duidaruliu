@@ -5,6 +5,7 @@ import { Card, Collapsible } from '@ddrl/ui';
 
 import { parseHttpUrl } from '../../../utils/url';
 import { ActivityBody, ActivityFrame } from './activityFrame';
+import { ToolConfirmBlock } from './ToolApproval';
 
 import type { WorkStep } from '../../../utils/chatView';
 
@@ -185,14 +186,16 @@ function StepDetail({ step }: { step: WorkStep }) {
   );
 }
 
-/** 展开时只写状态和耗时。最新一步的正文留在面板里，折起来才收到标题上。 */
+/** 展开时只写状态和耗时。等确认时换成提醒色，不再转圈。 */
 function StatusTitle({
   live,
+  awaiting,
   count,
   failed,
   elapsed,
 }: {
   live: boolean;
+  awaiting: boolean;
   count: number;
   failed: boolean;
   elapsed: number | null;
@@ -200,15 +203,50 @@ function StatusTitle({
   const { t } = useTranslation();
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2">
-      {live ? (
+      {awaiting ? (
+        <TriangleAlert className="size-4 shrink-0 text-warning" />
+      ) : live ? (
         <LoaderCircle className="size-4 shrink-0 animate-spin text-muted-foreground" />
       ) : (
         <ListChecks className="size-4 shrink-0 text-muted-foreground" />
       )}
-      <span className="min-w-0 flex-1 truncate">
-        {live ? t('chat.activity.working') : t('chat.activity.workDone', { count })}
+      <span className={`min-w-0 flex-1 truncate ${awaiting ? 'text-warning' : ''}`}>
+        {awaiting
+          ? t('chat.activity.waiting')
+          : live
+            ? t('chat.activity.working')
+            : t('chat.activity.workDone', { count })}
       </span>
-      {failed && !live ? <TriangleAlert className="size-4 shrink-0 text-danger" /> : null}
+      {failed && !live && !awaiting ? (
+        <TriangleAlert className="size-4 shrink-0 text-danger" />
+      ) : null}
+      {elapsed != null ? (
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+          {formatElapsed(elapsed)}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** 折叠后仍要看得出有调用在等确认，名字跟在状态后面。 */
+function WaitingTitle({
+  name,
+  serverName,
+  elapsed,
+}: {
+  name: string;
+  serverName?: string;
+  elapsed: number | null;
+}) {
+  const { t } = useTranslation();
+  const label = name || t('chat.toolResult');
+  const detail = serverName ? `${label} · ${serverName}` : label;
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-2">
+      <TriangleAlert className="size-4 shrink-0 text-warning" />
+      <span className="shrink-0 text-warning">{t('chat.activity.waiting')}</span>
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">{detail}</span>
       {elapsed != null ? (
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
           {formatElapsed(elapsed)}
@@ -222,20 +260,27 @@ function StatusTitle({
  * 一段连续的过程（思考、联网、工具）收进同一个卡片，超过最高高度后内部滚动。
  * 执行中默认展开，这一轮全部结束后自动收起。进行中跟着最新一步滚到底，用户往上翻就停下。
  * 展开时标题固定为状态和耗时；折叠时才显示最新一步的预览。
+ * 等确认时两种状态都改成等待：提醒色，不再转圈。折叠后带上待确认的调用名字。
  */
 export default function WorkGroup({
   steps,
   live,
   startedAt,
+  preview = false,
+  defaultOpen,
 }: {
   steps: WorkStep[];
   live: boolean;
   /** 这一轮开始的时间。进行中用它计算耗时，刷新后也不会从 0 重计。 */
   startedAt?: number;
+  /** 画廊只展示这一步，按钮不提交决定。 */
+  preview?: boolean;
+  /** 不传时执行中展开。画廊用它摆出折叠后的样子。 */
+  defaultOpen?: boolean;
 }) {
   const { t } = useTranslation();
   // 只有还在执行时默认展开。历史记录和已经结束的一轮进来就是折叠的。
-  const [open, setOpen] = useState(live);
+  const [open, setOpen] = useState(defaultOpen ?? live);
   const wasLive = useRef(live);
   useEffect(() => {
     if (wasLive.current && !live) setOpen(false);
@@ -250,12 +295,30 @@ export default function WorkGroup({
   });
   const last = steps.at(-1);
   if (!last) return null;
-  const single = steps.length === 1;
+  const confirm = last.type === 'tool' && last.confirm ? last : undefined;
+  // 等确认的调用就在这一条里。展开和折叠的标题都改成等待态。
+  const awaiting = confirm != null;
+  const listed = confirm ? steps.slice(0, -1) : steps;
+  const single = listed.length === 1 && !confirm;
   const failed = steps.some((step) => step.type === 'tool' && step.isError);
   const lastRunning = stepRunning(last, live, true);
 
-  const title = open ? (
-    <StatusTitle live={live} count={steps.length} failed={failed} elapsed={elapsed} />
+  const confirmName = confirm?.type === 'tool' ? confirm.name : '';
+  const confirmServer = confirm?.type === 'tool' ? confirm.serverName : undefined;
+  const title = awaiting ? (
+    open ? (
+      <StatusTitle live={live} awaiting count={steps.length} failed={failed} elapsed={elapsed} />
+    ) : (
+      <WaitingTitle name={confirmName} serverName={confirmServer} elapsed={elapsed} />
+    )
+  ) : open ? (
+    <StatusTitle
+      live={live}
+      awaiting={false}
+      count={steps.length}
+      failed={failed}
+      elapsed={elapsed}
+    />
   ) : (
     <span className="flex min-w-0 flex-1 items-center gap-2">
       <StepTitle step={last} running={lastRunning} />
@@ -271,42 +334,55 @@ export default function WorkGroup({
         open={open}
         onOpenChange={setOpen}
         variant="inset"
+        tone={awaiting ? 'warning' : 'default'}
         panelClassName="pl-0"
         title={title}
       >
         <div
           ref={boxRef}
-          className="max-h-72 overflow-y-auto overscroll-contain"
+          className="max-h-72 overflow-x-clip overflow-y-auto overscroll-contain"
           onScroll={(event) => {
             const box = event.currentTarget;
             stickRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 16;
           }}
         >
-          {single ? (
-            <div className="pl-6">
-              {last.type === 'tool' ? (
-                <p className="m-0 pb-1 text-sm">{last.name || t('chat.toolResult')}</p>
-              ) : null}
-              <StepDetail step={last} />
+          {listed.length ? (
+            single ? (
+              <div className="pl-6">
+                {listed[0]?.type === 'tool' ? (
+                  <p className="m-0 pb-1 text-sm">{listed[0].name || t('chat.toolResult')}</p>
+                ) : null}
+                {listed[0] ? <StepDetail step={listed[0]} /> : null}
+              </div>
+            ) : (
+              <div className={`ml-2 border-l border-line pl-1${confirm ? '' : ' mb-2'}`}>
+                {listed.map((step, index) => (
+                  <Collapsible
+                    key={index}
+                    triggerClassName="px-2 py-1.5"
+                    title={
+                      <StepTitle
+                        step={step}
+                        running={stepRunning(step, live, index === listed.length - 1 && !confirm)}
+                      />
+                    }
+                  >
+                    <StepDetail step={step} />
+                  </Collapsible>
+                ))}
+              </div>
+            )
+          ) : null}
+          {confirm ? (
+            <div className="mb-2 pl-6">
+              <ToolConfirmBlock
+                name={confirm.name}
+                serverName={confirm.serverName}
+                content={confirm.content}
+                preview={preview}
+              />
             </div>
-          ) : (
-            <div className="mb-2 ml-2 border-l border-line pl-1">
-              {steps.map((step, index) => (
-                <Collapsible
-                  key={index}
-                  triggerClassName="px-2 py-1.5"
-                  title={
-                    <StepTitle
-                      step={step}
-                      running={stepRunning(step, live, index === steps.length - 1)}
-                    />
-                  }
-                >
-                  <StepDetail step={step} />
-                </Collapsible>
-              ))}
-            </div>
-          )}
+          ) : null}
         </div>
       </Collapsible>
     </Card>

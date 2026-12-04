@@ -40,6 +40,7 @@
     "imageUnsupported": "Unsupported image format",
     "imageReadFailed": "Failed to read image",
     "imageLimit": "Up to {{count}} images",
+    "imageAdding": "Adding images",
     "imagePreview": {
       "label": "Image preview",
       "open": "Preview image",
@@ -134,6 +135,7 @@
       "searchResults": "{{count}} results",
       "copyOutput": "Copy output",
       "working": "Running",
+      "waiting": "Waiting for confirmation",
       "workDone": "Done · {{count}} steps"
     },
     "capability": {

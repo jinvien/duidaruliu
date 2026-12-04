@@ -24,6 +24,7 @@
     "imageUnsupported": "Formato de imagen no compatible",
     "imageReadFailed": "No se pudo leer la imagen",
     "imageLimit": "Como máximo {{count}} imágenes",
+    "imageAdding": "Añadiendo imágenes",
     "imagePreview": {
       "label": "Vista previa de la imagen",
       "open": "Ver imagen",
@@ -118,6 +119,7 @@
       "searchResults": "{{count}} resultados",
       "copyOutput": "Copiar salida",
       "working": "Trabajando",
+      "waiting": "Esperando confirmación",
       "workDone": "Listo · {{count}} pasos"
     },
     "capability": {

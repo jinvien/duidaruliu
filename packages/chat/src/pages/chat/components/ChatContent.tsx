@@ -5,6 +5,7 @@ import React, {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { Button, GlassGroup, usePresence } from '@ddrl/ui';
 import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
@@ -15,6 +16,7 @@ import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
 import { ImagePreview, PreviewImageButton, usePreviewSlot } from '../../../components/ImagePreview';
+import SentImageFrame from '../../../components/SentImageFrame';
 import SentPageRef from './SentPageRef';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
@@ -25,6 +27,7 @@ import { setIsViewHistoryMode } from '../../../store/historySlice';
 import { setMessages } from '../../../store/chatSlice';
 import { selectSelectedModelLabel } from '../../../models/selection';
 import { dropLastAssistantTurn } from '../../../utils/chatTurn';
+import { getPendingToolApproval, subscribeToolApproval } from '../../../mcp/approval';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
@@ -289,6 +292,11 @@ const ChatContent: React.FC = () => {
 
   const messages = useAppSelector((state) => state.chat.messages);
   const pendingTool = useAppSelector((state) => state.chat.pendingTool);
+  const toolApproval = useSyncExternalStore(
+    subscribeToolApproval,
+    getPendingToolApproval,
+    getPendingToolApproval
+  );
   const selectedModel = useAppSelector(selectSelectedModelLabel);
   const { responseStatus } = useAppSelector((state) => state.chat);
   const { isDarkMode } = useAppSelector((state) => state.app);
@@ -360,7 +368,7 @@ const ChatContent: React.FC = () => {
       setAtBottom(isPinnedToBottom(nextBox));
     });
     return () => cancelAnimationFrame(frame);
-  }, [messages, pendingTool, responseStatus]);
+  }, [messages, pendingTool, responseStatus, toolApproval]);
 
   useEffect(() => {
     const next = scrollerRef.current;
@@ -502,12 +510,19 @@ const ChatContent: React.FC = () => {
           const waiting = isLast && responseStatus === 'waiting';
           const parts = withPendingTool(
             block.parts,
-            pendingTool && isLast
+            toolApproval && isLast
               ? {
-                  name: readableToolName(pendingTool.displayName, pendingTool.name),
-                  content: pendingTool.argumentsText,
+                  name: toolApproval.displayName || toolApproval.id,
+                  serverName: toolApproval.serverName,
+                  content: JSON.stringify(toolApproval.args ?? {}),
+                  confirm: true,
                 }
-              : null
+              : pendingTool && isLast
+                ? {
+                    name: readableToolName(pendingTool.displayName, pendingTool.name),
+                    content: pendingTool.argumentsText,
+                  }
+                : null
           );
           if (parts.length === 0 && !waiting) return null;
           const turnLive = isLast && responseStatus !== 'end';
@@ -610,27 +625,15 @@ function UserImages({ images }: { images: ChatImage[] }) {
   if (!visible.length) return null;
   return (
     <>
-      <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
-        {visible.map((image, index) => (
-          <PreviewImageButton
-            key={image.source}
-            alt={image.alt}
-            className="block max-w-full"
-            onClick={() => setPreviewIndex(index)}
-          >
-            <img
-              src={image.src}
-              alt=""
-              className="max-h-40 max-w-full rounded-media"
-              onError={() =>
-                setFailed((current) =>
-                  current.includes(image.source) ? current : [...current, image.source]
-                )
-              }
-            />
-          </PreviewImageButton>
-        ))}
-      </div>
+      <SentImageFrame
+        images={visible}
+        onOpen={setPreviewIndex}
+        onError={(index) => {
+          const source = visible[index]?.source;
+          if (source == null) return;
+          setFailed((current) => (current.includes(source) ? current : [...current, source]));
+        }}
+      />
       <ImagePreview
         open={previewIndex != null}
         images={visible}

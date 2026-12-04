@@ -21,6 +21,7 @@ import {
 
 import type { WorkStep } from '../../../../../packages/chat/src/utils/chatView';
 
+import { Approval } from './approval';
 import { Section, Specimen } from './stage';
 
 /** 订阅聊天文案。网页包不直接依赖 react-i18next，语言切换仍要让这里重绘。 */
@@ -83,6 +84,7 @@ export function Product() {
       <SettingsList />
       <Bar />
       <Work />
+      <Approval />
       <Thumbs />
       <Editor />
     </>

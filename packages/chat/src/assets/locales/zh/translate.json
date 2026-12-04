@@ -40,6 +40,7 @@
     "imageUnsupported": "不支持的图片格式",
     "imageReadFailed": "图片读取失败",
     "imageLimit": "最多添加 {{count}} 张图片",
+    "imageAdding": "正在添加图片",
     "imagePreview": {
       "label": "图片预览",
       "open": "预览图片",
@@ -134,6 +135,7 @@
       "searchResults": "{{count}} 条结果",
       "copyOutput": "复制结果",
       "working": "任务执行中",
+      "waiting": "等待确认",
       "workDone": "已完成 {{count}} 步"
     },
     "capability": {

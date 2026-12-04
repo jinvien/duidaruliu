@@ -65,13 +65,35 @@ import {
 import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
 import ModelPicker from './ModelPicker';
 import ModelStatusCard from './ModelStatusCard';
-import ToolApprovalCard from './ToolApproval';
 import PageRefCard, { PageStatusCard, type PageChip } from './PageRefCard';
 
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { ToolApprovalMode } from '../../../mcp/approval';
 
 type PendingImage = ChatImage & { id: string };
+
+function ImageAddBar({ ratio, label }: { ratio: number; label: string }) {
+  const value = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
+  const shown = Math.max(value, 8);
+  return (
+    <div className="space-y-1">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
+        aria-label={label}
+        className="h-1 overflow-hidden rounded-full bg-fill"
+      >
+        <div
+          className="h-full rounded-full bg-brand transition-[width] duration-150"
+          style={{ width: `${shown}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 /** 工具调用前是否询问。只在工具开着时出现，切到始终允许会顺手放行正在等待的那一次。 */
 const ApprovalModeMenu: React.FC = () => {
@@ -151,6 +173,8 @@ const ChatSender: React.FC = () => {
   const caretRef = useRef<number | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [adding, setAdding] = useState<number | null>(null);
+  const addingRef = useRef(false);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [highlight, setHighlight] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -206,7 +230,7 @@ const ChatSender: React.FC = () => {
 
   const addImageFiles = useCallback(
     async (fileList: File[]) => {
-      if (!visionEnabledRef.current || !fileList.length) return;
+      if (!visionEnabledRef.current || !fileList.length || addingRef.current) return;
       const room = MAX_CHAT_IMAGES - pendingImages.length;
       if (room <= 0) {
         notify.warning(t('chat.imageLimit', { count: MAX_CHAT_IMAGES }));
@@ -214,24 +238,35 @@ const ChatSender: React.FC = () => {
       }
       const files = fileList.slice(0, room);
       if (fileList.length > room) notify.warning(t('chat.imageLimit', { count: MAX_CHAT_IMAGES }));
-      const next: PendingImage[] = [];
-      for (const file of files) {
-        try {
-          const image = await fileToChatImage(file);
-          next.push({ ...image, id: crypto.randomUUID() });
-        } catch (error) {
-          const reason = error instanceof ChatImageError ? error.reason : 'readFailed';
-          const key =
-            reason === 'tooLarge'
-              ? 'chat.imageTooLarge'
-              : reason === 'unsupported'
-                ? 'chat.imageUnsupported'
-                : 'chat.imageReadFailed';
-          notify.error(t(key));
+      addingRef.current = true;
+      setAdding(0);
+      try {
+        for (let index = 0; index < files.length; index += 1) {
+          const file = files[index];
+          if (!file || !visionEnabledRef.current) return;
+          try {
+            const image = await fileToChatImage(file, (ratio) => {
+              setAdding((index + ratio) / files.length);
+            });
+            if (!visionEnabledRef.current) return;
+            setPendingImages((current) =>
+              [...current, { ...image, id: crypto.randomUUID() }].slice(0, MAX_CHAT_IMAGES)
+            );
+          } catch (error) {
+            const reason = error instanceof ChatImageError ? error.reason : 'readFailed';
+            const key =
+              reason === 'tooLarge'
+                ? 'chat.imageTooLarge'
+                : reason === 'unsupported'
+                  ? 'chat.imageUnsupported'
+                  : 'chat.imageReadFailed';
+            notify.error(t(key));
+          }
         }
+      } finally {
+        addingRef.current = false;
+        setAdding(null);
       }
-      if (!next.length || !visionEnabledRef.current) return;
-      setPendingImages((current) => [...current, ...next].slice(0, MAX_CHAT_IMAGES));
     },
     [pendingImages.length, t]
   );
@@ -305,7 +340,8 @@ const ChatSender: React.FC = () => {
   const pageImagesLoading = page.imageStatus === 'loading';
   const canSend =
     composerCanSend(responseStatus, agentIsStreaming(), userContent.length > 0, backendReady) &&
-    !pageImagesLoading;
+    !pageImagesLoading &&
+    adding == null;
   const slashPanel = usePresence(slashOpen && slashItems.length > 0);
   const lastSlashItems = useRef(slashItems);
   if (slashItems.length) lastSlashItems.current = slashItems;
@@ -336,6 +372,7 @@ const ChatSender: React.FC = () => {
           onRemoveImage={(url) => dispatch(pageImageRemoved(url))}
         />
       ) : null}
+      {adding != null ? <ImageAddBar ratio={adding} label={t('chat.imageAdding')} /> : null}
       {visionEnabled && pendingImages.length > 0 ? (
         <div className="flex gap-2">
           {pendingImages.map((image, index) => (
@@ -380,7 +417,6 @@ const ChatSender: React.FC = () => {
           if (files.length) void addImageFiles(files);
         }}
       />
-      <ToolApprovalCard />
       {hasModelSetupIssue(readiness) ? (
         <ModelStatusCard readiness={readiness} variant="inline" />
       ) : null}
@@ -521,7 +557,7 @@ const ChatSender: React.FC = () => {
                 >
                   {showAttach ? (
                     <MenuItem
-                      disabled={!visionEnabled || imageLimitReached || turnBusy}
+                      disabled={!visionEnabled || imageLimitReached || turnBusy || adding != null}
                       onClick={() => fileInputRef.current?.click()}
                     >
                       <ImagePlus className="size-4" />

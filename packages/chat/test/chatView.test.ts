@@ -168,6 +168,21 @@ function main() {
     );
     const afterText = withPendingTool(working.parts, { name: 'C', content: '{}' });
     assert(afterText.length === 3, 'a running tool after an answer starts a new group');
+    const waiting = withPendingTool(working.parts.slice(0, 1), {
+      name: 'Explain a fragrance note',
+      content: '{}',
+      serverName: 'perfume',
+      confirm: true,
+    });
+    const waitingStep = waiting[0]?.type === 'work' ? waiting[0].steps.at(-1) : undefined;
+    assert(
+      waiting.length === 1 &&
+        waitingStep?.type === 'tool' &&
+        waitingStep.confirm === true &&
+        waitingStep.pending !== true &&
+        waitingStep.serverName === 'perfume',
+      'a tool waiting for confirmation joins the work group without looking in progress'
+    );
   }
 
   const inline = splitThinkTags('<think>想 a < b</think>\n\n正文');

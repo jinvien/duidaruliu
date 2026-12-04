@@ -24,6 +24,7 @@
     "imageUnsupported": "지원하지 않는 이미지 형식입니다",
     "imageReadFailed": "이미지를 읽지 못했습니다",
     "imageLimit": "이미지는 최대 {{count}}장까지 추가할 수 있습니다",
+    "imageAdding": "이미지를 추가하는 중",
     "imagePreview": {
       "label": "이미지 미리보기",
       "open": "이미지 보기",
@@ -118,6 +119,7 @@
       "searchResults": "결과 {{count}}개",
       "copyOutput": "결과 복사",
       "working": "처리 중",
+      "waiting": "확인 대기",
       "workDone": "{{count}}단계 완료"
     },
     "capability": {
