@@ -24,6 +24,15 @@
     "imageUnsupported": "지원하지 않는 이미지 형식입니다",
     "imageReadFailed": "이미지를 읽지 못했습니다",
     "imageLimit": "이미지는 최대 {{count}}장까지 추가할 수 있습니다",
+    "imagePreview": {
+      "label": "이미지 미리보기",
+      "open": "이미지 보기",
+      "openNamed": "{{alt}} 미리보기",
+      "previous": "이전 이미지",
+      "next": "다음 이미지",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "이미지를 표시할 수 없습니다"
+    },
     "tools": "도구",
     "toolsChecking": "도구 확인 중",
     "toolsUnknown": "도구 알 수 없음",

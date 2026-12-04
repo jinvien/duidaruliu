@@ -1,7 +1,7 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
 import { ChatBubbleIcon, FileIcon, HistoryIcon, JumpIcon } from 'tdesign-icons-react';
 
-import { Button, cn } from '@ddrl/ui';
+import { Button, cn, ImagePreview, type ImagePreviewItem } from '@ddrl/ui';
 import { PagePreviewSheet } from '../../../../../packages/chat/src/pages/chat/components/PagePreviewSheet';
 
 import { Section } from './stage';
@@ -18,6 +18,22 @@ const FIGURE = 'https://developer.apple.com/design/glass.png';
 const FIGURE_DATA =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAIAAABqhmJGAAAB7klEQVR42u3TwQkAIAwEwdRt4xIQtAV/JjgwFdyxEWMDXZkABAwIGBAwCBgQMCBgQMAgYEDAgIBBwICAAQEDAgYBAwIGBAwIGAQMCBgQMAgY+DLgmQu4JGAQsIBBwAIGAYOABQwCFjAIGBAwCFjAIGABg4BBwAIGAQsYBAwIGAQsYBCwgEHAgIBBwAIGAQsYBAwCFjAIWMAgYEDAIGABg4AFDAIGBAwCFjAIWMAgYBCwgEHAAgYBAwIGAQsYBCxgEDAIWMAgYAGDgAUMAgYBCxgELGAQMCBgELCAQcACBgGDgAUMAhYwCBgQMAhYwCBgAYOAAQGDgAUMAhYwCBgELGAQsIBBwICAQcACBgELGAQMCBgELGAQsIBBwCBgAYOABQwCBgQMAhYwCFjAIGAQsIBBwAIGAXsFBAwCFjAIWMAgYEDAIGABg4AFDAIGAQsYBCxgEDAgYBCwgEHAAgYBAwIGAQsYBCxgEDAIWMAgYAGDgAEBg4AFDAIWMAgYEDAIWMAgYAGDgEHAAgYBCxgEDAgYBCxgELCAQcAgYAGDgAUMAgYEDAIWMAhYwCBgQMAgYAGDgAUMAgYBVwgYeMAEIGBAwICAQcCAgAEBAwIGAQMCBgQMAgYEDAgYEDAIGBAwIGBAwCBgQMCAgEHAQCcHgpu5C0neD6MAAAAASUVORK5CYII=';
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-brand/40';
+const IMAGE_BUTTON = `cursor-zoom-in border-0 bg-fill p-0 ${FOCUS}`;
+
+function swatch(label: string, color: string, width = 640, height = 640) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${color}"/><text x="50%" y="52%" fill="white" font-size="96" font-family="sans-serif" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const ONE: ImagePreviewItem = { src: swatch('图', '#3b6cff', 960, 400), alt: '一张图片' };
+const MANY: ImagePreviewItem[] = [
+  ['一', '#3b6cff'],
+  ['二', '#7a4dff'],
+  ['三', '#1683c4'],
+  ['四', '#4c5fd7'],
+  ['五', '#2a7ab0'],
+  ['六', '#6a4cc4'],
+].map(([label, color]) => ({ src: swatch(label, color), alt: `第${label}张` }));
 const SAMPLE_PAGE: PageRef = {
   url: PAGE,
   title: TITLE,
@@ -71,6 +87,52 @@ function TextBubble() {
   return (
     <div className="rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed text-white">
       {TEXT}
+    </div>
+  );
+}
+
+function ShortBubble({ text }: { text: string }) {
+  return (
+    <div className="w-fit max-w-full self-end rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed text-white">
+      {text}
+    </div>
+  );
+}
+
+/** 已发出的图片。一张保持原比例。多张用同样大小的缩略图，一行最多四张，多的换行并靠右。 */
+function SentImages({
+  images,
+  onOpen,
+}: {
+  images: ImagePreviewItem[];
+  onOpen: (index: number) => void;
+}) {
+  const only = images.length === 1 ? images[0] : undefined;
+  if (only) {
+    return (
+      <button
+        type="button"
+        aria-label={`预览${only.alt}`}
+        onClick={() => onOpen(0)}
+        className={cn(IMAGE_BUTTON, 'block max-w-48 self-end overflow-hidden rounded-media')}
+      >
+        <img src={only.src} alt="" className="block max-h-32 max-w-48 object-contain" />
+      </button>
+    );
+  }
+  return (
+    <div className="flex max-w-60 flex-wrap justify-end gap-1 self-end">
+      {images.map((image, index) => (
+        <button
+          key={image.alt}
+          type="button"
+          aria-label={`预览${image.alt}`}
+          onClick={() => onOpen(index)}
+          className={cn(IMAGE_BUTTON, 'size-14 shrink-0 overflow-hidden rounded-control')}
+        >
+          <img src={image.src} alt="" className="size-full object-cover" />
+        </button>
+      ))}
     </div>
   );
 }
@@ -143,6 +205,12 @@ function PagePreview({
 
 export function Quotes() {
   const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState<{ images: ImagePreviewItem[]; index: number } | null>(
+    null
+  );
+  const openImages = (images: ImagePreviewItem[], index: number) => setPreview({ images, index });
+  const previewImages = preview?.images ?? [];
+  const previewIndex = preview?.index ?? 0;
   return (
     <Section id="quote">
       <div className="grid gap-4 md:grid-cols-2">
@@ -156,8 +224,36 @@ export function Quotes() {
           <OneLine icon={HistoryIcon} text="昨天：这段玻璃的圆角好像偏大。" />
           <TextBubble />
         </Lane>
+        <Lane name="一张图片" note="按原比例收在气泡上面。点开看大图。">
+          <SentImages images={[ONE]} onOpen={(index) => openImages([ONE], index)} />
+          <ShortBubble text="这张图里是什么" />
+        </Lane>
+        <Lane
+          name="多张图片"
+          note="一行最多四张，多的换到下一行，仍然靠右。点任意一张，从那张开始看，左右按钮和方向键切换。"
+        >
+          <SentImages images={MANY} onOpen={(index) => openImages(MANY, index)} />
+          <ShortBubble text="这几张有什么区别" />
+        </Lane>
       </div>
       <PagePreview open={open} onOpenChange={setOpen} />
+      <ImagePreview
+        open={preview != null}
+        images={previewImages}
+        index={previewIndex}
+        onIndexChange={(index) =>
+          setPreview((current) => (current ? { ...current, index } : current))
+        }
+        onOpenChange={(next) => {
+          if (!next) setPreview(null);
+        }}
+        label="图片预览"
+        closeLabel="关闭"
+        previousLabel="上一张"
+        nextLabel="下一张"
+        positionLabel={`${previewIndex + 1} / ${Math.max(previewImages.length, 1)}`}
+        unavailableLabel="无法显示图片"
+      />
     </Section>
   );
 }

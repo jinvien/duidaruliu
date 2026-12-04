@@ -68,7 +68,7 @@ function Sheet({
           ) : (
             <GlassSurface
               radius={GLASS_RADIUS.sheet}
-              refraction="always"
+              refraction={side === 'left' ? 'rest' : 'always'}
               variant={side === 'left' ? 'thick' : 'regular'}
               pad={8}
               className="flex min-h-0 flex-1 flex-col"

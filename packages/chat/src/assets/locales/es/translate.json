@@ -24,6 +24,15 @@
     "imageUnsupported": "Formato de imagen no compatible",
     "imageReadFailed": "No se pudo leer la imagen",
     "imageLimit": "Como máximo {{count}} imágenes",
+    "imagePreview": {
+      "label": "Vista previa de la imagen",
+      "open": "Ver imagen",
+      "openNamed": "Ver {{alt}}",
+      "previous": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "No se puede mostrar la imagen"
+    },
     "tools": "Herramientas",
     "toolsChecking": "Comprobando herramientas",
     "toolsUnknown": "Herramientas desconocidas",

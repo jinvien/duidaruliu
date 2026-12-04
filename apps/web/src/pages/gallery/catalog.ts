@@ -32,6 +32,7 @@ export const GROUPS = [
       { id: 'tooltip', label: '工具提示', note: '悬停在图标按钮上' },
       { id: 'sheet', label: '弹层', note: '从底部、左侧或整屏盖住当前页' },
       { id: 'confirm', label: '确认', note: '删除或覆盖一组内容之前' },
+      { id: 'images', label: '图片', note: '点开一组图片，左右按钮和方向键切换' },
       { id: 'notify', label: '通知', note: '复制、导入、导出这类在界面上看不出来的结果' },
     ],
   },
@@ -52,8 +53,8 @@ export const GROUPS = [
       { id: 'edit', label: '编辑弹层', note: '新增和编辑单条内容，删除单条不再确认' },
       {
         id: 'quote',
-        label: '文章引用',
-        note: '定稿是一行线框。点文章看抓取后的全文，原文从图标打开',
+        label: '引用',
+        note: '文章是一行线框。图片点开看大图，多张一行最多四张，多的换行',
       },
     ],
   },

@@ -1,4 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Button, GlassGroup, usePresence } from '@ddrl/ui';
 import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -7,6 +14,7 @@ import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/pris
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
+import { ImagePreview, PreviewImageButton, usePreviewSlot } from '../../../components/ImagePreview';
 import SentPageRef from './SentPageRef';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
@@ -20,7 +28,9 @@ import { dropLastAssistantTurn } from '../../../utils/chatTurn';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
+import { listMarkdownImages, sameImageSrc } from '../../../utils/markdownImages';
 
+import type { ImagePreviewItem } from '@ddrl/ui';
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
 
@@ -100,18 +110,70 @@ function lastUserCreatedAt(messages: Message[]) {
   return null;
 }
 
-const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
-  const [visible, setVisible] = useState(true);
-  if (!visible) return null;
+const PREVIEWABLE_SRC = /^(https?:|data:image\/)/i;
+
+function previewableImages(content: string): ImagePreviewItem[] {
+  return listMarkdownImages(content).flatMap((image) =>
+    PREVIEWABLE_SRC.test(image.src) ? [{ src: image.src, alt: image.alt }] : []
+  );
+}
+
+function MarkdownPicture({ src, alt, onClick }: { src: string; alt: string; onClick: () => void }) {
   return (
-    <img
-      src={src}
-      alt=""
-      className="max-h-40 max-w-full rounded-media"
-      onError={() => setVisible(false)}
+    <PreviewImageButton
+      alt={alt}
+      className="my-2 inline-block max-w-full align-top"
+      onClick={onClick}
+    >
+      <img
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="h-auto max-w-full rounded-media"
+      />
+    </PreviewImageButton>
+  );
+}
+
+const AssistantImageFrame = createContext<{
+  generation: number;
+  seen: { current: number };
+  images: ImagePreviewItem[];
+  openGroup: (images: ImagePreviewItem[], index: number) => void;
+  openOne: (image: ImagePreviewItem) => void;
+} | null>(null);
+
+function AssistantImage({ src, alt }: { src?: string; alt?: string }) {
+  const frame = useContext(AssistantImageFrame);
+  const source = typeof src === 'string' ? src : '';
+  const altText = alt ?? '';
+  const index = usePreviewSlot(frame?.generation ?? 0, () => {
+    if (!frame || !source) return null;
+    const item = frame.images[frame.seen.current];
+    if (!item || !sameImageSrc(item.src, source)) return null;
+    const at = frame.seen.current;
+    frame.seen.current += 1;
+    return at;
+  });
+  if (!source) return null;
+  const item = frame && index >= 0 ? frame.images[index] : undefined;
+  if (!frame || !item) {
+    return (
+      <MarkdownPicture
+        src={source}
+        alt={altText}
+        onClick={() => frame?.openOne({ src: source, alt: altText })}
+      />
+    );
+  }
+  return (
+    <MarkdownPicture
+      src={item.src}
+      alt={item.alt}
+      onClick={() => frame.openGroup(frame.images, index)}
     />
   );
-};
+}
 
 const MarkdownBody = React.memo(function MarkdownBody({
   content,
@@ -122,57 +184,89 @@ const MarkdownBody = React.memo(function MarkdownBody({
 }) {
   const { t } = useTranslation();
   const processedContent = prepareAssistantMarkdown(content);
+  const images = React.useMemo(() => previewableImages(processedContent), [processedContent]);
+  const generation = React.useRef(0);
+  const seen = React.useRef(0);
+  generation.current += 1;
+  seen.current = 0;
+  const [preview, setPreview] = useState<{ images: ImagePreviewItem[]; index: number } | null>(
+    null
+  );
 
   try {
     return (
-      <ReactMarkdown
-        className="markdown"
-        children={processedContent}
-        remarkPlugins={[remarkGfm]}
-        components={{
-          table({ children }) {
-            return (
-              <div className="markdown-table">
-                <table>{children}</table>
-              </div>
-            );
-          },
-          code({ className, children, node, style, ...rest }) {
-            const match = /language-(\w+)/.exec(className || '');
-            const childrenString = String(children).replace(/\n$/, '');
-            void node;
-            void style;
-            if (!match) {
-              return (
-                <code {...rest} className={className}>
-                  {children}
-                </code>
-              );
-            }
-            return (
-              <div className="markdown-code">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
-                  aria-label={t('chat.copyCode')}
-                  onClick={() => void copyWithNotice(childrenString)}
-                >
-                  <Copy className="size-4" />
-                </Button>
-                <Highlighter
-                  PreTag="div"
-                  language={match[1]}
-                  style={isDarkMode ? oneDark : oneLight}
-                  customStyle={codeBlockStyle}
-                  codeTagProps={{ style: { background: 'transparent', padding: 0 } }}
-                  children={childrenString}
-                />
-              </div>
-            );
-          },
-        }}
-      />
+      <>
+        <AssistantImageFrame.Provider
+          value={{
+            generation: generation.current,
+            seen,
+            images,
+            openGroup: (group, index) => setPreview({ images: group, index }),
+            openOne: (image) => setPreview({ images: [image], index: 0 }),
+          }}
+        >
+          <ReactMarkdown
+            className="markdown"
+            children={processedContent}
+            remarkPlugins={[remarkGfm]}
+            components={{
+              img: AssistantImage,
+              table({ children }) {
+                return (
+                  <div className="markdown-table">
+                    <table>{children}</table>
+                  </div>
+                );
+              },
+              code({ className, children, node, style, ...rest }) {
+                const match = /language-(\w+)/.exec(className || '');
+                const childrenString = String(children).replace(/\n$/, '');
+                void node;
+                void style;
+                if (!match) {
+                  return (
+                    <code {...rest} className={className}>
+                      {children}
+                    </code>
+                  );
+                }
+                return (
+                  <div className="markdown-code">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
+                      aria-label={t('chat.copyCode')}
+                      onClick={() => void copyWithNotice(childrenString)}
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                    <Highlighter
+                      PreTag="div"
+                      language={match[1]}
+                      style={isDarkMode ? oneDark : oneLight}
+                      customStyle={codeBlockStyle}
+                      codeTagProps={{ style: { background: 'transparent', padding: 0 } }}
+                      children={childrenString}
+                    />
+                  </div>
+                );
+              },
+            }}
+          />
+        </AssistantImageFrame.Provider>
+        <ImagePreview
+          open={preview != null}
+          images={preview?.images ?? []}
+          index={preview?.index ?? 0}
+          onIndexChange={(index) =>
+            setPreview((current) => (current ? { ...current, index } : current))
+          }
+          onOpenChange={(open) => {
+            if (!open) setPreview(null);
+          }}
+        />
+      </>
     );
   } catch {
     return t('chat.renderError');
@@ -503,16 +597,56 @@ const ChatContent: React.FC = () => {
   );
 };
 
+function UserImages({ images }: { images: ChatImage[] }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState<number[]>([]);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const visible = images.flatMap((image, source) =>
+    failed.includes(source)
+      ? []
+      : [{ source, src: image.dataUrl, alt: t('chat.page.imageIndex', { index: source + 1 }) }]
+  );
+  if (!visible.length) return null;
+  return (
+    <>
+      <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
+        {visible.map((image, index) => (
+          <PreviewImageButton
+            key={image.source}
+            alt={image.alt}
+            className="block max-w-full"
+            onClick={() => setPreviewIndex(index)}
+          >
+            <img
+              src={image.src}
+              alt=""
+              className="max-h-40 max-w-full rounded-media"
+              onError={() =>
+                setFailed((current) =>
+                  current.includes(image.source) ? current : [...current, image.source]
+                )
+              }
+            />
+          </PreviewImageButton>
+        ))}
+      </div>
+      <ImagePreview
+        open={previewIndex != null}
+        images={visible}
+        index={previewIndex ?? 0}
+        onIndexChange={setPreviewIndex}
+        onOpenChange={(open) => {
+          if (!open) setPreviewIndex(null);
+        }}
+      />
+    </>
+  );
+}
+
 function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; page?: PageRef }) {
   return (
     <div className="my-3 flex flex-col items-end gap-1.5">
-      {images?.length ? (
-        <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
-          {images.map((image, index) => (
-            <ChatBubbleImage key={index} src={image.dataUrl} />
-          ))}
-        </div>
-      ) : null}
+      {images?.length ? <UserImages images={images} /> : null}
       {page ? <SentPageRef page={page} /> : null}
       {text ? (
         <div className="max-w-[85%] rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">

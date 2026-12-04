@@ -40,6 +40,15 @@
     "imageUnsupported": "Unsupported image format",
     "imageReadFailed": "Failed to read image",
     "imageLimit": "Up to {{count}} images",
+    "imagePreview": {
+      "label": "Image preview",
+      "open": "Preview image",
+      "openNamed": "Preview {{alt}}",
+      "previous": "Previous image",
+      "next": "Next image",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "Can't display this image"
+    },
     "tools": "Tools",
     "toolsChecking": "Checking tools",
     "toolsUnknown": "Tools unknown",

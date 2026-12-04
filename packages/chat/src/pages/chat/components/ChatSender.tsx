@@ -25,6 +25,7 @@ import {
 import { ArrowUp, FileText, Hand, ImagePlus, Plus, Square, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { ImagePreview, PreviewImageButton } from '../../../components/ImagePreview';
 import { agentIsStreaming, getAgentActivity, subscribeAgentActivity } from '../../../agent/runtime';
 import { decideToolApproval, getPendingToolApproval } from '../../../mcp/approval';
 import { saveToolApprovalMode } from '../../../store/mcpSlice';
@@ -150,6 +151,7 @@ const ChatSender: React.FC = () => {
   const caretRef = useRef<number | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [highlight, setHighlight] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const visionEnabledRef = useRef(false);
@@ -336,9 +338,15 @@ const ChatSender: React.FC = () => {
       ) : null}
       {visionEnabled && pendingImages.length > 0 ? (
         <div className="flex gap-2">
-          {pendingImages.map((image) => (
+          {pendingImages.map((image, index) => (
             <div key={image.id} className="relative size-14 overflow-hidden rounded-control">
-              <img src={image.dataUrl} alt="" className="size-full object-cover" />
+              <PreviewImageButton
+                alt={t('chat.page.imageIndex', { index: index + 1 })}
+                className="block size-full"
+                onClick={() => setPreviewIndex(index)}
+              >
+                <img src={image.dataUrl} alt="" className="size-full object-cover" />
+              </PreviewImageButton>
               <ThumbRemoveButton
                 onClick={() =>
                   setPendingImages((current) => current.filter((item) => item.id !== image.id))
@@ -348,6 +356,18 @@ const ChatSender: React.FC = () => {
           ))}
         </div>
       ) : null}
+      <ImagePreview
+        open={previewIndex != null}
+        images={pendingImages.map((image, index) => ({
+          src: image.dataUrl,
+          alt: t('chat.page.imageIndex', { index: index + 1 }),
+        }))}
+        index={previewIndex ?? 0}
+        onIndexChange={setPreviewIndex}
+        onOpenChange={(open) => {
+          if (!open) setPreviewIndex(null);
+        }}
+      />
       <input
         ref={fileInputRef}
         type="file"

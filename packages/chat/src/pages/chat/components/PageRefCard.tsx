@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { listPageImageUrls } from '../../../page/images';
 import { estimatePageTokens } from '../../../page/tokens';
 import { hostnameOf } from '../../../utils/url';
+import { ImagePreview, PreviewImageButton } from '../../../components/ImagePreview';
 import ThumbRemoveButton from '../../../components/ThumbRemoveButton';
 
 import { PagePreviewSheet } from './PagePreviewSheet';
@@ -94,6 +95,7 @@ const PageRefCard: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [imageIndex, setImageIndex] = useState<number | null>(null);
   const tokens = useMemo(
     () => estimatePageTokens(page.content, page.images?.length ?? 0),
     [page.content, page.images]
@@ -103,6 +105,15 @@ const PageRefCard: FC<Props> = ({
     [page.content]
   );
   const images = page.images ?? [];
+  const previewImages = useMemo(
+    () =>
+      images.flatMap((image, index) =>
+        image.dataUrl
+          ? [{ src: image.dataUrl, alt: t('chat.page.imageIndex', { index: index + 1 }) }]
+          : []
+      ),
+    [images, t]
+  );
   const overflow = contextLimit != null && tokens > contextLimit;
   const linkedCount = images.filter((image) => !image.dataUrl).length;
   const imagesOn = imageStatus === 'on';
@@ -200,11 +211,15 @@ const PageRefCard: FC<Props> = ({
               className="relative size-11 shrink-0 overflow-hidden rounded-control bg-fill"
             >
               {image.dataUrl ? (
-                <img
-                  src={image.dataUrl}
+                <PreviewImageButton
                   alt={t('chat.page.imageIndex', { index: index + 1 })}
-                  className="size-full object-cover"
-                />
+                  className="block size-full"
+                  onClick={() =>
+                    setImageIndex(images.slice(0, index).filter((item) => item.dataUrl).length)
+                  }
+                >
+                  <img src={image.dataUrl} alt="" className="size-full object-cover" />
+                </PreviewImageButton>
               ) : (
                 <span
                   className="flex size-full items-center justify-center text-muted-foreground"
@@ -233,6 +248,15 @@ const PageRefCard: FC<Props> = ({
         </div>
       ) : null}
       <PagePreviewSheet page={page} open={previewOpen} onOpenChange={setPreviewOpen} />
+      <ImagePreview
+        open={imageIndex != null}
+        images={previewImages}
+        index={imageIndex ?? 0}
+        onIndexChange={setImageIndex}
+        onOpenChange={(open) => {
+          if (!open) setImageIndex(null);
+        }}
+      />
     </Card>
   );
 };
