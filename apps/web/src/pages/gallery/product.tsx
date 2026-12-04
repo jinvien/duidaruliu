@@ -185,10 +185,10 @@ function Bar() {
 function Work() {
   return (
     <Section id="work">
-      <Specimen plain label="已结束">
+      <Specimen plain label="已结束，自动收起">
         <WorkGroup steps={DONE} live={false} />
       </Specimen>
-      <Specimen plain label="进行中">
+      <Specimen plain label="进行中，展开时标题固定">
         <WorkGroup steps={LIVE} live />
       </Specimen>
     </Section>

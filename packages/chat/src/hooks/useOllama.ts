@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import { getServiceFetch } from '../host';
 import { isEmbeddingModel } from '../utils/detectModel';
+import { readDetailsContextLength, readShowContextLength } from '../page/contextLimit';
 import { parseCapabilities, type OllamaListedModel } from '../utils/modelCapability';
 import { useAppDispatch, useAppSelector } from './useStore';
 import { setListedModels, setModelCapabilities, setModelsStatus } from '../store/ollamaSlice';
@@ -36,7 +37,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function keepChatModel(model: unknown): model is { name: string; capabilities?: unknown } {
+function keepChatModel(
+  model: unknown
+): model is { name: string; capabilities?: unknown; details?: unknown } {
   if (!isRecord(model) || typeof model.name !== 'string' || !model.name) return false;
   const details = isRecord(model.details) ? model.details : undefined;
   const parameterSize =
@@ -62,11 +65,16 @@ async function mapPool<T>(items: T[], limit: number, worker: (item: T) => Promis
   await Promise.all(runners);
 }
 
-async function fetchShowCapabilities(
+type ShowInfo = {
+  capabilities: string[] | null;
+  contextLength?: number;
+};
+
+async function fetchShowInfo(
   ollamaUrl: string,
   name: string,
   signal: AbortSignal
-): Promise<string[] | null> {
+): Promise<ShowInfo | null> {
   const response = await getServiceFetch()(`${ollamaUrl}/api/show`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -76,7 +84,10 @@ async function fetchShowCapabilities(
   if (!response.ok) return null;
   const data: unknown = await response.json();
   const parsed = parseCapabilities(isRecord(data) ? data.capabilities : undefined);
-  return parsed.capabilitiesKnown ? parsed.capabilities : null;
+  return {
+    capabilities: parsed.capabilitiesKnown ? parsed.capabilities : null,
+    contextLength: readShowContextLength(data),
+  };
 }
 
 // 获取 ollama 模型列表，并记下 vision 等能力。Ollama 不可达时保持空列表，不抛到界面外。
@@ -97,14 +108,18 @@ export const useOllamaTags = (ollamaUrl: string) => {
     dispatch(setListedModels([]));
     dispatch(setModelsStatus('loading'));
 
-    const settleCapability = (name: string, capabilities: string[] | null) => {
+    const settleModel = (model: OllamaListedModel, info: ShowInfo | null) => {
       if (!active) return;
+      const capabilities = info?.capabilities;
+      const alreadyKnown = model.capabilityState === 'known';
       dispatch(
         setModelCapabilities({
-          name,
-          capabilities: capabilities ?? [],
+          name: model.name,
+          capabilities: capabilities ?? (alreadyKnown ? model.capabilities : []),
           // 空数组也是 show 的明确结果，表示已确认没有 vision。null 才是未知。
-          capabilityState: Array.isArray(capabilities) ? 'known' : 'unknown',
+          // tags 已经确认过能力时，show 失败不能把能力打回未知。
+          capabilityState: capabilities || alreadyKnown ? 'known' : 'unknown',
+          contextLength: info?.contextLength ?? model.contextLength,
         })
       );
     };
@@ -125,24 +140,21 @@ export const useOllamaTags = (ollamaUrl: string) => {
             name: model.name,
             capabilities: parsed.capabilities,
             capabilityState: parsed.capabilitiesKnown ? 'known' : 'pending',
+            contextLength: readDetailsContextLength(model.details),
           };
         });
         if (!active) return;
         dispatch(setListedModels(models));
 
-        const unknown = models.filter((model) => model.capabilityState === 'pending');
-        await mapPool(unknown, 3, async (model) => {
+        // 每个模型都要看 show：能力可能只在这里，上下文窗口也在 model_info / parameters 里。
+        await mapPool(models, 3, async (model) => {
           if (!active) return;
           try {
-            const capabilities = await fetchShowCapabilities(
-              ollamaUrl,
-              model.name,
-              controller.signal
-            );
-            settleCapability(model.name, capabilities);
+            const info = await fetchShowInfo(ollamaUrl, model.name, controller.signal);
+            settleModel(model, info);
           } catch (error) {
             if (error instanceof DOMException && error.name === 'AbortError') return;
-            settleCapability(model.name, null);
+            settleModel(model, null);
           }
         });
         if (active) dispatch(setModelsStatus('ready'));

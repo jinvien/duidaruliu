@@ -122,6 +122,8 @@
     "more": "More",
     "scrollToBottom": "Scroll to bottom",
     "scrollToTop": "Scroll to top",
+    "expandMessage": "Expand",
+    "collapseMessage": "Collapse",
     "exportThis": "Export this chat",
     "attachMenu": "Add",
     "deleteConversation": "Delete chat",
@@ -131,7 +133,7 @@
     "activity": {
       "searchResults": "{{count}} results",
       "copyOutput": "Copy output",
-      "working": "Working",
+      "working": "Running",
       "workDone": "Done · {{count}} steps"
     },
     "capability": {
@@ -243,7 +245,7 @@
     "temperatureLabel": "Temperature",
     "temperatureExtra": "Model temperature. Increasing temperature makes responses more creative (default: 0.8).",
     "numCtxLabel": "Context window size (num_ctx)",
-    "numCtxExtra": "Sets the context window size for generating the next token (default: 2048).",
+    "numCtxExtra": "Leave empty to use the model's own context window. When set, requests are limited to this many tokens.",
     "numPredictLabel": "Max tokens (num_predict)",
     "numPredictExtra": "Maximum tokens to predict when generating text (default: -1 means unlimited generation).",
     "moreParams": "More parameter settings",

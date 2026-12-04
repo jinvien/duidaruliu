@@ -475,7 +475,7 @@ const ChatContent: React.FC = () => {
     <div className="relative h-full min-h-0">
       <div
         ref={scrollerRef}
-        className="h-full overflow-y-auto px-4 pt-(--overlay-inset) pb-[calc(var(--composer-h,160px)+28px)]"
+        className="h-full min-w-0 overflow-x-clip overflow-y-auto px-4 pt-(--overlay-inset) pb-[calc(var(--composer-h,160px)+28px)]"
         style={{ overflowAnchor: 'none' }}
       >
         {blocks.map((block, blockIndex) => {
@@ -526,6 +526,7 @@ const ChatContent: React.FC = () => {
                     key={partIndex}
                     steps={part.steps}
                     live={turnLive && partIndex === parts.length - 1}
+                    startedAt={block.createdAt}
                   />
                 ) : (
                   <MarkdownBody key={partIndex} content={part.text} isDarkMode={isDarkMode} />
@@ -643,16 +644,71 @@ function UserImages({ images }: { images: ChatImage[] }) {
   );
 }
 
+/** 超过大约八行就先收起。展开后不再限制高度，靠回到顶部和回到底部跳回去再收起。 */
+function UserText({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || expanded) return;
+    setOverflows(node.scrollHeight > node.clientHeight + 1);
+  }, [text, expanded]);
+
+  return (
+    <div className="max-w-[85%] min-w-0">
+      <div className="relative min-w-0 overflow-hidden rounded-bubble">
+        <div
+          ref={ref}
+          className={`bg-brand px-3 py-2 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-white ${
+            expanded ? '' : 'max-h-44 overflow-hidden'
+          }`}
+        >
+          {expanded && overflows ? (
+            <button
+              type="button"
+              className="mb-1 block text-xs text-white/80 hover:text-white"
+              onClick={() => setExpanded(false)}
+            >
+              {t('chat.collapseMessage')}
+            </button>
+          ) : null}
+          {text}
+          {expanded && overflows ? (
+            <button
+              type="button"
+              className="mt-1 block text-xs text-white/80 hover:text-white"
+              onClick={() => setExpanded(false)}
+            >
+              {t('chat.collapseMessage')}
+            </button>
+          ) : null}
+        </div>
+        {!expanded && overflows ? (
+          <>
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-brand to-transparent" />
+            <button
+              type="button"
+              className="absolute inset-x-0 bottom-0 pt-6 pb-2 text-xs text-white"
+              onClick={() => setExpanded(true)}
+            >
+              {t('chat.expandMessage')}
+            </button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; page?: PageRef }) {
   return (
-    <div className="my-3 flex flex-col items-end gap-1.5">
+    <div className="my-3 flex w-full min-w-0 flex-col items-end gap-1.5">
       {images?.length ? <UserImages images={images} /> : null}
       {page ? <SentPageRef page={page} /> : null}
-      {text ? (
-        <div className="max-w-[85%] rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
-          {text}
-        </div>
-      ) : null}
+      {text ? <UserText text={text} /> : null}
     </div>
   );
 }

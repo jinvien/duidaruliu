@@ -13,6 +13,7 @@ function Collapsible({
   variant = 'plain',
   triggerClassName,
   panelClassName,
+  instant = false,
 }: {
   title: React.ReactNode;
   children: React.ReactNode;
@@ -25,6 +26,8 @@ function Collapsible({
   triggerClassName?: string;
   /** 展开区默认缩进到标题文字处，自带层级线的内容可以改掉。 */
   panelClassName?: string;
+  /** 高度立刻变化。放在会跟着变高的玻璃卡片里时，过渡会让底色闪白。 */
+  instant?: boolean;
 }) {
   const [inner, setInner] = useState(defaultOpen);
   const isOpen = open ?? inner;
@@ -38,8 +41,10 @@ function Collapsible({
     >
       <CollapsiblePrimitive.Trigger
         className={cn(
-          'flex w-full items-center gap-2 rounded-control py-2 text-left text-sm transition-colors duration-150 hover:bg-fill',
-          variant === 'inset' && '-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3',
+          'flex w-full items-center gap-2 bg-transparent py-2 text-left text-sm transition-colors duration-150 hover:bg-fill-hover active:bg-fill-pressed',
+          // 卡片里的标题铺满宽度，方角由卡片自己裁成圆角。标题自己再圆一次，两端和下沿会空出一角。
+          variant === 'inset' ? '-mx-3 w-[calc(100%+1.5rem)] rounded-none px-3' : 'rounded-control',
+          isOpen && 'mb-1.5',
           triggerClassName
         )}
       >
@@ -50,7 +55,10 @@ function Collapsible({
       </CollapsiblePrimitive.Trigger>
       <CollapsiblePrimitive.Panel
         className={cn(
-          'h-[var(--collapsible-panel-height)] overflow-hidden pl-6 transition-[height,opacity] duration-220 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none',
+          'h-[var(--collapsible-panel-height)] overflow-hidden pl-6',
+          instant
+            ? undefined
+            : 'transition-[height,opacity] duration-220 ease-out data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0 motion-reduce:transition-none',
           panelClassName
         )}
       >

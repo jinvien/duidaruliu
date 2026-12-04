@@ -26,7 +26,7 @@ const ToolApprovalCard: React.FC = () => {
     >
       <GlassSurface
         radius={GLASS_RADIUS.float}
-        refraction="always"
+        refraction="rest"
         variant="regular"
         pad={12}
         className="p-3"
@@ -39,26 +39,26 @@ const ToolApprovalCard: React.FC = () => {
           ) : null}
         </div>
         <div className="mt-1 text-muted-foreground">
-          <Collapsible title={<span className="text-xs">{t('chat.toolParams')}</span>}>
+          <Collapsible instant title={<span className="text-xs">{t('chat.toolParams')}</span>}>
             <pre className="m-0 max-h-40 overflow-auto pb-1 text-xs whitespace-pre-wrap">
               {params}
             </pre>
           </Collapsible>
         </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" variant="prominent" onClick={() => decideToolApproval('once')}>
-            {t('chat.toolAllowOnce')}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-danger"
+            onClick={() => decideToolApproval('reject')}
+          >
+            {t('chat.toolReject')}
           </Button>
           <Button size="sm" variant="secondary" onClick={() => decideToolApproval('session')}>
             {t('chat.toolAllowSession')}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ml-auto text-danger"
-            onClick={() => decideToolApproval('reject')}
-          >
-            {t('chat.toolReject')}
+          <Button size="sm" variant="prominent" onClick={() => decideToolApproval('once')}>
+            {t('chat.toolAllowOnce')}
           </Button>
         </div>
       </GlassSurface>

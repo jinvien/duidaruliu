@@ -122,6 +122,8 @@
     "more": "更多",
     "scrollToBottom": "回到底部",
     "scrollToTop": "回到顶部",
+    "expandMessage": "展开",
+    "collapseMessage": "收起",
     "exportThis": "导出这段对话",
     "attachMenu": "添加",
     "deleteConversation": "删除对话",
@@ -131,7 +133,7 @@
     "activity": {
       "searchResults": "{{count}} 条结果",
       "copyOutput": "复制结果",
-      "working": "处理中",
+      "working": "任务执行中",
       "workDone": "已完成 {{count}} 步"
     },
     "capability": {
@@ -243,7 +245,7 @@
     "temperatureLabel": "温度（temperature）",
     "temperatureExtra": "温度越高，回答越有创造性（默认 0.8）。",
     "numCtxLabel": "上下文窗口大小（num_ctx）",
-    "numCtxExtra": "生成下一个 token 时使用的上下文窗口大小（默认 2048）。",
+    "numCtxExtra": "留空时使用模型自己的上下文窗口。填写后，请求会按这个 token 数限制。",
     "numPredictLabel": "最大 token 数（num_predict）",
     "numPredictExtra": "单次生成的最大 token 数（默认 -1，表示不限制）。",
     "moreParams": "更多参数设置",
