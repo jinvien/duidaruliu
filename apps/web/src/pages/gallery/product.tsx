@@ -21,6 +21,7 @@ import {
 
 import type { WorkStep } from '../../../../../packages/chat/src/utils/chatView';
 
+import { Approval } from './approval';
 import { Section, Specimen } from './stage';
 
 /** 订阅聊天文案。网页包不直接依赖 react-i18next，语言切换仍要让这里重绘。 */
@@ -83,6 +84,7 @@ export function Product() {
       <SettingsList />
       <Bar />
       <Work />
+      <Approval />
       <Thumbs />
       <Editor />
     </>
@@ -185,10 +187,10 @@ function Bar() {
 function Work() {
   return (
     <Section id="work">
-      <Specimen plain label="已结束">
+      <Specimen plain label="已结束，自动收起">
         <WorkGroup steps={DONE} live={false} />
       </Specimen>
-      <Specimen plain label="进行中">
+      <Specimen plain label="进行中，展开时标题固定">
         <WorkGroup steps={LIVE} live />
       </Specimen>
     </Section>

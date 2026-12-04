@@ -1,4 +1,12 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Button, GlassGroup, usePresence } from '@ddrl/ui';
 import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -7,6 +15,8 @@ import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/pris
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 
+import { ImagePreview, PreviewImageButton, usePreviewSlot } from '../../../components/ImagePreview';
+import SentImageFrame from '../../../components/SentImageFrame';
 import SentPageRef from './SentPageRef';
 import UsageInfo from './UsageInfo';
 import WorkGroup from './WorkGroup';
@@ -17,10 +27,13 @@ import { setIsViewHistoryMode } from '../../../store/historySlice';
 import { setMessages } from '../../../store/chatSlice';
 import { selectSelectedModelLabel } from '../../../models/selection';
 import { dropLastAssistantTurn } from '../../../utils/chatTurn';
+import { getPendingToolApproval, subscribeToolApproval } from '../../../mcp/approval';
 import { groupChatBlocks, readableToolName, withPendingTool } from '../../../utils/chatView';
 import { prepareAssistantMarkdown } from '../../../utils/assistantMarkdown';
 import { copyWithNotice } from '../../../utils/copyToClipboard';
+import { listMarkdownImages, sameImageSrc } from '../../../utils/markdownImages';
 
+import type { ImagePreviewItem } from '@ddrl/ui';
 import type { ChatImage, Message } from '../../../store/chatSlice';
 import type { PageRef } from '../../../page/types';
 
@@ -100,18 +113,70 @@ function lastUserCreatedAt(messages: Message[]) {
   return null;
 }
 
-const ChatBubbleImage: React.FC<{ src: string }> = ({ src }) => {
-  const [visible, setVisible] = useState(true);
-  if (!visible) return null;
+const PREVIEWABLE_SRC = /^(https?:|data:image\/)/i;
+
+function previewableImages(content: string): ImagePreviewItem[] {
+  return listMarkdownImages(content).flatMap((image) =>
+    PREVIEWABLE_SRC.test(image.src) ? [{ src: image.src, alt: image.alt }] : []
+  );
+}
+
+function MarkdownPicture({ src, alt, onClick }: { src: string; alt: string; onClick: () => void }) {
   return (
-    <img
-      src={src}
-      alt=""
-      className="max-h-40 max-w-full rounded-media"
-      onError={() => setVisible(false)}
+    <PreviewImageButton
+      alt={alt}
+      className="my-2 inline-block max-w-full align-top"
+      onClick={onClick}
+    >
+      <img
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="h-auto max-w-full rounded-media"
+      />
+    </PreviewImageButton>
+  );
+}
+
+const AssistantImageFrame = createContext<{
+  generation: number;
+  seen: { current: number };
+  images: ImagePreviewItem[];
+  openGroup: (images: ImagePreviewItem[], index: number) => void;
+  openOne: (image: ImagePreviewItem) => void;
+} | null>(null);
+
+function AssistantImage({ src, alt }: { src?: string; alt?: string }) {
+  const frame = useContext(AssistantImageFrame);
+  const source = typeof src === 'string' ? src : '';
+  const altText = alt ?? '';
+  const index = usePreviewSlot(frame?.generation ?? 0, () => {
+    if (!frame || !source) return null;
+    const item = frame.images[frame.seen.current];
+    if (!item || !sameImageSrc(item.src, source)) return null;
+    const at = frame.seen.current;
+    frame.seen.current += 1;
+    return at;
+  });
+  if (!source) return null;
+  const item = frame && index >= 0 ? frame.images[index] : undefined;
+  if (!frame || !item) {
+    return (
+      <MarkdownPicture
+        src={source}
+        alt={altText}
+        onClick={() => frame?.openOne({ src: source, alt: altText })}
+      />
+    );
+  }
+  return (
+    <MarkdownPicture
+      src={item.src}
+      alt={item.alt}
+      onClick={() => frame.openGroup(frame.images, index)}
     />
   );
-};
+}
 
 const MarkdownBody = React.memo(function MarkdownBody({
   content,
@@ -122,57 +187,89 @@ const MarkdownBody = React.memo(function MarkdownBody({
 }) {
   const { t } = useTranslation();
   const processedContent = prepareAssistantMarkdown(content);
+  const images = React.useMemo(() => previewableImages(processedContent), [processedContent]);
+  const generation = React.useRef(0);
+  const seen = React.useRef(0);
+  generation.current += 1;
+  seen.current = 0;
+  const [preview, setPreview] = useState<{ images: ImagePreviewItem[]; index: number } | null>(
+    null
+  );
 
   try {
     return (
-      <ReactMarkdown
-        className="markdown"
-        children={processedContent}
-        remarkPlugins={[remarkGfm]}
-        components={{
-          table({ children }) {
-            return (
-              <div className="markdown-table">
-                <table>{children}</table>
-              </div>
-            );
-          },
-          code({ className, children, node, style, ...rest }) {
-            const match = /language-(\w+)/.exec(className || '');
-            const childrenString = String(children).replace(/\n$/, '');
-            void node;
-            void style;
-            if (!match) {
-              return (
-                <code {...rest} className={className}>
-                  {children}
-                </code>
-              );
-            }
-            return (
-              <div className="markdown-code">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
-                  aria-label={t('chat.copyCode')}
-                  onClick={() => void copyWithNotice(childrenString)}
-                >
-                  <Copy className="size-4" />
-                </Button>
-                <Highlighter
-                  PreTag="div"
-                  language={match[1]}
-                  style={isDarkMode ? oneDark : oneLight}
-                  customStyle={codeBlockStyle}
-                  codeTagProps={{ style: { background: 'transparent', padding: 0 } }}
-                  children={childrenString}
-                />
-              </div>
-            );
-          },
-        }}
-      />
+      <>
+        <AssistantImageFrame.Provider
+          value={{
+            generation: generation.current,
+            seen,
+            images,
+            openGroup: (group, index) => setPreview({ images: group, index }),
+            openOne: (image) => setPreview({ images: [image], index: 0 }),
+          }}
+        >
+          <ReactMarkdown
+            className="markdown"
+            children={processedContent}
+            remarkPlugins={[remarkGfm]}
+            components={{
+              img: AssistantImage,
+              table({ children }) {
+                return (
+                  <div className="markdown-table">
+                    <table>{children}</table>
+                  </div>
+                );
+              },
+              code({ className, children, node, style, ...rest }) {
+                const match = /language-(\w+)/.exec(className || '');
+                const childrenString = String(children).replace(/\n$/, '');
+                void node;
+                void style;
+                if (!match) {
+                  return (
+                    <code {...rest} className={className}>
+                      {children}
+                    </code>
+                  );
+                }
+                return (
+                  <div className="markdown-code">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="markdown-code-copy absolute top-1.5 right-1.5 z-10"
+                      aria-label={t('chat.copyCode')}
+                      onClick={() => void copyWithNotice(childrenString)}
+                    >
+                      <Copy className="size-4" />
+                    </Button>
+                    <Highlighter
+                      PreTag="div"
+                      language={match[1]}
+                      style={isDarkMode ? oneDark : oneLight}
+                      customStyle={codeBlockStyle}
+                      codeTagProps={{ style: { background: 'transparent', padding: 0 } }}
+                      children={childrenString}
+                    />
+                  </div>
+                );
+              },
+            }}
+          />
+        </AssistantImageFrame.Provider>
+        <ImagePreview
+          open={preview != null}
+          images={preview?.images ?? []}
+          index={preview?.index ?? 0}
+          onIndexChange={(index) =>
+            setPreview((current) => (current ? { ...current, index } : current))
+          }
+          onOpenChange={(open) => {
+            if (!open) setPreview(null);
+          }}
+        />
+      </>
     );
   } catch {
     return t('chat.renderError');
@@ -195,6 +292,11 @@ const ChatContent: React.FC = () => {
 
   const messages = useAppSelector((state) => state.chat.messages);
   const pendingTool = useAppSelector((state) => state.chat.pendingTool);
+  const toolApproval = useSyncExternalStore(
+    subscribeToolApproval,
+    getPendingToolApproval,
+    getPendingToolApproval
+  );
   const selectedModel = useAppSelector(selectSelectedModelLabel);
   const { responseStatus } = useAppSelector((state) => state.chat);
   const { isDarkMode } = useAppSelector((state) => state.app);
@@ -266,7 +368,7 @@ const ChatContent: React.FC = () => {
       setAtBottom(isPinnedToBottom(nextBox));
     });
     return () => cancelAnimationFrame(frame);
-  }, [messages, pendingTool, responseStatus]);
+  }, [messages, pendingTool, responseStatus, toolApproval]);
 
   useEffect(() => {
     const next = scrollerRef.current;
@@ -381,7 +483,7 @@ const ChatContent: React.FC = () => {
     <div className="relative h-full min-h-0">
       <div
         ref={scrollerRef}
-        className="h-full overflow-y-auto px-4 pt-(--overlay-inset) pb-[calc(var(--composer-h,160px)+28px)]"
+        className="h-full min-w-0 overflow-x-clip overflow-y-auto px-4 pt-(--overlay-inset) pb-[calc(var(--composer-h,160px)+28px)]"
         style={{ overflowAnchor: 'none' }}
       >
         {blocks.map((block, blockIndex) => {
@@ -408,12 +510,19 @@ const ChatContent: React.FC = () => {
           const waiting = isLast && responseStatus === 'waiting';
           const parts = withPendingTool(
             block.parts,
-            pendingTool && isLast
+            toolApproval && isLast
               ? {
-                  name: readableToolName(pendingTool.displayName, pendingTool.name),
-                  content: pendingTool.argumentsText,
+                  name: toolApproval.displayName || toolApproval.id,
+                  serverName: toolApproval.serverName,
+                  content: JSON.stringify(toolApproval.args ?? {}),
+                  confirm: true,
                 }
-              : null
+              : pendingTool && isLast
+                ? {
+                    name: readableToolName(pendingTool.displayName, pendingTool.name),
+                    content: pendingTool.argumentsText,
+                  }
+                : null
           );
           if (parts.length === 0 && !waiting) return null;
           const turnLive = isLast && responseStatus !== 'end';
@@ -432,6 +541,7 @@ const ChatContent: React.FC = () => {
                     key={partIndex}
                     steps={part.steps}
                     live={turnLive && partIndex === parts.length - 1}
+                    startedAt={block.createdAt}
                   />
                 ) : (
                   <MarkdownBody key={partIndex} content={part.text} isDarkMode={isDarkMode} />
@@ -503,22 +613,105 @@ const ChatContent: React.FC = () => {
   );
 };
 
+function UserImages({ images }: { images: ChatImage[] }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState<number[]>([]);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const visible = images.flatMap((image, source) =>
+    failed.includes(source)
+      ? []
+      : [{ source, src: image.dataUrl, alt: t('chat.page.imageIndex', { index: source + 1 }) }]
+  );
+  if (!visible.length) return null;
+  return (
+    <>
+      <SentImageFrame
+        images={visible}
+        onOpen={setPreviewIndex}
+        onError={(index) => {
+          const source = visible[index]?.source;
+          if (source == null) return;
+          setFailed((current) => (current.includes(source) ? current : [...current, source]));
+        }}
+      />
+      <ImagePreview
+        open={previewIndex != null}
+        images={visible}
+        index={previewIndex ?? 0}
+        onIndexChange={setPreviewIndex}
+        onOpenChange={(open) => {
+          if (!open) setPreviewIndex(null);
+        }}
+      />
+    </>
+  );
+}
+
+/** 超过大约八行就先收起。展开后不再限制高度，靠回到顶部和回到底部跳回去再收起。 */
+function UserText({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || expanded) return;
+    setOverflows(node.scrollHeight > node.clientHeight + 1);
+  }, [text, expanded]);
+
+  return (
+    <div className="max-w-[85%] min-w-0">
+      <div className="relative min-w-0 overflow-hidden rounded-bubble">
+        <div
+          ref={ref}
+          className={`bg-brand px-3 py-2 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-white ${
+            expanded ? '' : 'max-h-44 overflow-hidden'
+          }`}
+        >
+          {expanded && overflows ? (
+            <button
+              type="button"
+              className="mb-1 block text-xs text-white/80 hover:text-white"
+              onClick={() => setExpanded(false)}
+            >
+              {t('chat.collapseMessage')}
+            </button>
+          ) : null}
+          {text}
+          {expanded && overflows ? (
+            <button
+              type="button"
+              className="mt-1 block text-xs text-white/80 hover:text-white"
+              onClick={() => setExpanded(false)}
+            >
+              {t('chat.collapseMessage')}
+            </button>
+          ) : null}
+        </div>
+        {!expanded && overflows ? (
+          <>
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-brand to-transparent" />
+            <button
+              type="button"
+              className="absolute inset-x-0 bottom-0 pt-6 pb-2 text-xs text-white"
+              onClick={() => setExpanded(true)}
+            >
+              {t('chat.expandMessage')}
+            </button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function UserTurn({ text, images, page }: { text: string; images?: ChatImage[]; page?: PageRef }) {
   return (
-    <div className="my-3 flex flex-col items-end gap-1.5">
-      {images?.length ? (
-        <div className="flex max-w-[85%] flex-wrap justify-end gap-1">
-          {images.map((image, index) => (
-            <ChatBubbleImage key={index} src={image.dataUrl} />
-          ))}
-        </div>
-      ) : null}
+    <div className="my-3 flex w-full min-w-0 flex-col items-end gap-1.5">
+      {images?.length ? <UserImages images={images} /> : null}
       {page ? <SentPageRef page={page} /> : null}
-      {text ? (
-        <div className="max-w-[85%] rounded-bubble bg-brand px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap text-white">
-          {text}
-        </div>
-      ) : null}
+      {text ? <UserText text={text} /> : null}
     </div>
   );
 }

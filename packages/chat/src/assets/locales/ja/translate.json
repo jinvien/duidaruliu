@@ -24,6 +24,16 @@
     "imageUnsupported": "未対応の画像形式です",
     "imageReadFailed": "画像の読み込みに失敗しました",
     "imageLimit": "画像は最大 {{count}} 枚までです",
+    "imageAdding": "画像を追加しています",
+    "imagePreview": {
+      "label": "画像プレビュー",
+      "open": "画像をプレビュー",
+      "openNamed": "{{alt}}をプレビュー",
+      "previous": "前の画像",
+      "next": "次の画像",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "画像を表示できません"
+    },
     "tools": "ツール",
     "toolsChecking": "ツールを確認中",
     "toolsUnknown": "ツール不明",
@@ -97,6 +107,8 @@
     "more": "その他",
     "scrollToBottom": "一番下へ",
     "scrollToTop": "一番上へ",
+    "expandMessage": "展開",
+    "collapseMessage": "折りたたむ",
     "exportThis": "この会話を書き出す",
     "attachMenu": "追加",
     "deleteConversation": "会話を削除",
@@ -107,6 +119,7 @@
       "searchResults": "{{count}}件の結果",
       "copyOutput": "結果をコピー",
       "working": "処理中",
+      "waiting": "確認待ち",
       "workDone": "{{count}} ステップ完了"
     },
     "capability": {
@@ -234,7 +247,7 @@
     "temperatureLabel": "温度（temperature）",
     "temperatureExtra": "応答の創造性を制御（デフォルト:0.8）",
     "numCtxLabel": "コンテキストウィンドウサイズ（num_ctx）",
-    "numCtxExtra": "トークン生成用のコンテキストサイズ（デフォルト:2048）",
+    "numCtxExtra": "空欄のときはモデル自身のコンテキスト長を使います。入力すると、そのトークン数で制限します。",
     "numPredictLabel": "最大トークン数（num_predict）",
     "numPredictExtra": "生成テキストの最大トークン数（デフォルト:-1=無制限）",
     "moreParams": "追加パラメータ設定",

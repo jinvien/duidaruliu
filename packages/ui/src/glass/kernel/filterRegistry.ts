@@ -181,6 +181,44 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
 }
 
 /**
+ * A backdrop filter drawn for a smaller box leaves the grown strip unfiltered,
+ * which reads as a white band. Point the surface at its own copy and stretch
+ * that copy to the live size; the shared cached filter stays untouched.
+ */
+export function syncLiveFilter(liveId: string, sourceId: string, w: number, h: number) {
+  const source = document.getElementById(sourceId);
+  if (!(source instanceof SVGFilterElement)) return;
+  const parent = source.parentNode;
+  if (!parent) return;
+  const found = document.getElementById(liveId);
+  let live: SVGFilterElement;
+  if (found instanceof SVGFilterElement && found.getAttribute('data-source') === sourceId) {
+    live = found;
+  } else {
+    live = source.cloneNode(true) as SVGFilterElement;
+    live.id = liveId;
+    live.setAttribute('data-source', sourceId);
+    if (found) found.replaceWith(live);
+    else parent.appendChild(live);
+  }
+  live.setAttribute('x', '0');
+  live.setAttribute('y', '0');
+  live.setAttribute('width', String(w));
+  live.setAttribute('height', String(h));
+  const image = live.querySelector('feImage');
+  if (image) {
+    image.setAttribute('x', '0');
+    image.setAttribute('y', '0');
+    image.setAttribute('width', String(w));
+    image.setAttribute('height', String(h));
+  }
+}
+
+export function removeLiveFilter(liveId: string) {
+  document.getElementById(liveId)?.remove();
+}
+
+/**
  * Warm the browser image cache for a data URL (e.g. the specular PNG) and
  * pin the Image object so its decoded data isn't dropped while the surface
  * sits in a display:none keepMounted subtree.

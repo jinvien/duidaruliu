@@ -511,13 +511,14 @@
   .sheet-pop {
     transition: transform var(--duration-slow) var(--ease-spring);
   }
+  /* 不缩放。缩放带 backdrop-filter 的祖先时，页面开久了中间帧会留下来，变成一圈圈光晕。 */
   .sheet-pop[data-starting-style],
   .sheet-pop[data-ending-style] {
-    transform: translateY(28px) scale(0.98);
+    transform: translateY(28px);
   }
   .sheet-pop[data-side='left'][data-starting-style],
   .sheet-pop[data-side='left'][data-ending-style] {
-    transform: translateX(-28px) scale(0.98);
+    transform: translateX(-28px);
   }
   .sheet-pop[data-ending-style] {
     transition: transform var(--duration-fast) var(--ease-out);
@@ -552,6 +553,26 @@
   .fade-backdrop[data-starting-style],
   .fade-backdrop[data-ending-style] {
     opacity: 0;
+  }
+
+  /* 看图没有玻璃，整层可以一起淡入。切换时只淡当前这张。 */
+  .image-pop {
+    transition:
+      transform var(--duration-slow) var(--ease-spring),
+      opacity var(--duration-base) var(--ease-out);
+  }
+  .image-pop[data-starting-style],
+  .image-pop[data-ending-style] {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  .image-pop[data-ending-style] {
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+  .image-pop-frame {
+    animation: glass-fade-in var(--duration-base) var(--ease-out);
   }
 
   .glass-pop-in {
@@ -660,6 +681,16 @@
     .sheet-pop[data-ending-style] {
       transform: none;
       transition: none;
+    }
+    .image-pop,
+    .image-pop[data-starting-style],
+    .image-pop[data-ending-style] {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+    .image-pop-frame {
+      animation: none;
     }
     .glass-drop .glass-surface > :not(.glass-layer) {
       filter: none !important;

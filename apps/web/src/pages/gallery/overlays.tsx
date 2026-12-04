@@ -4,6 +4,7 @@ import { EllipsisIcon, LightbulbIcon } from 'tdesign-icons-react';
 import {
   Button,
   ConfirmDialog,
+  ImagePreview,
   Menu,
   MenuItem,
   MenuLabel,
@@ -16,6 +17,16 @@ import {
 
 import { Section, Specimen } from './stage';
 
+function swatch(label: string, color: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640"><rect width="100%" height="100%" fill="${color}"/><text x="50%" y="52%" fill="white" font-size="96" font-family="sans-serif" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const FIGURES = [
+  { src: swatch('一', '#3b6cff'), alt: '第一张' },
+  { src: swatch('二', '#7a4dff'), alt: '第二张' },
+];
+
 export function Overlays() {
   const [theme, setTheme] = useState('system');
   const [sheet, setSheet] = useState<'bottom' | 'left' | 'full'>('bottom');
@@ -23,6 +34,7 @@ export function Overlays() {
   const [confirmMode, setConfirmMode] = useState<'plain' | 'danger'>('plain');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmResult, setConfirmResult] = useState('');
+  const [imageIndex, setImageIndex] = useState<number | null>(null);
 
   const openSheet = (side: 'bottom' | 'left' | 'full') => {
     setSheet(side);
@@ -139,6 +151,39 @@ export function Overlays() {
           cancelLabel="取消"
           onOpenChange={setConfirmOpen}
           onConfirm={() => setConfirmResult(confirmMode === 'danger' ? '已删除' : '已覆盖')}
+        />
+      </Section>
+
+      <Section id="images">
+        <Specimen>
+          <div className="flex gap-2">
+            {FIGURES.map((image, index) => (
+              <button
+                key={image.alt}
+                type="button"
+                className="size-14 overflow-hidden rounded-control"
+                aria-label={`预览${image.alt}`}
+                onClick={() => setImageIndex(index)}
+              >
+                <img src={image.src} alt="" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </Specimen>
+        <ImagePreview
+          open={imageIndex != null}
+          images={FIGURES}
+          index={imageIndex ?? 0}
+          onIndexChange={setImageIndex}
+          onOpenChange={(open) => {
+            if (!open) setImageIndex(null);
+          }}
+          label="图片预览"
+          closeLabel="关闭"
+          previousLabel="上一张"
+          nextLabel="下一张"
+          positionLabel={`${(imageIndex ?? 0) + 1} / ${FIGURES.length}`}
+          unavailableLabel="无法显示图片"
         />
       </Section>
 

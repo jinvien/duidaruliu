@@ -9,6 +9,8 @@ export type OllamaListedModel = {
    * unknown: show 失败或没有能力字段，仍然不能选图。
    */
   capabilityState: CapabilityState;
+  /** 模型上下文窗口，单位是 token。还没从 tags/show 读到时缺省。 */
+  contextLength?: number;
 };
 
 export type CapabilityMark = 'vision' | 'tools' | 'pending' | 'unknown';

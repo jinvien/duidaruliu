@@ -195,11 +195,16 @@ function resolveImageType(file: File): string | null {
   return EXT_TYPE[ext] ?? null;
 }
 
-function readFileAsDataUrl(file: Blob): Promise<string> {
+function readFileAsDataUrl(file: Blob, onProgress?: (ratio: number) => void): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onprogress = (event) => {
+      if (!onProgress || !event.lengthComputable || event.total <= 0) return;
+      onProgress(Math.min(1, event.loaded / event.total));
+    };
     reader.onload = () => {
       if (typeof reader.result === 'string') {
+        onProgress?.(1);
         resolve(reader.result);
         return;
       }
@@ -236,10 +241,22 @@ function renderJpeg(image: HTMLImageElement, maxEdge: number, quality: number): 
   return canvas.toDataURL('image/jpeg', quality);
 }
 
-function shrinkToJpeg(image: HTMLImageElement, target: number): string {
+async function shrinkToJpeg(
+  image: HTMLImageElement,
+  target: number,
+  onProgress?: (ratio: number) => void
+): Promise<string> {
+  const step = async (ratio: number) => {
+    onProgress?.(ratio);
+    if (!onProgress) return;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+
   let edge = Math.min(MAX_IMAGE_EDGE, Math.max(image.width, image.height));
   let quality = 0.8;
+  await step(0.05);
   let best = renderJpeg(image, edge, quality);
+  await step(0.2);
 
   for (let attempt = 0; attempt < 8 && best.length > target; attempt += 1) {
     if (quality > 0.5) {
@@ -251,17 +268,22 @@ function shrinkToJpeg(image: HTMLImageElement, target: number): string {
     }
     const next = renderJpeg(image, edge, quality);
     if (next.length < best.length) best = next;
+    await step(0.2 + ((attempt + 1) / 8) * 0.8);
   }
   return best;
 }
 
-async function maybeCompress(dataUrl: string, mediaType: string): Promise<string> {
+async function maybeCompress(
+  dataUrl: string,
+  mediaType: string,
+  onProgress?: (ratio: number) => void
+): Promise<string> {
   if (mediaType !== 'image/gif' && dataUrl.length <= TARGET_DATA_URL_CHARS) return dataUrl;
 
   const image = await loadImage(dataUrl);
   if (!image.width || !image.height) throw new ChatImageError('readFailed');
 
-  const best = shrinkToJpeg(image, TARGET_DATA_URL_CHARS);
+  const best = await shrinkToJpeg(image, TARGET_DATA_URL_CHARS, onProgress);
   if (mediaType !== 'image/gif' && dataUrl.length < best.length) return dataUrl;
   return best;
 }
@@ -294,7 +316,7 @@ export async function pageBlobToDataUrl(blob: Blob): Promise<string | null> {
       blob.size * 1.34 <= PAGE_IMAGE_TARGET_CHARS;
     const dataUrl = fitsAsIs
       ? `data:${mediaType};base64,${imageDataUrlToBase64(await readFileAsDataUrl(blob))}`
-      : shrinkToJpeg(image, PAGE_IMAGE_TARGET_CHARS);
+      : await shrinkToJpeg(image, PAGE_IMAGE_TARGET_CHARS);
     if (!isChatImage({ dataUrl })) throw new ChatImageError('readFailed');
     return dataUrl;
   } finally {
@@ -302,7 +324,10 @@ export async function pageBlobToDataUrl(blob: Blob): Promise<string | null> {
   }
 }
 
-export async function fileToChatImage(file: File): Promise<{ dataUrl: string }> {
+export async function fileToChatImage(
+  file: File,
+  onProgress?: (ratio: number) => void
+): Promise<{ dataUrl: string }> {
   const mediaType = resolveImageType(file);
   if (!mediaType) {
     throw new ChatImageError('unsupported');
@@ -311,11 +336,14 @@ export async function fileToChatImage(file: File): Promise<{ dataUrl: string }> 
     throw new ChatImageError('tooLarge');
   }
 
-  const raw = await readFileAsDataUrl(file);
+  const raw = await readFileAsDataUrl(file, (ratio) => onProgress?.(ratio * 0.35));
   const dataUrl = IMAGE_PREFIX.test(raw)
     ? raw
     : `data:${mediaType};base64,${imageDataUrlToBase64(raw)}`;
-  const compressed = await maybeCompress(dataUrl, mediaType);
+  const compressed = await maybeCompress(dataUrl, mediaType, (ratio) =>
+    onProgress?.(0.35 + ratio * 0.65)
+  );
+  onProgress?.(1);
   if (!isChatImage({ dataUrl: compressed })) {
     throw new ChatImageError('readFailed');
   }

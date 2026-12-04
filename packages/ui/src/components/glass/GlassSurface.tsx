@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -8,7 +9,12 @@ import {
   type HTMLAttributes,
 } from 'react';
 
-import { ensureFilter, prewarmImage } from '../../glass/kernel/filterRegistry';
+import {
+  ensureFilter,
+  prewarmImage,
+  removeLiveFilter,
+  syncLiveFilter,
+} from '../../glass/kernel/filterRegistry';
 import { glassImages, rimTile, rimTileKey } from '../../glass/kernel/maps';
 import {
   glassLevel,
@@ -77,6 +83,8 @@ export function GlassSurface({
   ...rest
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const liveId = `lq-live-${useId().replace(/:/g, '')}`;
+  const filterIdRef = useRef<string | null>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [hot, setHot] = useState(false);
   const [canRefract, setCanRefract] = useState(false);
@@ -105,13 +113,18 @@ export function GlassSurface({
       const w = el.offsetWidth;
       const h = el.offsetHeight;
       if (w <= 0 || h <= 0) return;
+      const source = filterIdRef.current;
+      if (source) syncLiveFilter(liveId, source, w, h);
       setSize((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
     };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      observer.disconnect();
+      removeLiveFilter(liveId);
+    };
+  }, [liveId]);
 
   const mayRefract = !solid && canRefract && refraction !== 'rest';
   const wantRefract = mayRefract && (refraction === 'always' || hot);
@@ -182,15 +195,20 @@ export function GlassSurface({
       toneRoll: Math.round(120 * (1 - 0.4 * frost)) / 1000,
     }).id;
   }, [mayRefract, fitted, radius, frost]);
-  // A filter bends only as far as it was drawn: grown past it, the surface only frosts until refitted.
-  const outgrown = !!size && !!fitted && (size.w > fitted.w + 1 || size.h > fitted.h + 1);
-
+  filterIdRef.current = filterId;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !filterId || el.offsetWidth <= 0 || el.offsetHeight <= 0) return;
+    syncLiveFilter(liveId, filterId, el.offsetWidth, el.offsetHeight);
+  }, [filterId, liveId]);
   const blur = solid
     ? undefined
     : variant === 'thick'
       ? 'blur(28px) saturate(1.8) brightness(1.04)'
       : `blur(${Math.round(6 + frost * 12)}px) saturate(1.45)`;
-  const showRefract = filterId && !outgrown && (wantRefract || refractMounted);
+  // Keep the previous map while the box is still moving, stretched to the live
+  // size. Dropping the layer, or leaving it at the old height, flashes white.
+  const showRefract = Boolean(filterId) && (wantRefract || refractMounted);
   const rimStyle = (href: string) =>
     tile
       ? {
@@ -246,8 +264,8 @@ export function GlassSurface({
           className="glass-layer glass-refract"
           data-on={wantRefract ? '' : undefined}
           style={{
-            backdropFilter: `url(#${filterId})`,
-            WebkitBackdropFilter: `url(#${filterId})`,
+            backdropFilter: `url(#${liveId})`,
+            WebkitBackdropFilter: `url(#${liveId})`,
           }}
         />
       ) : null}

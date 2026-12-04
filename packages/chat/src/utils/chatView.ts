@@ -6,7 +6,16 @@ import type { WebSearchStep } from '../agent/custom/webSearch';
 export type WorkStep =
   | { type: 'thinking'; text: string }
   | { type: 'search'; searches: WebSearchStep[] }
-  | { type: 'tool'; name: string; content: string; isError?: boolean; pending?: boolean };
+  | {
+      type: 'tool';
+      name: string;
+      content: string;
+      isError?: boolean;
+      pending?: boolean;
+      serverName?: string;
+      /** 等用户确认。单独展开，不收进可折叠的步骤。 */
+      confirm?: boolean;
+    };
 
 export type AssistantPart = { type: 'text'; text: string } | { type: 'work'; steps: WorkStep[] };
 
@@ -94,10 +103,17 @@ export function splitThinkTags(content: string): { thinking: string; text: strin
 /** 正在执行的工具还没有结果消息，先接在最后一个工作条后面。 */
 export function withPendingTool(
   parts: readonly AssistantPart[],
-  tool: { name: string; content: string } | null
+  tool: { name: string; content: string; serverName?: string; confirm?: boolean } | null
 ): AssistantPart[] {
   if (!tool) return [...parts];
-  const step: WorkStep = { type: 'tool', name: tool.name, content: tool.content, pending: true };
+  const step: WorkStep = {
+    type: 'tool',
+    name: tool.name,
+    content: tool.content,
+    pending: !tool.confirm,
+    ...(tool.serverName ? { serverName: tool.serverName } : {}),
+    ...(tool.confirm ? { confirm: true } : {}),
+  };
   const last = parts.at(-1);
   if (last?.type === 'work') {
     return [...parts.slice(0, -1), { type: 'work', steps: [...last.steps, step] }];

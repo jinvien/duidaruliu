@@ -40,6 +40,16 @@
     "imageUnsupported": "Unsupported image format",
     "imageReadFailed": "Failed to read image",
     "imageLimit": "Up to {{count}} images",
+    "imageAdding": "Adding images",
+    "imagePreview": {
+      "label": "Image preview",
+      "open": "Preview image",
+      "openNamed": "Preview {{alt}}",
+      "previous": "Previous image",
+      "next": "Next image",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "Can't display this image"
+    },
     "tools": "Tools",
     "toolsChecking": "Checking tools",
     "toolsUnknown": "Tools unknown",
@@ -113,6 +123,8 @@
     "more": "More",
     "scrollToBottom": "Scroll to bottom",
     "scrollToTop": "Scroll to top",
+    "expandMessage": "Expand",
+    "collapseMessage": "Collapse",
     "exportThis": "Export this chat",
     "attachMenu": "Add",
     "deleteConversation": "Delete chat",
@@ -122,7 +134,8 @@
     "activity": {
       "searchResults": "{{count}} results",
       "copyOutput": "Copy output",
-      "working": "Working",
+      "working": "Running",
+      "waiting": "Waiting for confirmation",
       "workDone": "Done · {{count}} steps"
     },
     "capability": {
@@ -234,7 +247,7 @@
     "temperatureLabel": "Temperature",
     "temperatureExtra": "Model temperature. Increasing temperature makes responses more creative (default: 0.8).",
     "numCtxLabel": "Context window size (num_ctx)",
-    "numCtxExtra": "Sets the context window size for generating the next token (default: 2048).",
+    "numCtxExtra": "Leave empty to use the model's own context window. When set, requests are limited to this many tokens.",
     "numPredictLabel": "Max tokens (num_predict)",
     "numPredictExtra": "Maximum tokens to predict when generating text (default: -1 means unlimited generation).",
     "moreParams": "More parameter settings",

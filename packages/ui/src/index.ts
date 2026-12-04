@@ -22,6 +22,7 @@ export { Menu, MenuItem, MenuLabel, MenuSeparator } from './components/ui/menu';
 export { Popover } from './components/ui/popover';
 export { Sheet } from './components/ui/sheet';
 export { ConfirmDialog } from './components/ui/alert-dialog';
+export { ImagePreview, type ImagePreviewItem } from './components/ui/image-preview';
 export { Collapsible } from './components/ui/collapsible';
 export { Segmented } from './components/ui/toggle-group';
 export { Alert } from './components/ui/alert';

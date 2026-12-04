@@ -24,6 +24,16 @@
     "imageUnsupported": "Format d'image non pris en charge",
     "imageReadFailed": "Échec de la lecture de l'image",
     "imageLimit": "{{count}} images maximum",
+    "imageAdding": "Ajout des images",
+    "imagePreview": {
+      "label": "Aperçu de l'image",
+      "open": "Prévisualiser l'image",
+      "openNamed": "Prévisualiser {{alt}}",
+      "previous": "Image précédente",
+      "next": "Image suivante",
+      "position": "{{current}} / {{total}}",
+      "unavailable": "Impossible d'afficher l'image"
+    },
     "tools": "Outils",
     "toolsChecking": "Vérification des outils",
     "toolsUnknown": "Outils inconnus",
@@ -97,6 +107,8 @@
     "more": "Plus",
     "scrollToBottom": "Aller en bas",
     "scrollToTop": "Aller en haut",
+    "expandMessage": "Déplier",
+    "collapseMessage": "Replier",
     "exportThis": "Exporter cette conversation",
     "attachMenu": "Ajouter",
     "deleteConversation": "Supprimer",
@@ -107,6 +119,7 @@
       "searchResults": "{{count}} résultats",
       "copyOutput": "Copier le résultat",
       "working": "En cours",
+      "waiting": "En attente de confirmation",
       "workDone": "Terminé · {{count}} étapes"
     },
     "capability": {
@@ -234,7 +247,7 @@
     "temperatureLabel": "Température",
     "temperatureExtra": "Température du modèle. Une augmentation rend les réponses plus créatives (par défaut : 0.8).",
     "numCtxLabel": "Taille de la fenêtre de contexte (num_ctx)",
-    "numCtxExtra": "Définit la taille de la fenêtre de contexte pour générer le prochain jeton (par défaut : 2048).",
+    "numCtxExtra": "Laisser vide pour utiliser la fenêtre du modèle. Si renseigné, les requêtes sont limitées à ce nombre de tokens.",
     "numPredictLabel": "Tokens maximum (num_predict)",
     "numPredictExtra": "Nombre maximum de tokens à prédire lors de la génération de texte (par défaut : -1 signifie une génération illimitée).",
     "moreParams": "Plus de paramètres",

@@ -99,12 +99,16 @@ const ollamaSlice = createSlice({
         name: string;
         capabilities: string[];
         capabilityState: CapabilityState;
+        contextLength?: number;
       }>
     ) {
       const model = state.listedModels.find((item) => item.name === action.payload.name);
       if (!model) return;
       model.capabilities = action.payload.capabilities;
       model.capabilityState = action.payload.capabilityState;
+      if (action.payload.contextLength && action.payload.contextLength > 0) {
+        model.contextLength = action.payload.contextLength;
+      }
     },
   },
   extraReducers: (builder) => {
