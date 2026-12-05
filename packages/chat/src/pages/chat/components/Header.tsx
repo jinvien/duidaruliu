@@ -1,6 +1,5 @@
 import React, { useSyncExternalStore } from 'react';
-import { Button, GlassGroup, Menu, MenuItem, MenuSeparator, notify } from '@ddrl/ui';
-import { Ellipsis, Menu as MenuIcon, Plus } from 'lucide-react';
+import { notify } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -17,15 +16,12 @@ import {
   setIsViewHistoryMode,
   storeCurrentMessages,
 } from '../../../store/historySlice';
-import {
-  THEME_PREFERENCES,
-  setThemePreference,
-  type ThemePreference,
-} from '../../../store/appSlice';
+import { setThemePreference, type ThemePreference } from '../../../store/appSlice';
+import ChatBar from '../../../shell/ChatBar';
 import { useShellNav } from '../../../shell/ChatRoot';
 import { exportConversations } from '../../../utils/filesHelper';
 
-const HeaderSection: React.FC = () => {
+const HeaderSection: React.FC<{ collapsed: boolean }> = ({ collapsed }) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { push } = useShellNav();
@@ -56,78 +52,25 @@ const HeaderSection: React.FC = () => {
   const setTheme = (next: ThemePreference) => dispatch(setThemePreference(next));
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
-      <div className="mx-auto flex h-(--bar-h) max-w-[760px] items-center gap-2 px-3">
-        <div className="pointer-events-auto">
-          <GlassGroup>
-            <Button
-              variant="glass"
-              size="icon"
-              aria-label={t('chat.openSideMenu')}
-              onClick={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
-            >
-              <MenuIcon className="size-5" />
-            </Button>
-          </GlassGroup>
-        </div>
-        {title ? (
-          <div className="pointer-events-none min-w-0 flex-1 truncate text-left text-title font-semibold">
-            {title}
-          </div>
-        ) : (
-          <div className="flex-1" />
-        )}
-        <div className="pointer-events-auto">
-          <GlassGroup>
-            <Button
-              variant="glass"
-              size="icon"
-              aria-label={t('chat.newChat')}
-              onClick={() => void createNewChat()}
-            >
-              <Plus className="size-5" />
-            </Button>
-            <Menu
-              align="end"
-              trigger={
-                <Button variant="glass" size="icon" aria-label={t('chat.more')}>
-                  <Ellipsis className="size-5" />
-                </Button>
-              }
-            >
-              <MenuItem onClick={() => push({ name: 'settings' })}>
-                {t('chat.settingsTitle')}
-              </MenuItem>
-              <MenuItem
-                disabled={!messages.length}
-                onClick={() =>
-                  exportConversations('chat', [
-                    {
-                      messages,
-                      lastUpdatedAt: Date.now(),
-                      lastModel: messages.at(-1)?.model ?? '',
-                    },
-                  ])
-                }
-              >
-                {t('chat.exportThis')}
-              </MenuItem>
-              <MenuSeparator />
-              {THEME_PREFERENCES.map((item) => (
-                <MenuItem
-                  key={item}
-                  checked={theme === item}
-                  closeOnClick={false}
-                  onClick={() => setTheme(item)}
-                >
-                  {t(`appearance.${item}`)}
-                </MenuItem>
-              ))}
-            </Menu>
-          </GlassGroup>
-        </div>
-      </div>
-    </header>
+    <ChatBar
+      title={title}
+      collapsed={collapsed}
+      theme={theme}
+      canExport={messages.length > 0}
+      onToggleHistory={() => dispatch(setIsShowHistoryPanel(!isShowHistoryPanel))}
+      onNewChat={() => void createNewChat()}
+      onOpenSettings={() => push({ name: 'settings' })}
+      onExport={() =>
+        exportConversations('chat', [
+          {
+            messages,
+            lastUpdatedAt: Date.now(),
+            lastModel: messages.at(-1)?.model ?? '',
+          },
+        ])
+      }
+      onThemeChange={setTheme}
+    />
   );
 };
 

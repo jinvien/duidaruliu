@@ -47,7 +47,11 @@ export const GROUPS = [
     label: '界面',
     items: [
       { id: 'settings', label: '设置列表', note: '设置页的说明、分组、行和行内操作' },
-      { id: 'bar', label: '顶栏', note: '二级页面的返回和标题' },
+      {
+        id: 'bar',
+        label: '顶栏',
+        note: '对话页向下滚动收起标题与顶边渐隐，只留两端按钮；二级页面返回和标题常驻',
+      },
       { id: 'work', label: '过程', note: '思考、联网和工具收在同一张卡片里' },
       {
         id: 'approval',

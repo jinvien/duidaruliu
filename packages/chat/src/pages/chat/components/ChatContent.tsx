@@ -7,7 +7,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Button, GlassGroup, usePresence } from '@ddrl/ui';
+import { Button, GlassGroup, usePresence, useScrollCollapse } from '@ddrl/ui';
 import { ArrowDown, ArrowUp, Copy, MessageCircle, RefreshCw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -276,7 +276,9 @@ const MarkdownBody = React.memo(function MarkdownBody({
   }
 });
 
-const ChatContent: React.FC = () => {
+const ChatContent: React.FC<{ onHeaderCollapseChange: (collapsed: boolean) => void }> = ({
+  onHeaderCollapseChange,
+}) => {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -300,7 +302,14 @@ const ChatContent: React.FC = () => {
   const selectedModel = useAppSelector(selectSelectedModelLabel);
   const { responseStatus } = useAppSelector((state) => state.chat);
   const { isDarkMode } = useAppSelector((state) => state.app);
+  const viewingConversationAt = useAppSelector((state) => state.history.viewingConversationAt);
   const prevStatusRef = useRef(responseStatus);
+  const collapseResetKey = `${viewingConversationAt ?? 'live'}:${messages[0]?.createdAt ?? 'empty'}`;
+  const headerCollapsed = useScrollCollapse(scrollerRef, collapseResetKey);
+
+  useLayoutEffect(() => {
+    onHeaderCollapseChange(headerCollapsed);
+  }, [headerCollapsed, onHeaderCollapseChange]);
 
   const runScroll = (apply: (box: HTMLDivElement) => void) => {
     const box = scrollerRef.current;
