@@ -6,10 +6,19 @@ import { cn } from '../../lib/utils';
  * sooner than the one before, so the blur lessens down to none with no line where it stops.
  * Not a second glass layer.
  */
-export function ScrollEdge({ edge, className }: { edge: 'top' | 'bottom'; className?: string }) {
+export function ScrollEdge({
+  edge,
+  hidden = false,
+  className,
+}: {
+  edge: 'top' | 'bottom';
+  hidden?: boolean;
+  className?: string;
+}) {
   return (
     <div
       aria-hidden
+      data-hidden={hidden ? '' : undefined}
       className={cn(
         'scroll-edge',
         edge === 'top' ? 'scroll-edge-top' : 'scroll-edge-bottom',

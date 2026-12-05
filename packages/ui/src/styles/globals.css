@@ -702,6 +702,15 @@
     .nav-back .nav-page {
       animation: none;
     }
+    .scroll-edge > i,
+    .scroll-edge[data-hidden] > i,
+    .scroll-edge::after,
+    .scroll-edge[data-hidden]::after,
+    .bar-title,
+    .bar-title[data-hidden] {
+      transform: none;
+      transition: none;
+    }
   }
 
   /* ---------- Scroll edge ---------- */
@@ -782,6 +791,38 @@
       color-mix(in srgb, var(--background) 28%, transparent) 55%,
       transparent
     );
+  }
+  /* Fade each layer directly: setting opacity < 1 on .scroll-edge itself would turn it
+   * into a backdrop root and snap all four backdrop-filters off on the first frame. */
+  .scroll-edge > i,
+  .scroll-edge::after {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+  .scroll-edge[data-hidden] > i,
+  .scroll-edge[data-hidden]::after {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      visibility 0s var(--duration-fast);
+  }
+
+  .bar-title {
+    transition:
+      transform var(--duration-slow) var(--ease-spring),
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+  .bar-title[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      visibility 0s var(--duration-fast);
   }
 
   [data-bg='sky'] .chat-canvas {

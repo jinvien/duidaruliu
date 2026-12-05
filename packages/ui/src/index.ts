@@ -10,6 +10,7 @@ export {
 } from './components/glass/GlassSurface';
 export { GlassGroup } from './components/glass/GlassGroup';
 export { ScrollEdge } from './components/glass/ScrollEdge';
+export { useScrollCollapse } from './lib/scrollCollapse';
 export { Button, buttonVariants } from './components/ui/button';
 export { Badge, badgeVariants } from './components/ui/badge';
 export { Card } from './components/ui/card';

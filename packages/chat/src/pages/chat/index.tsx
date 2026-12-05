@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollEdge } from '@ddrl/ui';
 import { useTranslation } from 'react-i18next';
 
@@ -50,6 +50,7 @@ const ChatPage: React.FC = () => {
   const openedDock = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const reading = layout === 'desktop' ? 'mx-auto w-full max-w-[760px]' : '';
 
   useEffect(() => {
@@ -129,13 +130,13 @@ const ChatPage: React.FC = () => {
     <main className="relative flex h-full min-h-0">
       {dockHistory ? <HistoryPanel docked /> : null}
       <section ref={sectionRef} className="relative flex min-w-0 flex-1 flex-col">
-        <HeaderSection />
+        <HeaderSection collapsed={!showEmptySetup && headerCollapsed} />
         <div className="min-h-0 flex-1">
           <div className={reading ? `${reading} h-full` : 'h-full'}>
             {showEmptySetup ? (
               <ModelStatusCard readiness={readiness} variant="empty" />
             ) : (
-              <ChatContent />
+              <ChatContent onHeaderCollapseChange={setHeaderCollapsed} />
             )}
           </div>
         </div>
@@ -146,7 +147,6 @@ const ChatPage: React.FC = () => {
             </div>
           </div>
         )}
-        <ScrollEdge edge="top" />
         {showEmptySetup ? null : (
           <ScrollEdge edge="bottom" className="h-[calc(var(--composer-h,120px)+24px)]" />
         )}
